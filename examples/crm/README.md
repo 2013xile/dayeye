@@ -1,0 +1,48 @@
+# Yuanfan Trade CRM
+
+This standalone application uses Go, React and TypeScript. Use Go 1.27.5, Node.js 22 and pnpm 12.
+
+## Run locally
+
+Install dependencies with `pnpm install --frozen-lockfile`. In separate terminals at the project root, run `CGO_ENABLED=0 go run .` and `pnpm dev`. Open [the application](http://127.0.0.1:5173) and create your first administrator. Press Ctrl+C in both terminals to stop.
+
+If the default ports are busy, update `APP_ADDR` and the port and proxy in `vite.config.ts`. Set `APP_ORIGIN` to the origin the browser uses.
+
+## Explore the demo
+
+Start with an empty data directory and run the following command alongside `pnpm dev`.
+
+```sh
+APP_DEMO_MODE=true APP_DATA_DIR=./data/demo CGO_ENABLED=0 go run .
+```
+
+The demo creates 21 synthetic customers using the Shanghai business date. Changes persist across restarts. Use this mode only in an isolated environment with synthetic data.
+
+Choose Lin Xia or Zhou Ming on the sign-in page to open `/customers`. With demo mode off, create an administrator during setup and provision sales accounts separately.
+
+## Build a standalone executable
+
+```sh
+pnpm typecheck
+pnpm build
+CGO_ENABLED=0 go build -trimpath -o bin/app .
+APP_ORIGIN=http://127.0.0.1:8080 ./bin/app
+```
+
+Open [the built application](http://127.0.0.1:8080). Restrict access during initial setup before exposing a deployment. Set `APP_ORIGIN` to your deployment origin. Export environment variables explicitly using `.env.example` as a reference.
+
+SQLite stores data in `data/app.sqlite` by default. To use PostgreSQL, set `DATABASE_URL` to an empty database. Migrations run at startup. Pause writes and take a backup before migrating. Sessions live in memory, so users sign in again after a restart.
+
+## Test
+
+Install the headless Chromium build once with `pnpm exec playwright install chromium --only-shell`.
+
+```sh
+GOWORK=off CGO_ENABLED=0 go test ./...
+CGO_ENABLED=0 go vet ./...
+pnpm typecheck && pnpm build && pnpm test:e2e
+```
+
+Tests use temporary SQLite storage by default. Set `TEST_DATABASE_URL` to a PostgreSQL test database with permission to create schemas and rerun the Go and browser tests. The PostgreSQL browser tests require `psql`. Screenshots go to `test-results/`.
+
+Distribute `THIRD_PARTY.md` and `NOTICES.txt` with the executable.
