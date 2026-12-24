@@ -6,6 +6,30 @@ Dayeye gives you the source for a Go and React business application you can deve
 | --- | --- |
 | [Starter](templates/default/README.md) | Set up the first administrator, sign in and explore a bilingual dashboard. |
 | [Trade CRM](examples/crm/README.md) | Work with sample customers, record follow-ups and test access rules. |
+| [Eye CLI](apps/eye) | Create a project, run the development servers and build a standalone executable. |
+
+## Quick start
+
+Install Git, Python 3, Go 1.27.5, Node.js 22 or 24 and pnpm 11 or 12. From the repository root, build Eye and start an application.
+
+```sh
+scripts/build-eye.sh
+export PATH="$PWD/bin:$PATH"
+eye version
+eye new my-app
+cd my-app
+eye dev
+```
+
+Open [the development server](http://127.0.0.1:5173) and create the first administrator. Press Ctrl+C to stop both servers. Eye embeds the templates, so project creation works offline. Development and builds need the dependencies or a populated package cache.
+
+To explore the CRM, run the following commands from the repository root. Use an empty data directory and synthetic data only.
+
+```sh
+eye new my-crm --template crm
+cd my-crm
+APP_DEMO_MODE=true eye dev
+```
 
 ## Run the starter from source
 
@@ -19,6 +43,12 @@ Run `scripts/export-project.sh templates/default` or `scripts/export-project.sh 
 
 The export uses the working copies of tracked files. Review local edits for sensitive data before sharing the result.
 
+## Build and deploy
+
+From a generated project, stop the development servers and run `eye build`. For example, run `./bin/my-app` for the starter or `APP_DEMO_MODE=true ./bin/my-crm` for the CRM demo. The executable serves the frontend and API at [localhost on port 8080](http://127.0.0.1:8080). Set `APP_ORIGIN` to the browser origin when deploying elsewhere.
+
+Use `eye build --os linux --arch amd64` to cross-compile. A successful build replaces the executable in `bin/`.
+
 ## Verify changes
 
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` to a dedicated PostgreSQL test database that allows schema creation. Run the checks from the repository root.
@@ -26,4 +56,7 @@ Install Playwright Chromium as described in the starter README. Set `TEST_DATABA
 ```sh
 scripts/verify.sh templates/default
 scripts/verify.sh examples/crm
+scripts/verify-eye.sh
 ```
+
+The application checks cover SQLite and PostgreSQL. The CLI tests need ports 5173, 8080 and 19082.
