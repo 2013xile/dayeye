@@ -1,7 +1,15 @@
 # Dayeye
 
-Dayeye is a proposed toolkit for building business applications with coding agents. This initial revision outlines the project. The application, CLI and cloud service are still planned.
+Dayeye gives you the source for a Go and React business application you can develop with a coding agent. Build the frontend into the Go executable, keep your data in SQLite or PostgreSQL, and deploy on your own server.
 
-Start with a standalone Go and React admin application. The first milestone covers administrator setup, sign-in, page reloads, sign-out and a restart. Verify these flows in a browser and document how to run the project. Preserve existing changes and follow [the contributor instructions](AGENTS.md).
+## Run the starter from source
 
-Later milestones add a trade CRM, an independent handoff to a new agent, an offline CLI, a standalone release and a hosted preview.
+In [templates/default](templates/default/README.md), run `pnpm install --frozen-lockfile`. Start `CGO_ENABLED=0 go run .` in one terminal and `pnpm dev` in another. Open [localhost on port 5173](http://127.0.0.1:5173). Press Ctrl+C in each terminal to stop.
+
+## Verify changes
+
+Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` to a dedicated PostgreSQL test database that allows schema creation. Run the checks from the repository root.
+
+```sh
+scripts/verify.sh templates/default
+```

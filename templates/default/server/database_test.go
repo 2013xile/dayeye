@@ -1,0 +1,73 @@
+package server
+
+import (
+	"context"
+	"crypto/rand"
+	"fmt"
+	"go.laravel.com/db"
+	"net/url"
+	"os"
+	"testing"
+)
+
+func check(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+func testURL(t *testing.T) string {
+	raw := os.Getenv("TEST_DATABASE_URL")
+	if raw == "" {
+		return "sqlite:" + t.TempDir() + "/app.sqlite"
+	}
+	u, e := url.Parse(raw)
+	check(t, e)
+	d, e := Open(raw)
+	check(t, e)
+	name := fmt.Sprintf("test_%x", []byte(rand.Text()))
+	_, e = d.Exec(t.Context(), "CREATE SCHEMA "+name)
+	check(t, e)
+	t.Cleanup(func() {
+		defer d.Close()
+		_, e := d.Exec(context.Background(), "DROP SCHEMA "+name+" CASCADE")
+		check(t, e)
+	})
+	q := u.Query()
+	q.Set("search_path", name)
+	u.RawQuery = q.Encode()
+	return u.String()
+}
+func probe(t *testing.T, url string) *db.DB {
+	d, e := Open(url)
+	check(t, e)
+	t.Cleanup(func() { d.Close() })
+	return d
+}
+func TestDrivers(t *testing.T) {
+	ctx := t.Context()
+	u := testURL(t)
+	d := probe(t, u)
+	q := "select sqlite_version()"
+	if d.Dialect() == db.Postgres {
+		q = "show server_version"
+	}
+	v, e := d.SelectOne[string](ctx, q)
+	check(t, e)
+	t.Log(d.Dialect(), v)
+	_, e = d.Exec(ctx, "CREATE TABLE probe (n integer)")
+	check(t, e)
+	_, e = d.Exec(ctx, "INSERT INTO probe VALUES (?)", 1)
+	check(t, e)
+	tx, e := d.Begin(ctx)
+	check(t, e)
+	_, e = tx.Exec(ctx, "UPDATE probe SET n=2")
+	check(t, e)
+	check(t, tx.Rollback(ctx))
+	check(t, d.Close())
+	n, e := probe(t, u).SelectOne[int](ctx, "SELECT n FROM probe")
+	check(t, e)
+	if n != 1 {
+		t.Fatal(n)
+	}
+}
