@@ -49,6 +49,8 @@ func main() {
 func command(ctx context.Context, args []string) error {
 	if len(args) > 0 {
 		switch args[0] {
+		case "login", "pull", "deploy", "logs":
+			return cloudCommand(ctx, args)
 		case "version":
 			fmt.Println("eye", version, runtime.GOOS, runtime.GOARCH)
 			for _, name := range []string{"default", "crm"} {

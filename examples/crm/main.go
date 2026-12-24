@@ -8,6 +8,7 @@ import (
 	"example.com/dayeye-app/server"
 	"io/fs"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -54,8 +55,18 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go func() {
-		log.Print("http://", addr)
-		if err := s.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+		var err error
+		if socket := os.Getenv("APP_SOCKET"); socket != "" {
+			var l net.Listener
+			l, err = net.Listen("unix", socket)
+			if err == nil {
+				err = s.Serve(l)
+			}
+		} else {
+			log.Print("http://", addr)
+			err = s.ListenAndServe()
+		}
+		if !errors.Is(err, http.ErrServerClosed) {
 			log.Fatal("check APP_ADDR: ", err)
 		}
 	}()

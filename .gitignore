@@ -1,2 +1,4 @@
 /bin/
 /apps/eye/catalog/*.zip
+/apps/cloud/static/*.woff2
+/apps/cloud/static/*.svg

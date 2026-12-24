@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/mail"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -32,7 +33,7 @@ func (a *app) setup(w http.ResponseWriter, r *http.Request) {
 			fail(w, 500)
 			return
 		}
-		send(w, 200, map[string]any{"needsSetup": e != nil, "appName": name, "demo": a.demo})
+		send(w, 200, map[string]any{"needsSetup": e != nil, "appName": name, "cloudURL": os.Getenv("APP_CLOUD_URL"), "appID": os.Getenv("APP_CLOUD_ID"), "demo": a.demo})
 		return
 	}
 	var p credentials

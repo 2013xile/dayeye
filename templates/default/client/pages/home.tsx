@@ -1,4 +1,5 @@
 import { Layers, Box as Boxes, LayoutGrid, Sparkles, Copy } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "../components/ui/button";
 import { useLocale } from "../lib";
@@ -270,7 +271,7 @@ function QuickStart() {
   const { t } = useLocale(),
     [cli, tab] = useState(false),
     [msg, set] = useState("");
-  const content = cli
+  const local = cli
     ? "pnpm install --frozen-lockfile\nCGO_ENABLED=0 go run .\n# " +
       t("另一个终端", "Second terminal") +
       "\npnpm dev"
@@ -278,6 +279,35 @@ function QuickStart() {
         "帮我启动当前 Dayeye 项目。\n1. 阅读 AGENTS.md 和 README.md，确认目录结构、迁移与测试约定。\n2. 检查 Go、Node 和 pnpm，执行 pnpm install --frozen-lockfile。\n3. 用两个终端运行 CGO_ENABLED=0 go run . 和 pnpm dev，验证 /api/health 和首页。\n4. 告诉我访问地址，等我们确认需求后再修改代码并补齐回归测试。",
         "Start this Dayeye project.\n1. Review AGENTS.md and README.md for migrations and tests.\n2. Check Go, Node and pnpm, then run pnpm install --frozen-lockfile.\n3. Run CGO_ENABLED=0 go run . and pnpm dev in separate terminals. Verify /api/health and Home.\n4. Report the URL and confirm the first feature with me before editing and testing.",
       );
+  const info = useQueryClient().getQueryData<{
+    cloudURL: string;
+    appID: string;
+  }>(["setup"]);
+  const connect =
+    "eye login " +
+    info?.cloudURL +
+    "\neye pull " +
+    info?.appID +
+    " ./my-app\ncd my-app";
+  const content = !info?.appID
+    ? local
+    : cli
+      ? connect +
+        "\neye dev\n# " +
+        t("按 Ctrl+C 停止后发布", "After Ctrl+C") +
+        "\neye deploy\neye logs"
+      : t(
+          "请帮我连接 Dayeye Cloud。检查 Go、Node、pnpm 和 eye CLI，缺少 eye 时从受信控制面 " +
+            info.cloudURL +
+            " 获取。运行以下命令，由我在浏览器授权。\n" +
+            connect +
+            "\n读取 AGENTS.md、.agents/skills/develop/SKILL.md 和 docs/decisions，确认迁移与测试约定。运行 eye dev 验证首页和 /api/health。告诉我地址，等待需求确认再改代码并测试。经确认后用 eye deploy 更新原预览，保留云端数据。",
+          "Check Go, Node, pnpm and eye. Get eye from the trusted console " +
+            info.cloudURL +
+            " if needed. Run these commands and let me authorize in the browser.\n" +
+            connect +
+            "\nRead AGENTS.md, .agents/skills/develop/SKILL.md and docs/decisions. Check migrations and tests. Run eye dev and verify Home and /api/health. Report the URL. Wait for my requirements before editing and testing. After approval run eye deploy to update the preview and preserve cloud data.",
+        );
   async function copy() {
     try {
       await navigator.clipboard.writeText(content);

@@ -63,6 +63,9 @@ func fingerprint() string {
 	return fmt.Sprintf("%x", h.Sum(nil))
 }
 func dev(ctx context.Context) error {
+	if b, e := binding(); e == nil && b.Demo && os.Getenv("APP_DEMO_MODE") == "" {
+		os.Setenv("APP_DEMO_MODE", "true")
+	}
 	if _, e := project(); e != nil {
 		return e
 	}
