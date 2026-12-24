@@ -11,7 +11,7 @@ import (
 )
 
 func (a *app) demoLogin(w http.ResponseWriter, r *http.Request) {
-	id := map[string]string{"sales": "linxia", "admin": "zhouming"}[chi.URLParam(r, "role")]
+	id := map[string]string{"sales": "linxia", "manager": "chenzhou", "admin": "zhouming"}[chi.URLParam(r, "role")]
 	if id == "" {
 		fail(w, 404)
 		return
@@ -19,6 +19,21 @@ func (a *app) demoLogin(w http.ResponseWriter, r *http.Request) {
 	a.signIn(w, r, id)
 }
 func stamp(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05.000000000Z") }
+
+// Existing demo databases also need the new account. Preserve any team changes.
+func (a *app) seedManager(ctx context.Context, tx *db.DB) error {
+	_, err := tx.Exec(ctx, `INSERT INTO users(id,display_name,email,password_hash,role,team_id)
+		VALUES('chenzhou','陈舟','chenzhou@yuanfan.example',?,'manager','A')
+		ON CONFLICT(id) DO NOTHING`, a.dummy)
+	if err != nil {
+		return err
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return err
+	}
+	a.demo = true
+	return nil
+}
 func (a *app) seed(ctx context.Context) error {
 	tx, e := a.d.Begin(ctx)
 	if e != nil {
@@ -27,8 +42,7 @@ func (a *app) seed(ctx context.Context) error {
 	defer tx.Rollback(ctx)
 	_, e = tx.SelectOne[int](ctx, "SELECT singleton FROM demo_marker")
 	if e == nil {
-		a.demo = true
-		return nil
+		return a.seedManager(ctx, tx)
 	}
 	if !db.IsNotFound(e) {
 		return e
@@ -60,8 +74,7 @@ func (a *app) seed(ctx context.Context) error {
 			return e
 		}
 	}
-	a.demo = true
-	return tx.Commit(ctx)
+	return a.seedManager(ctx, tx)
 }
 
 var samples = []struct {

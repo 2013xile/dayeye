@@ -1,6 +1,6 @@
 # Dayeye starter
 
-This standalone application uses Go, React and TypeScript. Use Go 1.27.5, Node.js 22 and pnpm 12.
+This standalone application uses Go, React and TypeScript. Use Go 1.27.5, Node.js 22 or 24 and pnpm 11 or 12.
 
 ## Run locally
 

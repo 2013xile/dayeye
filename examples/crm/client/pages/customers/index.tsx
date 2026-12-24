@@ -71,10 +71,14 @@ function Due({ customer: c, today }: { customer: Customer; today: string }) {
     </div>
   );
 }
+function canWriteCustomers(user: User) {
+  return user.role === "sales" || user.role === "admin";
+}
 export function Customers() {
   const { t } = useLocale(),
     label = useStages();
   const user = useQueryClient().getQueryData<User>(["me"])!;
+  const writable = canWriteCustomers(user);
   const search = useSearch({ strict: false }) as Record<string, string>;
   const navigate = useNavigate();
   const { q = "", stage = "", due = "overdue", cursor = "", id = "" } = search;
@@ -203,15 +207,19 @@ export function Customers() {
       <div className="flex justify-between items-center gap-2">
         <p className="text-muted-foreground text-xs md:text-sm">
           {data.today} ·{" "}
-          {t(
-            "优先联系已逾期和今天到期的客户",
-            "Focus on overdue and due-today customers first",
-          )}
+          {writable
+            ? t(
+                "优先联系已逾期和今天到期的客户",
+                "Focus on overdue and due-today customers first",
+              )
+            : t("本组客户 · 只读", "Team customers · Read only")}
         </p>
-        <Button className="shrink-0" onClick={() => change({ id: "new" })}>
-          <Plus size={15} />
-          {t("新增客户", "New customer")}
-        </Button>
+        {writable && (
+          <Button className="shrink-0" onClick={() => change({ id: "new" })}>
+            <Plus size={15} />
+            {t("新增客户", "New customer")}
+          </Button>
+        )}
       </div>
       <div className="grid grid-cols-3 gap-2 md:gap-4">
         {cards.map(([key, title, desc, tag]) => (
@@ -332,10 +340,12 @@ export function Customers() {
                   {t("清空筛选", "Clear filters")}
                 </Button>
               </>
-            ) : (
+            ) : writable ? (
               <Button onClick={() => change({ id: "new" })}>
                 {t("新增第一条", "Create your first customer")}
               </Button>
+            ) : (
+              t("本组暂无客户", "No customers in your team")
             )}
           </div>
         )}
@@ -360,7 +370,7 @@ export function Customers() {
           <span>{t("按下次联系日升序", "Next follow-up ↑")}</span>
         </footer>
       </div>
-      {id && (
+      {id && (id !== "new" || writable) && (
         <Panel
           key={id}
           id={id}
@@ -578,6 +588,7 @@ function Panel({
           {c && (
             <p className="text-muted-foreground text-xs mt-1">
               {t("负责人", "Owner")} · {c.ownerName}
+              {!canWriteCustomers(user) && t(" · 只读", " · Read only")}
             </p>
           )}
         </div>
@@ -631,7 +642,7 @@ function Panel({
           </Button>
         </div>
       )}
-      {(adding || (c && c.stage !== "won")) && (
+      {canWriteCustomers(user) && (adding || (c && c.stage !== "won")) && (
         <form className="grid gap-4 my-5" noValidate onSubmit={save}>
           {adding ? (
             <>

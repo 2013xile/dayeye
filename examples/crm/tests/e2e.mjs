@@ -227,6 +227,42 @@ try {
     await loginDemo(p, "周明");
     await p.locator("td").filter({ hasText: "Sunrise" }).waitFor();
   }
+  async function manager(p, shot) {
+    await loginDemo(p, "主管");
+    await p.getByText("主管", { exact: true }).waitFor();
+    await p.getByText(/本组客户 · 只读/).waitFor();
+    assert.deepEqual(await p.locator("[data-due] b").allTextContents(), [
+      "20",
+      "5",
+      "5",
+    ]);
+    assert.equal(await p.locator("tbody tr").count(), 5);
+    assert.equal(await p.getByText("新增客户").count(), 0);
+    assert.equal(await p.locator("#row-c21").count(), 0);
+    await shot("manager");
+    await p.locator("#row-c19").press("Enter");
+    const dialog = p.locator("dialog");
+    await dialog.getByText("跟进记录").waitFor();
+    await dialog.locator("section").getByText(/色卡报价/).waitFor();
+    await dialog.getByText(/宋毅 · 只读/).waitFor();
+    assert.equal(await dialog.locator("form,textarea").count(), 0);
+    await shot("manager-history");
+    await p.keyboard.press("Escape");
+    await p.locator("[data-due=all]").click();
+    await p.locator("#row-c18").waitFor();
+    assert.equal(await p.locator("tbody tr").count(), 20);
+    assert.equal(await p.locator("#row-c21").count(), 0);
+    await p.goto(new URL("/customers?id=c21", p.url()).href);
+    await dialog.getByText(/页面不存在或无权查看/).waitFor();
+    assert.equal(await p.getByText(/Pacific Craft/).count(), 0);
+    await p.goto(new URL("/customers?id=new", p.url()).href);
+    await p.locator("#row-c19").waitFor();
+    assert.equal(await p.locator("dialog,form").count(), 0);
+    await p.getByLabel("Language").click();
+    await p.getByText("Manager", { exact: true }).waitFor();
+    await p.getByText(/Team customers · Read only/).waitFor();
+    await shot("manager-en");
+  }
   async function conflict(p, shot) {
     const base = p.url();
     await loginDemo(p);
@@ -289,7 +325,7 @@ try {
   }
   for (const width of [1440, 390]) {
     await scenario(width, auth);
-    for (const test of [crm, conflict, timeout, rollback])
+    for (const test of [manager, crm, conflict, timeout, rollback])
       await scenario(width, test, true);
   }
 } finally {

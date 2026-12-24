@@ -189,3 +189,91 @@ func TestB08(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestB09ManagerScope(t *testing.T) {
+	f := demo(t)
+	s := f.login(t, "manager")
+	want := counts{20, 5, 5}
+	r := f.get(t, s, "?teamId=B&ownerId=helin&role=admin")
+	if r.Counts != want || len(r.Items) != want.All || r.NextCursor != "" {
+		t.Fatal(r)
+	}
+	for _, c := range r.Items {
+		if c.OwnerID != "linxia" && c.OwnerID != "songyi" {
+			t.Fatal(c)
+		}
+	}
+	r = f.get(t, s, "?due=overdue&limit=2&cursor=2")
+	if r.Counts != want || len(r.Items) != 2 || r.NextCursor != "4" {
+		t.Fatal(r)
+	}
+	if r = f.get(t, s, "?q=Verona&stage=quoted&due=today"); r.Counts != (counts{1, 1, 0}) || len(r.Items) != 0 {
+		t.Fatal(r)
+	}
+	if r = f.get(t, s, "?q=Pacific"); r.Counts != (counts{}) || len(r.Items) != 0 {
+		t.Fatal(r)
+	}
+	for _, suffix := range []string{"", "/follow-ups"} {
+		r = f.get(t, s, "/c19"+suffix)
+		if r.Customer.ID != "c19" || len(r.Items) != 1 {
+			t.Fatal(r)
+		}
+		expect(t, f.h, "GET", "customers/c21"+suffix+"?teamId=B", "", s, 404)
+	}
+	// A current owner change moves the whole history, including other actors' notes.
+	expect(t, f.h, "POST", pathFU, update, f.admin, 201)
+	r = f.get(t, s, "/c01/follow-ups?limit=1")
+	if r.NextCursor != "1" || len(r.Items) != 1 || r.Customer.LastNote != "交期" {
+		t.Fatal(r)
+	}
+	_, e := f.d.Exec(t.Context(), "UPDATE customers SET owner_id='helin' WHERE id='c01'")
+	check(t, e)
+	expect(t, f.h, "GET", pathFU+"?cursor=1", "", s, 404)
+	if r = f.get(t, s, ""); r.Counts != (counts{19, 4, 5}) {
+		t.Fatal(r)
+	}
+	_, e = f.d.Exec(t.Context(), "UPDATE users SET team_id='B' WHERE role='manager'")
+	check(t, e)
+	if r = f.get(t, s, ""); r.Counts != (counts{2, 1, 0}) || len(f.get(t, s, "/c01/follow-ups").Items) != 2 {
+		t.Fatal(r)
+	}
+	expect(t, f.h, "GET", "customers/c19", "", s, 404)
+	_, e = f.d.Exec(t.Context(), "UPDATE users SET team_id='' WHERE role='manager' OR id='helin'")
+	check(t, e)
+	expect(t, f.h, "GET", "customers", "", s, 403)
+	expect(t, f.h, "GET", pathFU, "", s, 403)
+}
+
+func TestB10ManagerReadOnly(t *testing.T) {
+	f := demo(t)
+	s := f.login(t, "manager")
+	expect(t, f.h, "POST", "customers", `{"name":"Acme","nextFollowUpOn":"2026-12-25","ownerId":"linxia","role":"admin"}`, s, 403)
+	for _, body := range []string{update, "invalid"} {
+		expect(t, f.h, "POST", pathFU, body, s, 403)
+		expect(t, f.h, "POST", "customers/c21/follow-ups", body, s, 404)
+		expect(t, f.h, "POST", "customers/missing/follow-ups", body, s, 404)
+	}
+	r := f.get(t, f.admin, "/c01")
+	if r.Customer.Version != 3 || len(r.Items) != 1 || f.get(t, f.admin, "").Counts != (counts{21, 6, 5}) {
+		t.Fatal(r)
+	}
+	n, e := f.d.SelectOne[int](t.Context(), "SELECT count(*) FROM audit_events")
+	check(t, e)
+	if n != 0 {
+		t.Fatalf("unexpected audit events: %d", n)
+	}
+}
+
+func TestB11ManagerDemoUpgrade(t *testing.T) {
+	f := demo(t)
+	_, e := f.d.Exec(t.Context(), "DELETE FROM users WHERE role='manager'")
+	check(t, e)
+	h, e := New(f.d, origin, nil, time.Now)
+	check(t, e)
+	expect(t, h, "POST", "demo/manager", "", nil, 404)
+	f.h, e = New(f.d, origin, nil, func() time.Time { return f.now }, true)
+	check(t, e)
+	if r := f.get(t, f.login(t, "manager"), ""); r.Counts != (counts{20, 5, 5}) {
+		t.Fatal(r)
+	}
+}

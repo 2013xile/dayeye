@@ -13,6 +13,12 @@ In [templates/default](templates/default/README.md), run `pnpm install --frozen-
 
 For the [CRM example](examples/crm/README.md), install the locked dependencies in `examples/crm` and run `APP_DEMO_MODE=true APP_DATA_DIR=./data/demo CGO_ENABLED=0 go run .` alongside `pnpm dev`.
 
+## Hand off a project
+
+Run `scripts/export-project.sh templates/default` or `scripts/export-project.sh examples/crm`. Give the exported directory to a new developer or coding agent. Each project includes setup instructions, agent guidance and tests. The CRM also includes business rules.
+
+The export uses the working copies of tracked files. Review local edits for sensitive data before sharing the result.
+
 ## Verify changes
 
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` to a dedicated PostgreSQL test database that allows schema creation. Run the checks from the repository root.

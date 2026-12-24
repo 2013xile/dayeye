@@ -163,6 +163,7 @@ export function Auth({ setup }: { setup: Setup }) {
             </p>
             {[
               ["sales", t("林夏 · A 组销售", "Lin Xia · Sales A")],
+              ["manager", t("陈舟 · A 组主管", "Chen Zhou · Manager A")],
               ["admin", t("周明 · 管理员", "Zhou Ming · Admin")],
             ].map(([role, label]) => (
               <Button

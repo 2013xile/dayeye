@@ -47,13 +47,18 @@ func scope(u User) (string, []any) {
 		return "1=1", nil
 	case "sales":
 		return "owner_id=?", []any{u.ID}
+	case "manager":
+		return "owner_id IN (SELECT id FROM users WHERE team_id=? AND team_id<>'')", []any{u.TeamID}
 	default:
 		return "1=0", nil
 	}
 }
+func canWriteCustomers(u User) bool {
+	return u.Role == "sales" || u.Role == "admin"
+}
 func (a *app) member(w http.ResponseWriter, r *http.Request) (User, bool) {
 	u, ok := a.actor(w, r)
-	if ok && u.Role != "sales" && u.Role != "admin" {
+	if ok && !canWriteCustomers(u) && !(u.Role == "manager" && strings.TrimSpace(u.TeamID) != "") {
 		fail(w, 403)
 		return u, false
 	}
@@ -198,6 +203,10 @@ func (a *app) createCustomer(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if !canWriteCustomers(u) {
+		fail(w, 403)
+		return
+	}
 	var p Customer
 	if !decode(w, r, &p) {
 		return
@@ -250,6 +259,11 @@ func (a *app) follow(w http.ResponseWriter, r *http.Request) {
 	defer tx.Rollback(ctx)
 	c, e := visible(ctx, tx, u, id)
 	if !found(w, e) {
+		return
+	}
+	// Check visibility first so a write cannot reveal another team's customer.
+	if !canWriteCustomers(u) {
+		fail(w, 403)
 		return
 	}
 	var p struct {

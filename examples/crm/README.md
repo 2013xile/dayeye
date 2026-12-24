@@ -1,6 +1,6 @@
 # Yuanfan Trade CRM
 
-This standalone application uses Go, React and TypeScript. Use Go 1.27.5, Node.js 22 and pnpm 12.
+This standalone application uses Go, React and TypeScript. Use Go 1.27.5, Node.js 22 or 24 and pnpm 11 or 12.
 
 ## Run locally
 
@@ -18,7 +18,9 @@ APP_DEMO_MODE=true APP_DATA_DIR=./data/demo CGO_ENABLED=0 go run .
 
 The demo creates 21 synthetic customers using the Shanghai business date. Changes persist across restarts. Use this mode only in an isolated environment with synthetic data.
 
-Choose Lin Xia or Zhou Ming on the sign-in page to open `/customers`. With demo mode off, create an administrator during setup and provision sales accounts separately.
+Choose Lin Xia (sales), Chen Zhou (manager) or Zhou Ming (administrator) on the sign-in page to open `/customers`. Chen Zhou can read Team A's 20 customers, including five overdue and five due today, without editing them.
+
+With demo mode off, create an administrator during setup and provision sales and manager accounts separately. Managers require the `manager` role and a nonempty `team_id`.
 
 ## Build a standalone executable
 

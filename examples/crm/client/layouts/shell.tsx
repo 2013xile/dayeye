@@ -155,7 +155,11 @@ export function Shell({
             <span className="text-xs bg-muted px-2 py-1">
               {user.role === "sales"
                 ? t("销售", "Sales")
-                : t("管理员", "Admin")}
+                : user.role === "manager"
+                  ? t("主管", "Manager")
+                  : user.role === "admin"
+                    ? t("管理员", "Admin")
+                    : t("无权限", "No access")}
             </span>
           )}
           <Language />
