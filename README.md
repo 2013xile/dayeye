@@ -69,6 +69,10 @@ eye open
 
 `eye pull` downloads the initial template and a current SQLite snapshot. Keep your edits in Git. Deployment updates the running program and preserves the cloud database.
 
+Set `EYE_CLOUD` to override the saved control URL. Without a configured or saved URL, Eye uses `http://127.0.0.1:9200`. Local development and standalone builds work without a Cloud account.
+
+The Cloud service lives in a separate private repository. Maintainers can run `scripts/build-eye-release.sh` to produce `bin/eye-release/` with the template archives, license files, checksums and Linux and macOS executables for arm64 and amd64. Verify the release with `(cd bin/eye-release && sha256sum -c SHA256SUMS)`.
+
 ## Verify changes
 
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` to a dedicated PostgreSQL test database that allows schema creation. Run the checks from the repository root.
