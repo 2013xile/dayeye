@@ -49,7 +49,7 @@ func main() {
 func command(ctx context.Context, args []string) error {
 	if len(args) > 0 {
 		switch args[0] {
-		case "login", "pull", "deploy", "logs":
+		case "login", "pull", "deploy", "logs", "open":
 			return cloudCommand(ctx, args)
 		case "version":
 			fmt.Println("eye", version, runtime.GOOS, runtime.GOARCH)
@@ -98,7 +98,7 @@ func command(ctx context.Context, args []string) error {
 			return dev(ctx)
 		}
 	}
-	return errors.New("usage: eye new NAME [--template crm] | dev | build [--os linux --arch amd64|arm64] | version")
+	return errors.New("usage: eye login [CONTROL] | pull APP_ID DIR | deploy | logs | open | new NAME [--template crm] | dev | build [--os linux --arch amd64|arm64] | version")
 }
 func source(name string) ([]byte, error) {
 	if name != "crm" && name != "default" {

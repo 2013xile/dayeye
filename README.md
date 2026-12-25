@@ -53,6 +53,22 @@ Ship the executable with `THIRD_PARTY.md` and `NOTICES.txt`. Store application d
 
 For PostgreSQL, use protected connection settings. Create a dump with `pg_dump -Fc -f backup.dump`, restore it with `pg_restore --no-owner -d NEW_DATABASE backup.dump`, and verify sign-in and data before switching `DATABASE_URL`.
 
+## Connect to Dayeye Cloud
+
+Run `eye login CONTROL_URL`, check the code in your terminal and approve the request in your browser. Use the instance ID from the console.
+
+```sh
+eye pull APP_ID ./my-cloud-app
+cd my-cloud-app
+eye dev
+# Stop the development servers and test your changes before publishing.
+eye deploy
+eye logs
+eye open
+```
+
+`eye pull` downloads the initial template and a current SQLite snapshot. Keep your edits in Git. Deployment updates the running program and preserves the cloud database.
+
 ## Verify changes
 
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` to a dedicated PostgreSQL test database that allows schema creation. Run the checks from the repository root.

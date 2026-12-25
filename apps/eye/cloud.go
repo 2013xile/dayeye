@@ -222,7 +222,7 @@ func cloudCommand(ctx context.Context, args []string) error {
 			return errors.New("use eye pull, eye deploy --new TEMPLATE or eye deploy --bind APP_ID")
 		}
 	default:
-		return errors.New("eye pull APP_ID ./name | logs | deploy [--new TEMPLATE | --bind APP_ID]")
+		return errors.New("eye pull APP_ID ./name | logs | open | deploy [--new TEMPLATE | --bind APP_ID]")
 	}
 	if host != b.Control || !appID.MatchString(b.ID) {
 		return errors.New("check login and binding")
@@ -243,6 +243,20 @@ func cloudCommand(ctx context.Context, args []string) error {
 		return e
 	}
 	b.Demo = info.Template == "crm"
+	if args[0] == "open" {
+		u, err := url.Parse(info.URL)
+		if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
+			return errors.New("invalid preview URL")
+		}
+		fmt.Println(info.URL)
+		if runtime.GOOS == "darwin" {
+			return exec.CommandContext(ctx, "open", info.URL).Run()
+		}
+		if os.Getenv("DISPLAY") != "" || os.Getenv("WAYLAND_DISPLAY") != "" {
+			return exec.CommandContext(ctx, "xdg-open", info.URL).Run()
+		}
+		return nil
+	}
 	if args[0] == "pull" {
 		if info.Version > 1 {
 			fmt.Println("Warning: initial template only; deployed custom source is not stored in Cloud. Keep your Git history.")
