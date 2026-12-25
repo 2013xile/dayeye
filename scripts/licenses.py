@@ -38,7 +38,7 @@ for item in Path('pnpm-lock.yaml').read_text().split('packages:\n')[1].split('sn
     rows.append(f'{name} | {v} | https://www.npmjs.com/package/{name}/v/{v} | {use} | {lic}')
 Path('THIRD_PARTY.md').write_text("""# 2026-12-25 依赖清单
 
-Go 运行与测试模块、pnpm 锁定包（含其他平台可选工具）和 UI 源码。版本与完整性见 go.sum、pnpm-lock.yaml。仅分发当前平台构建的程序时请附 NOTICES.txt。工具与浏览器不随二进制分发。
+Go 运行与测试模块、pnpm 锁定包（含其他平台可选工具）和 UI 源码。版本与完整性见 go.sum、pnpm-lock.yaml。分发程序时请附 LICENSE 和 NOTICES.txt。工具与浏览器不随二进制分发。
 
 允许商用，分发须保留许可、版权和免责声明。Apache-2.0 另保留 NOTICE、标明修改，BSD 不借名背书。OFL 字体随软件附许可，不能单卖或擅用保留名。MPL 工具如另行分发须提供受覆盖文件源码及修改。CC BY 数据须署名、链接许可并标明修改，BlueOak 保留许可，Unlicense 见原文。
 

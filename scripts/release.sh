@@ -16,6 +16,8 @@ for tpl in default crm;do
  (cd "$work" && "$root/bin/eye" new "$id" --template "$tpl")
  fi
  cd "$work/$id"
+ cmp "$root/LICENSE" LICENSE
+ test ! -e docs
  test -s NOTICES.txt && test -s THIRD_PARTY.md
  test ! -e data && test ! -e .dayeye/cloud.json
  test -z "$(find . \( -name '*.sqlite*' -o -name '*.key' -o -name '*.pem' -o -name .env \) -print)"
@@ -42,7 +44,7 @@ for line in Path("pnpm-lock.yaml").read_text().split("packages:\n")[1].split("sn
 PY
  gzip -nc "bin/$id" > "$work/$id.gz"
  cp "bin/$id" "$work/$id.app"
- (cd "$work"; wc -c "$id.app" "$id.gz" >>size.txt;sha256sum "$id.app" "$id.gz" "$id/THIRD_PARTY.md" "$id/NOTICES.txt" "$id/go.sum" "$id/pnpm-lock.yaml" >>SHA256SUMS)
+ (cd "$work"; wc -c "$id.app" "$id.gz" >>size.txt;sha256sum "$id.app" "$id.gz" "$id/LICENSE" "$id/THIRD_PARTY.md" "$id/NOTICES.txt" "$id/go.sum" "$id/pnpm-lock.yaml" >>SHA256SUMS)
  )
  done
 done

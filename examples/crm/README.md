@@ -51,4 +51,6 @@ pnpm typecheck && pnpm build && pnpm test:e2e
 
 Tests use temporary SQLite storage by default. Set `TEST_DATABASE_URL` to a PostgreSQL test database with permission to create schemas and rerun the Go and browser tests. The PostgreSQL browser tests require `psql`. Screenshots go to `test-results/`.
 
-Distribute `THIRD_PARTY.md` and `NOTICES.txt` with the executable.
+## License
+
+The Dayeye template is distributed under the [Apache License 2.0](LICENSE). Third-party code and assets retain their own licenses. Include `LICENSE`, [THIRD_PARTY.md](THIRD_PARTY.md) and [NOTICES.txt](NOTICES.txt) with the executable.

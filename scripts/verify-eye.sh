@@ -16,6 +16,8 @@ for app in blank trade;do
  (
  cd "$app"
  test -s .agents/skills/develop/SKILL.md && test -s AGENTS.md
+ cmp "$root/LICENSE" LICENSE
+ test ! -e docs
  test ! -e data
  test ! -e node_modules
  node -e 'const p=require("./.dayeye/project.json");require("assert")(p.name===process.argv[1]&&p.digest.length===64&&p.template===(p.name==="trade"?"crm":"default"))' "$app"

@@ -49,7 +49,7 @@ From a generated project, stop the development servers and run `eye build`. For 
 
 Use `eye build --os linux --arch amd64` to cross-compile. A successful build replaces the executable in `bin/`.
 
-Ship the executable with `THIRD_PARTY.md` and `NOTICES.txt`. Store application data separately. Pause writes before backing up SQLite with `sqlite3 data/app.sqlite ".backup backup.sqlite"`. Restore into a fresh data directory and run `sqlite3 data/app.sqlite "PRAGMA integrity_check"` before starting the server.
+Ship the executable with `LICENSE`, `THIRD_PARTY.md` and `NOTICES.txt`. Store application data separately. Pause writes before backing up SQLite with `sqlite3 data/app.sqlite ".backup backup.sqlite"`. Restore into a fresh data directory and run `sqlite3 data/app.sqlite "PRAGMA integrity_check"` before starting the server.
 
 For PostgreSQL, use protected connection settings. Create a dump with `pg_dump -Fc -f backup.dump`, restore it with `pg_restore --no-owner -d NEW_DATABASE backup.dump`, and verify sign-in and data before switching `DATABASE_URL`.
 
@@ -86,3 +86,7 @@ scripts/verify-eye.sh
 The application checks cover SQLite and PostgreSQL. The CLI tests need ports 5173, 8080 and 19082.
 
 To test standalone delivery, run `scripts/build-eye.sh && scripts/release.sh` from a clean checkout. From the release directory printed by the script, run `node /path/to/dayeye/scripts/release-test.mjs`. This requires GNU time, gzip, Bubblewrap, sqlite3, psql, pg_dump, Playwright Chromium and local port 19085.
+
+## License
+
+Dayeye, the Eye CLI and the original code in both templates are available under the [Apache License 2.0](LICENSE). Third-party components retain their own licenses. See `THIRD_PARTY.md` and `NOTICES.txt` in each template.
