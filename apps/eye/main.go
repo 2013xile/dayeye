@@ -209,7 +209,7 @@ func build(ctx context.Context, target, arch string) (string, error) {
 	defer os.RemoveAll(tmp)
 	out := filepath.Join("bin", p.Name)
 	file := filepath.Join(tmp, "app")
-	if e = run(ctx, []string{"GOOS=" + target, "GOARCH=" + arch}, "go", "build", "-trimpath", "-o", file, "."); e != nil {
+	if e = run(ctx, []string{"GOOS=" + target, "GOARCH=" + arch}, "go", "build", "-trimpath", "-ldflags=-s -w", "-o", file, "."); e != nil {
 		return "", e
 	}
 	if e = os.Rename(file, out); e != nil {

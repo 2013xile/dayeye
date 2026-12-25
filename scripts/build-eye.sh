@@ -21,5 +21,5 @@ mkdir -p bin
 cp LICENSE apps/{THIRD_PARTY.md,NOTICES.txt} bin/
 cd apps
 export GOWORK=off CGO_ENABLED=0
-go build -trimpath -o ../bin/eye ./eye
+go build -trimpath -ldflags="-s -w" -o ../bin/eye ./eye
 ../bin/eye version
