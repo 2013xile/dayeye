@@ -29,7 +29,7 @@ async function until(check){
  throw Error("timed out: "+check)
 }
 try{
- const p=await browser.newPage()
+ const p=await browser.newPage({ locale: "zh-CN" })
  const base="http://127.0.0.1:5173"
  await until(async()=> (await fetch(base+"/api/health")).ok)
  await p.goto(base)

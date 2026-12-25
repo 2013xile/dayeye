@@ -45,7 +45,7 @@ async function scenario(width, test, demo = false) {
   }
   const page = await browser.newPage({
     viewport: { width, height: width === 390 ? 844 : 960 },
-    locale: "zh-CN",
+    locale: test === auth && width === 390 ? "en-US" : "zh-CN",
   });
   page.setDefaultTimeout(6000);
   page.on("pageerror", console.error);
@@ -56,12 +56,14 @@ async function scenario(width, test, demo = false) {
       await once(child, "exit");
     }
   }
-  async function restart() {
+  async function restart(cloud = false) {
     await stop();
     child = spawn(bin, [], {
       env: {
         ...process.env,
         APP_DEMO_MODE: String(demo),
+        APP_CLOUD_ID: cloud ? "app_e2e01" : "",
+        APP_CLOUD_URL: cloud ? "https://console.example.org" : "",
         APP_ADDR: addr,
         APP_ORIGIN: url,
         APP_DATA_DIR: tmp + "/" + schema,
@@ -111,9 +113,207 @@ async function scenario(width, test, demo = false) {
     if (pg) sql("drop schema " + schema + " cascade");
   }
 }
+async function openSidebar(p) {
+  if (!(await p.locator("aside").isVisible()))
+    await p.getByLabel("Toggle Sidebar").click();
+}
+
+async function sidebarLink(p, name) {
+  await openSidebar(p);
+  await p.getByRole("link", { name, exact: true }).click();
+}
+
+async function quickStart(p, shot, cloud = false) {
+  const panel = p.getByRole("tabpanel");
+  const tabs = p.getByRole("tablist");
+  const copy = tabs.locator("..").getByRole("button");
+  await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  async function copied(button) {
+    await button.click();
+    await button.getByText("已复制").waitFor();
+    return p.evaluate(() => navigator.clipboard.readText());
+  }
+  async function checkTab(name) {
+    const tab = p.getByRole("tab", { name, selected: true });
+    await tab.waitFor();
+    const bottom = (el) => el.getBoundingClientRect().bottom;
+    assert.equal(
+      await tab.evaluate(bottom),
+      await tabs.locator("..").evaluate(bottom),
+    );
+  }
+  await checkTab("Agent Prompt");
+  assert.equal(await p.locator(".mini-mod .bg-emerald-500").count(), 4);
+  const steps = await panel.locator("ol li").allTextContents();
+  assert.equal(steps.length, 4);
+  assert((await panel.locator("li code").count()) >= 4);
+  const prompt = await copied(copy);
+  assert.equal(
+    prompt,
+    (await panel.locator("p").textContent()) +
+      "\n\n" +
+      steps.map((s, i) => i + 1 + ". " + s).join("\n"),
+  );
+  assert(!prompt.includes("`"));
+  const commands = cloud
+    ? [
+        "eye login https://console.example.org",
+        "eye pull app_e2e01 ./my-app && cd my-app && eye dev",
+        "eye deploy && eye logs",
+        "eye build",
+      ]
+    : ["pnpm install --frozen-lockfile", "CGO_ENABLED=0 go run .", "pnpm dev"];
+  if (cloud) {
+    assert(prompt.includes(commands[0]));
+    assert(prompt.includes("eye pull app_e2e01 ./my-app"));
+  } else {
+    assert(!prompt.includes("eye pull"));
+    assert(prompt.includes(commands[0]));
+  }
+  await p.getByRole("tab", { name: "CLI" }).click();
+  await checkTab("CLI");
+  const comments = await panel.locator("p").allTextContents();
+  assert.equal(comments.length, commands.length);
+  assert.equal(await panel.getByRole("button").count(), commands.length);
+  for (const [i, cmd] of commands.entries()) {
+    assert(comments[i].startsWith("# " + (i + 1) + ". "));
+    const bar = panel.locator("code").nth(i);
+    assert.equal(await bar.textContent(), "$" + cmd);
+    assert.equal(await copied(panel.getByRole("button").nth(i)), cmd);
+  }
+  assert.equal(
+    await copied(copy),
+    commands.map((cmd, i) => comments[i] + "\n" + cmd).join("\n\n"),
+  );
+  if (cloud && p.viewportSize().width === 390)
+    assert(
+      await panel
+        .locator("code")
+        .nth(1)
+        .evaluate(
+          (el) =>
+            el.scrollWidth > el.clientWidth &&
+            getComputedStyle(el).overflowX === "auto",
+        ),
+    );
+  await shot(cloud ? "cloud-cli" : "cli");
+  await p.getByRole("tab", { name: "Agent Prompt" }).click();
+  await checkTab("Agent Prompt");
+}
+
+async function settings(p, shot) {
+  const mobile = p.viewportSize().width === 390;
+  const toggle = p.getByLabel("Toggle Sidebar");
+  const sidebar = p.locator("aside");
+  const account = p.locator("#account");
+  const menu = p.getByRole("menu");
+  assert.equal(await p.getByLabel("Language").count(), 0);
+  const box = await toggle.boundingBox();
+  assert.deepEqual([box.width, box.height], [28, 28]);
+  assert.equal((await toggle.locator("svg").boundingBox()).width, 16);
+  await openSidebar(p);
+  await account.press("Enter");
+  await menu.getByText("ada@example.org").waitFor();
+  await menu.getByText("Ada", { exact: true }).waitFor();
+  assert.equal(
+    (await menu.getByText("A", { exact: true }).boundingBox()).width,
+    32,
+  );
+  assert.deepEqual(await menu.getByRole("menuitem").allTextContents(), [
+    "设置",
+    "退出登录",
+  ]);
+  for (const item of await menu.getByRole("menuitem").all()) {
+    const icon = await item.locator("svg").boundingBox();
+    assert.equal(icon.x - (await item.boundingBox()).x, 8);
+    assert.equal(icon.width, 15);
+  }
+  if (!mobile) {
+    const aside = await sidebar.boundingBox(),
+      popup = await menu.boundingBox(),
+      trigger = await account.boundingBox();
+    assert.equal(popup.x - aside.x - aside.width, 8);
+    assert.equal(popup.y + popup.height, trigger.y + trigger.height);
+  }
+  await shot("menu");
+  await p.keyboard.press("Escape");
+  assert(await account.evaluate((el) => document.activeElement === el));
+  await account.click();
+  await menu.getByRole("menuitem", { name: "设置" }).click();
+  await p.waitForURL("**/settings");
+  const language = p.getByRole("combobox");
+  await p.getByText("Ada Workspace", { exact: true }).waitFor();
+  await shot("general");
+  await language.selectOption("en");
+  await p.getByRole("heading", { name: "General" }).waitFor();
+  await p.reload();
+  await p.getByRole("heading", { name: "General" }).waitFor();
+  assert.equal(await language.inputValue(), "en");
+  await sidebarLink(p, "Back to app");
+  await p.locator("header").getByText("Home", { exact: true }).waitFor();
+  await openSidebar(p);
+  await account.click();
+  await menu.getByRole("menuitem", { name: "Settings" }).click();
+  await language.selectOption("zh");
+  await p.getByRole("heading", { name: "通用" }).waitFor();
+  await language.selectOption("auto");
+  await p.getByRole("heading", { name: mobile ? "General" : "通用" }).waitFor();
+  assert.equal(await p.evaluate(() => localStorage.lang), "auto");
+  assert.equal(
+    await p.locator("html").getAttribute("lang"),
+    mobile ? "en" : "zh-CN",
+  );
+  await language.selectOption("zh");
+  await sidebarLink(p, "外观");
+  const mode = (name) => p.getByRole("button", { name, exact: true });
+  async function checkTheme(name, dark) {
+    await mode(name).waitFor();
+    await p.waitForFunction(
+      (value) => document.documentElement.classList.contains("dark") === value,
+      dark,
+    );
+    assert.equal(await mode(name).getAttribute("aria-pressed"), "true");
+    assert.equal(
+      await p.evaluate(
+        () => getComputedStyle(document.documentElement).colorScheme === "dark",
+      ),
+      dark,
+    );
+  }
+  await p.emulateMedia({ colorScheme: "dark" });
+  await mode("浅色").click();
+  await checkTheme("浅色", false);
+  await p.emulateMedia({ colorScheme: "light" });
+  await mode("深色").click();
+  await checkTheme("深色", true);
+  await p.reload();
+  await checkTheme("深色", true);
+  await shot("appearance");
+  await mode("跟随系统").click();
+  await checkTheme("跟随系统", false);
+  await p.emulateMedia({ colorScheme: "dark" });
+  await checkTheme("跟随系统", true);
+  await p.emulateMedia({ colorScheme: "light" });
+  await checkTheme("跟随系统", false);
+  assert.equal(await p.evaluate(() => localStorage.theme), "system");
+  await sidebarLink(p, "通用");
+  await language.waitFor();
+  await sidebarLink(p, "返回应用");
+  await p.getByText("Agent Prompt").waitFor();
+}
+
 async function auth(p, shot, restart) {
   const key = (k) => p.keyboard.press(k),
     field = (k) => p.locator("[name=" + k + "]");
+  const language = p.getByLabel("Language");
+  await language.waitFor();
+  if (p.viewportSize().width === 390) {
+    await p
+      .getByRole("heading", { name: "Create your admin account" })
+      .waitFor();
+    await language.click();
+  }
+  await field("appName").fill("Ada Workspace");
   await field("displayName").focus();
   await key("Enter");
   await p.getByRole("alert").first().waitFor();
@@ -126,6 +326,9 @@ async function auth(p, shot, restart) {
   await key("Enter");
   const login = p.getByRole("heading", { name: "登录" });
   await login.waitFor();
+  await language.click();
+  await p.getByRole("heading", { name: "Sign in" }).waitFor();
+  await language.click();
   await field("password").fill("wrong");
   await key("Enter");
   await p.getByText(/邮箱或密码/).waitFor();
@@ -144,21 +347,18 @@ async function auth(p, shot, restart) {
     "Ada",
   );
   await shot("home");
-  await p.getByRole("tab", { name: "CLI" }).click();
-  await p.getByText(/pnpm install/).waitFor();
-  await p.getByLabel("Language").click();
-  await p.getByText("Home", { exact: true }).first().waitFor();
-  await p.getByLabel("Language").click();
-  if (p.viewportSize().width === 390)
-    await p.getByLabel("Toggle Sidebar").click();
+  await quickStart(p, shot);
+  await settings(p, shot);
+  await openSidebar(p);
   await p.locator("#account").press("Enter");
-  await key("Tab");
+  await key("ArrowDown");
   await key("Enter");
   await login.waitFor();
-  await restart();
+  await restart(true);
   await p.reload();
   await login.waitFor();
   await signIn();
+  await quickStart(p, shot, true);
 }
 try {
   const loginDemo = async (p, role = "林夏") => {
@@ -258,7 +458,16 @@ try {
     await p.goto(new URL("/customers?id=new", p.url()).href);
     await p.locator("#row-c19").waitFor();
     assert.equal(await p.locator("dialog,form").count(), 0);
-    await p.getByLabel("Language").click();
+    await p.locator("[data-due=all]").click();
+    await p.locator("#row-c18").waitFor();
+    const before = p.url();
+    await openSidebar(p);
+    await p.locator("#account").click();
+    await p.getByRole("menuitem", { name: "设置" }).click();
+    await p.getByRole("combobox").selectOption("en");
+    await sidebarLink(p, "Back to app");
+    await p.waitForURL(before);
+    await p.locator("#row-c18").waitFor();
     await p.getByText("Manager", { exact: true }).waitFor();
     await p.getByText(/Team customers · Read only/).waitFor();
     await shot("manager-en");
@@ -266,7 +475,7 @@ try {
   async function conflict(p, shot) {
     const base = p.url();
     await loginDemo(p);
-    const b = await browser.newPage();
+    const b = await browser.newPage({ locale: "zh-CN" });
     try {
       await b.goto(base);
       await loginDemo(b);

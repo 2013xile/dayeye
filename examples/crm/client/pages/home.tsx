@@ -1,10 +1,11 @@
 import { Layers, Box as Boxes, LayoutGrid, Sparkles, Copy } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../components/ui/button";
 import { useLocale } from "../lib";
+import type { Setup } from "./auth";
 export function Home() {
-  const { en, t } = useLocale();
+  const { en } = useLocale();
   const b = en
     ? {
         starterTitle: "Full-Stack Starter",
@@ -34,7 +35,7 @@ export function Home() {
       };
   return (
     <div className="landing-hero-glow p-6 md:px-10 md:py-14">
-      <div className="max-w-5xl mx-auto grid gap-10">
+      <div className="max-w-5xl mx-auto grid grid-cols-1 gap-10">
         <section>
           <h1 className="text-2xl md:text-[36px] font-semibold tracking-tight leading-tight mb-3">
             The right start for vibe coding
@@ -121,7 +122,7 @@ export function Home() {
                     </svg>
                     Auth (SSO)
                   </span>
-                  <span className="size-1.5 rounded-full bg-muted-foreground"></span>
+                  <span className="size-1.5 rounded-full bg-emerald-500"></span>
                 </div>
                 <div className="mini-mod">
                   <span className="flex items-center gap-1.5">
@@ -138,7 +139,7 @@ export function Home() {
                     </svg>
                     RBAC
                   </span>
-                  <span className="size-1.5 rounded-full bg-muted-foreground"></span>
+                  <span className="size-1.5 rounded-full bg-emerald-500"></span>
                 </div>
                 <div className="mini-mod">
                   <span className="flex items-center gap-1.5">
@@ -156,7 +157,7 @@ export function Home() {
                     </svg>
                     Notification
                   </span>
-                  <span className="size-1.5 rounded-full bg-muted-foreground"></span>
+                  <span className="size-1.5 rounded-full bg-emerald-500"></span>
                 </div>
                 <div className="mini-mod">
                   <span className="flex items-center gap-1.5">
@@ -173,7 +174,7 @@ export function Home() {
                     </svg>
                     AI SDK
                   </span>
-                  <span className="size-1.5 rounded-full bg-muted-foreground"></span>
+                  <span className="size-1.5 rounded-full bg-emerald-500"></span>
                 </div>
               </div>
               <div className="border border-dashed border-border bg-background/70 px-2.5 py-1.5 text-[11px] text-muted-foreground truncate">
@@ -267,93 +268,227 @@ export function Home() {
     </div>
   );
 }
-function QuickStart() {
-  const { t } = useLocale(),
-    [cli, tab] = useState(false),
-    [msg, set] = useState("");
-  const local = cli
-    ? "pnpm install --frozen-lockfile\nCGO_ENABLED=0 go run .\n# " +
-      t("另一个终端", "Second terminal") +
-      "\npnpm dev"
-    : t(
-        "帮我启动当前 Dayeye 项目。\n1. 阅读 AGENTS.md 和 README.md，确认目录结构、迁移与测试约定。\n2. 检查 Go、Node 和 pnpm，执行 pnpm install --frozen-lockfile。\n3. 用两个终端运行 CGO_ENABLED=0 go run . 和 pnpm dev，验证 /api/health 和首页。\n4. 告诉我访问地址，等我们确认需求后再修改代码并补齐回归测试。",
-        "Start this Dayeye project.\n1. Review AGENTS.md and README.md for migrations and tests.\n2. Check Go, Node and pnpm, then run pnpm install --frozen-lockfile.\n3. Run CGO_ENABLED=0 go run . and pnpm dev in separate terminals. Verify /api/health and Home.\n4. Report the URL and confirm the first feature with me before editing and testing.",
-      );
-  const info = useQueryClient().getQueryData<{
-    cloudURL: string;
-    appID: string;
-  }>(["setup"]);
-  const connect =
-    "eye login " +
-    info?.cloudURL +
-    "\neye pull " +
-    info?.appID +
-    " ./my-app\ncd my-app";
-  const content = !info?.appID
-    ? local
-    : cli
-      ? connect +
-        "\neye dev\n# " +
-        t("按 Ctrl+C 停止后发布", "After Ctrl+C") +
-        "\neye deploy\neye logs"
-      : t(
-          "请帮我连接 Dayeye Cloud。检查 Go、Node、pnpm 和 eye CLI，缺少 eye 时从受信控制面 " +
-            info.cloudURL +
-            " 获取。运行以下命令，由我在浏览器授权。\n" +
-            connect +
-            "\n读取 AGENTS.md、.agents/skills/develop/SKILL.md 和 docs/decisions，确认迁移与测试约定。运行 eye dev 验证首页和 /api/health。告诉我地址，等待需求确认再改代码并测试。经确认后用 eye deploy 更新原预览，保留云端数据。",
-          "Check Go, Node, pnpm and eye. Get eye from the trusted console " +
-            info.cloudURL +
-            " if needed. Run these commands and let me authorize in the browser.\n" +
-            connect +
-            "\nRead AGENTS.md, .agents/skills/develop/SKILL.md and docs/decisions. Check migrations and tests. Run eye dev and verify Home and /api/health. Report the URL. Wait for my requirements before editing and testing. After approval run eye deploy to update the preview and preserve cloud data.",
-        );
+
+function CopyButton({ text, line = false }: { text: string; line?: boolean }) {
+  const { t } = useLocale();
+  const [status, setStatus] = useState<"copied" | "failed">();
+  useEffect(() => {
+    if (!status) return;
+    const timer = setTimeout(() => setStatus(undefined), 1800);
+    return () => clearTimeout(timer);
+  }, [status]);
+
   async function copy() {
     try {
-      await navigator.clipboard.writeText(content);
-      set(t("已复制", "Copied"));
+      await navigator.clipboard.writeText(text);
+      setStatus("copied");
     } catch {
+      // HTTP previews may not expose navigator.clipboard.
       const el = document.createElement("textarea");
-      el.value = content;
+      el.value = text;
+      el.style.position = "fixed";
       document.body.append(el);
       el.select();
-      set(
-        document.execCommand("copy")
-          ? t("已复制", "Copied")
-          : t("请手动复制", "Select text to copy"),
-      );
-      el.remove();
+      try {
+        setStatus(document.execCommand("copy") ? "copied" : "failed");
+      } finally {
+        el.remove();
+      }
     }
-    setTimeout(() => set(""), 1800);
   }
   return (
+    <Button
+      type="button"
+      size="xs"
+      variant={line ? "ghost" : "outline"}
+      className="shrink-0 self-center"
+      onClick={copy}
+    >
+      {!line && <Copy size={13} />}
+      <span aria-live="polite">
+        {status === "copied"
+          ? t("已复制", "Copied")
+          : status === "failed"
+            ? t("请手动复制", "Copy manually")
+            : t("复制", "Copy")}
+      </span>
+    </Button>
+  );
+}
+
+function QuickStart() {
+  const { t } = useLocale();
+  const [cli, setCli] = useState(false);
+  const info = useQueryClient().getQueryData<Setup>(["setup"]);
+  const bound = info?.cloudURL && info.appID;
+  const login = "eye login " + info?.cloudURL;
+  const pull = "eye pull " + info?.appID + " ./my-app";
+  const intro = bound
+    ? t(
+        "帮我把 Dayeye Cloud 项目拉到本地并启动。",
+        "Help me pull and run this Dayeye Cloud app locally.",
+      )
+    : t(
+        "帮我在本地启动当前 Dayeye 项目。",
+        "Help me run this Dayeye project locally.",
+      );
+  const review = t(
+    "阅读 `AGENTS.md`、`.agents/skills/` 和 `README.md`，确认目录结构、迁移和测试约定。",
+    "Review `AGENTS.md`, `.agents/skills/` and `README.md` for project structure, migrations and tests.",
+  );
+  const steps = bound
+    ? [
+        t(
+          `检查 Go、Node、pnpm 和 \`eye\`，运行 \`${login}\`，由我在浏览器中授权。`,
+          `Check Go, Node, pnpm and \`eye\`. Run \`${login}\` and let me authorize in the browser.`,
+        ),
+        t(
+          `运行 \`${pull}\` 拉取源码和 SQLite 快照，再执行 \`cd my-app\`。`,
+          `Run \`${pull}\` to fetch the source and SQLite snapshot, then \`cd my-app\`.`,
+        ),
+        review,
+        t(
+          "用 `eye dev` 验证首页和 `/api/health`，告诉我访问地址。等我确认需求后再修改和测试，经同意后用 `eye deploy` 更新预览或用 `eye build` 独立构建。",
+          "Run `eye dev`, check Home and `/api/health`, and share the URL. Confirm requirements before editing and testing. With approval, update the preview with `eye deploy` or build locally with `eye build`.",
+        ),
+      ]
+    : [
+        review,
+        t(
+          "检查 Go、Node 和 pnpm，执行 `pnpm install --frozen-lockfile`。",
+          "Check Go, Node and pnpm, then run `pnpm install --frozen-lockfile`.",
+        ),
+        t(
+          "在两个终端分别运行 `CGO_ENABLED=0 go run .` 和 `pnpm dev`。",
+          "Run `CGO_ENABLED=0 go run .` and `pnpm dev` in separate terminals.",
+        ),
+        t(
+          "验证首页和 `/api/health`，告诉我访问地址。等我确认需求后再修改代码并补齐测试。",
+          "Check Home and `/api/health`, then share the URL. Confirm requirements with me before editing and adding tests.",
+        ),
+      ];
+  const lines = bound
+    ? [
+        [
+          t(
+            "登录 Cloud，在浏览器中授权",
+            "Sign in to Cloud and authorize in the browser",
+          ),
+          login,
+        ],
+        [
+          t(
+            "拉取源码和 SQLite 快照，启动本地开发",
+            "Pull source and SQLite snapshot, then start local dev",
+          ),
+          pull + " && cd my-app && eye dev",
+        ],
+        [
+          t(
+            "停止开发服务并确认发布后，更新预览并查看日志",
+            "After stopping dev and confirming release, update the preview and check logs",
+          ),
+          "eye deploy && eye logs",
+        ],
+        [t("构建独立单文件", "Build a standalone binary"), "eye build"],
+      ]
+    : [
+        [
+          t("安装依赖", "Install dependencies"),
+          "pnpm install --frozen-lockfile",
+        ],
+        [t("启动后端", "Start the server"), "CGO_ENABLED=0 go run ."],
+        [
+          t("在另一个终端启动前端", "Start the client in another terminal"),
+          "pnpm dev",
+        ],
+      ];
+  const script = lines.map(([label, cmd], i) => ({
+    comment: `# ${i + 1}. ${label}`,
+    cmd,
+  }));
+  const text = cli
+    ? script.map(({ comment, cmd }) => comment + "\n" + cmd).join("\n\n")
+    : intro +
+      "\n\n" +
+      steps
+        .map((step, i) => `${i + 1}. ${step.replaceAll("`", "")}`)
+        .join("\n");
+  return (
     <section className="border bg-card">
-      <div className="px-5 flex gap-5 border-b items-center" role="tablist">
-        {["Agent Prompt", "CLI"].map((label, i) => (
-          <button
-            role="tab"
-            aria-selected={cli === !!i}
-            className="py-3 text-xs md:text-sm aria-selected:border-b-2 aria-selected:border-foreground"
-            key={label}
-            onClick={() => tab(!!i)}
-          >
-            {label}
-          </button>
-        ))}
-        <Button
-          variant="outline"
-          className="ml-auto text-xs h-7"
-          onClick={copy}
-        >
-          <Copy size={13} />
-          {msg || t("复制", "Copy")}
-        </Button>
+      <div className="px-5 flex justify-between gap-2 border-b">
+        <div className="flex gap-6" role="tablist">
+          {["Agent Prompt", "CLI"].map((label, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`quick-tab-${i}`}
+              aria-controls="quick-panel"
+              aria-selected={cli === Boolean(i)}
+              tabIndex={cli === Boolean(i) ? 0 : -1}
+              className="py-3 text-xs md:text-sm -mb-px transition-colors border-b-2 border-transparent text-muted-foreground hover:text-foreground aria-selected:border-foreground aria-selected:font-medium aria-selected:text-foreground"
+              key={label}
+              onClick={() => setCli(Boolean(i))}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                  e.preventDefault();
+                  setCli(i === 0);
+                  document.getElementById(`quick-tab-${1 - i}`)?.focus();
+                }
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <CopyButton key={text} text={text} />
       </div>
       <div
         role="tabpanel"
-        className="p-5 text-[13px] whitespace-pre-wrap leading-7 break-words"
+        id="quick-panel"
+        aria-labelledby={`quick-tab-${Number(cli)}`}
+        className="p-5 md:p-6 text-xs md:text-[13px] leading-relaxed"
       >
-        {content}
+        {cli ? (
+          <div className="grid grid-cols-1 gap-2.5">
+            {script.map(({ comment, cmd }) => (
+              <div key={cmd} className="grid grid-cols-1 gap-1">
+                <p className="text-[11.5px] text-muted-foreground">{comment}</p>
+                <div className="flex items-center justify-between gap-2 border bg-muted pl-3 pr-2 py-[7px]">
+                  <code className="text-xs font-mono whitespace-nowrap overflow-x-auto [scrollbar-width:none]">
+                    <span className="mr-2 text-muted-foreground select-none">
+                      $
+                    </span>
+                    {cmd}
+                  </code>
+                  <CopyButton text={cmd} line />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <>
+            <p className="mb-3">{intro}</p>
+            <ol className="grid gap-2.5 list-decimal pl-5 text-foreground/85 wrap-anywhere">
+              {steps.map((step) => (
+                <li key={step} className="pl-1">
+                  {step.split("`").map((part, i) =>
+                    i % 2 ? (
+                      <code
+                        key={i}
+                        className="inline-block max-w-full border border-border bg-muted px-1.5 py-0.5 font-mono text-[11.5px] leading-tight text-foreground"
+                      >
+                        {part}
+                      </code>
+                    ) : (
+                      part
+                    ),
+                  )}
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
       </div>
     </section>
   );

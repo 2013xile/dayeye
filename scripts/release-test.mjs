@@ -101,7 +101,7 @@ async function verify(name, pg) {
     assert.equal(code, 0);
     child = null;
   }
-  const p = await browser.newPage();
+  const p = await browser.newPage({ locale: "zh-CN" });
   const pass = crypto.randomUUID();
   async function login(first) {
     await p.goto(base + (demo ? "/customers?id=c01" : "/"));

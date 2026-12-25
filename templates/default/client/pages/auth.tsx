@@ -5,7 +5,12 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Brand, Language } from "../layouts/shell";
 import { api, ApiError, useLocale } from "../lib";
-export type Setup = { needsSetup: boolean; appName: string };
+export type Setup = {
+  needsSetup: boolean;
+  appName: string;
+  cloudURL: string;
+  appID: string;
+};
 type Data = {
   appName: string;
   displayName: string;

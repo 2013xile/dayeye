@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+export { useLocale } from "./preferences";
 export type User = {
   id: string;
   email: string;
@@ -6,12 +6,6 @@ export type User = {
   role: string;
   teamId: string;
 };
-export const Locale = createContext({
-  en: false,
-  t: (zh: string, _en: string) => zh,
-  toggle: () => {},
-});
-export const useLocale = () => useContext(Locale);
 export class ApiError extends Error {
   constructor(
     public status: number,

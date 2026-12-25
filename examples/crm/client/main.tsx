@@ -1,6 +1,7 @@
 import { Customers } from "./pages/customers";
 import "./style.css";
-import { useState } from "react";
+import { Preferences } from "./preferences";
+import { General, Appearance } from "./pages/settings";
 import { createRoot } from "react-dom/client";
 import {
   createRootRoute,
@@ -17,7 +18,7 @@ import {
 import { Shell } from "./layouts/shell";
 import { Home } from "./pages/home";
 import { Auth, type Setup } from "./pages/auth";
-import { api, ApiError, Locale, useLocale, type User } from "./lib";
+import { api, ApiError, useLocale, type User } from "./lib";
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
 });
@@ -68,25 +69,23 @@ const crm = createRoute({
   path: "/customers",
   component: Customers,
 });
-const router = createRouter({ routeTree: root.addChildren([home, crm]) });
-function Root() {
-  const [en, set] = useState(localStorage.lang === "en");
-  document.documentElement.lang = en ? "en" : "zh-CN";
-  return (
-    <Locale.Provider
-      value={{
-        en,
-        t: (a, b) => (en ? b : a),
-        toggle: () => {
-          localStorage.lang = en ? "zh" : "en";
-          set(!en);
-        },
-      }}
-    >
-      <QueryClientProvider client={client}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </Locale.Provider>
-  );
-}
-createRoot(document.getElementById("root")!).render(<Root />);
+const general = createRoute({
+  getParentRoute: () => root,
+  path: "/settings",
+  component: General,
+});
+const appearance = createRoute({
+  getParentRoute: () => root,
+  path: "/settings/appearance",
+  component: Appearance,
+});
+const router = createRouter({
+  routeTree: root.addChildren([general, appearance, home, crm]),
+});
+createRoot(document.getElementById("root")!).render(
+  <Preferences>
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </Preferences>,
+);
