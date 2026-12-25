@@ -1,0 +1,130 @@
+package auth
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+
+	"github.com/2013xile/dayeye/core/db"
+	"github.com/2013xile/dayeye/core/internal/testdb"
+	"github.com/alexedwards/scs/v2"
+	"golang.org/x/crypto/bcrypt"
+)
+
+func TestSQLite(t *testing.T)   { testStore(t, "sqlite:"+t.TempDir()+"/session.db") }
+func TestPostgres(t *testing.T) { testStore(t, testdb.Postgres(t)) }
+func testStore(t *testing.T, dsn string) {
+	ctx := t.Context()
+	open := func() (*scs.SessionManager, *SQLStore) {
+		d, err := db.Open(dsn)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s, err := NewSQLStore(ctx, d.Pool(), d.Dialect().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := scs.New()
+		m.Store = s
+		return m, s
+	}
+	m, s := open()
+	session, err := m.Load(ctx, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.Put(session, "actor", "test-user")
+	token, _, err := m.Commit(session)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = s.pool.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	m, s = open()
+	defer s.pool.Close()
+	session, err = m.Load(ctx, token)
+	if err != nil || m.GetString(session, "actor") != "test-user" {
+		t.Fatal("session lost", err)
+	}
+	if err = s.Commit(token, []byte("updated"), time.Now().Add(time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	if b, ok, err := s.Find(token); err != nil || !ok || string(b) != "updated" {
+		t.Fatal(ok, err)
+	}
+	if err = s.Commit("expired", []byte("old"), time.Now().Add(-time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, err := s.Find("expired"); ok || err != nil {
+		t.Fatal(ok, err)
+	}
+	cleanup, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- s.RunCleanup(cleanup, 5*time.Millisecond) }()
+	for {
+		var n int
+		if err = s.pool.QueryRowContext(cleanup, "SELECT count(*) FROM sessions").Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		if n == 1 {
+			break
+		}
+		time.Sleep(time.Millisecond * 5)
+	}
+	cancel()
+	if err = <-done; !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	if _, ok, err := s.Find(token); !ok || err != nil {
+		t.Fatal(ok, err)
+	}
+	if err = s.Delete(token); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, err := s.Find(token); ok || err != nil {
+		t.Fatal(ok, err)
+	}
+}
+
+func TestPassword(t *testing.T) {
+	hash, err := HashPassword("example")
+	if err != nil || !VerifyPassword(hash, "example") || VerifyPassword(hash, "wrong") {
+		t.Fatal(err)
+	}
+	if cost, err := bcrypt.Cost([]byte(DummyHash())); err != nil || cost != bcrypt.DefaultCost {
+		t.Fatal(cost, err)
+	}
+}
+func TestActor(t *testing.T) {
+	ctx := WithActor(t.Context(), 42)
+	if actor, ok := Actor[int](ctx); !ok || actor != 42 {
+		t.Fatal(actor, ok)
+	}
+	if _, ok := Actor[string](ctx); ok {
+		t.Fatal("incorrect actor type")
+	}
+}
+func TestLimiter(t *testing.T) {
+	l := NewLimiter(2, time.Minute)
+	now := time.Now()
+	l.now = func() time.Time { return now }
+	if !l.Allow("a") {
+		t.Fatal("first attempt")
+	}
+	now = now.Add(30 * time.Second)
+	if !l.Allow("a") || l.Allow("a") || !l.Allow("b") {
+		t.Fatal("key limit")
+	}
+	now = now.Add(30 * time.Second)
+	if !l.Allow("a") || l.Allow("a") {
+		t.Fatal("sliding window")
+	}
+	l.Reset("a")
+	if !l.Allow("a") {
+		t.Fatal("reset")
+	}
+}
