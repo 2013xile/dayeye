@@ -1,4 +1,4 @@
-# ![Dayeye — The right start for vibe coding](assets/dayeye-banner-v2.png)
+# ![Dayeye — The right start for vibe coding](assets/dayeye-banner.png)
 
 Dayeye gives you the source for a Go and React business application you can develop with a coding agent. Build the frontend into the Go executable, keep your data in SQLite or PostgreSQL, and deploy on your own server.
 
