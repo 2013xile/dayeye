@@ -1,20 +1,24 @@
 package server
 
 import (
+	"context"
 	"crypto/rand"
+	"github.com/2013xile/dayeye/core/auth"
+	"github.com/danielgtaylor/huma/v2"
 	"go.laravel.com/db"
-	"golang.org/x/crypto/bcrypt"
 	"net"
-	"net/http"
 	"net/mail"
 	"os"
 	"strings"
-	"sync"
-	"time"
 	"unicode/utf8"
 )
 
-type credentials struct{ DisplayName, Email, Password, AppName string }
+type Credentials struct {
+	DisplayName string `json:"displayName,omitempty"`
+	Email       string `json:"email"`
+	Password    string `json:"password" writeOnly:"true"`
+	AppName     string `json:"appName,omitempty"`
+}
 type User struct {
 	ID          string `json:"id"`
 	DisplayName string `json:"displayName"`
@@ -25,21 +29,25 @@ type User struct {
 
 const userFields = "id,display_name,email,role,team_id"
 
-func (a *app) setup(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	if r.Method == "GET" {
-		name, e := a.d.SelectOne[string](ctx, "SELECT app_name FROM settings")
-		if e != nil && !db.IsNotFound(e) {
-			fail(w, 500)
-			return
-		}
-		send(w, 200, map[string]any{"needsSetup": e != nil, "appName": name, "cloudURL": os.Getenv("APP_CLOUD_URL"), "appID": os.Getenv("APP_CLOUD_ID")})
-		return
+type SetupStatus struct {
+	NeedsSetup bool   `json:"needsSetup"`
+	AppName    string `json:"appName"`
+	CloudURL   string `json:"cloudURL"`
+	AppID      string `json:"appID"`
+}
+
+func (a *app) status(ctx context.Context, _ *empty) (*response[SetupStatus], error) {
+	name, e := a.d.SelectOne[string](ctx, "SELECT app_name FROM settings")
+	if e != nil && !db.IsNotFound(e) {
+		return nil, failure(500)
 	}
-	var p credentials
-	if !decode(w, r, &p) {
-		return
-	}
+	return ok(SetupStatus{e != nil, name, os.Getenv("APP_CLOUD_URL"), os.Getenv("APP_CLOUD_ID")})
+}
+
+type setupInput struct{ Body Credentials }
+
+func (a *app) setup(ctx context.Context, in *setupInput) (*response[map[string]bool], error) {
+	p := in.Body
 	p.Email = strings.ToLower(strings.TrimSpace(p.Email))
 	p.DisplayName = strings.TrimSpace(p.DisplayName)
 	p.AppName = strings.TrimSpace(p.AppName)
@@ -48,122 +56,95 @@ func (a *app) setup(w http.ResponseWriter, r *http.Request) {
 	}
 	address, e := mail.ParseAddress(p.Email)
 	if e != nil || address.Address != p.Email || len(p.Email) > 254 {
-		fail(w, 422, "email")
-		return
+		return nil, failure(422, "email")
 	}
 	if p.DisplayName == "" || utf8.RuneCountInString(p.DisplayName) > 80 {
-		fail(w, 422, "displayName")
-		return
+		return nil, failure(422, "displayName")
 	}
 	if utf8.RuneCountInString(p.AppName) > 80 {
-		fail(w, 422, "appName")
-		return
+		return nil, failure(422, "appName")
 	}
 	if utf8.RuneCountInString(p.Password) < 8 || len(p.Password) > 72 {
-		fail(w, 422, "password")
-		return
+		return nil, failure(422, "password")
 	}
-	hash, e := bcrypt.GenerateFromPassword([]byte(p.Password), bcrypt.DefaultCost)
+	hash, e := auth.HashPassword(p.Password)
 	if e != nil {
-		fail(w, 500)
-		return
+		return nil, failure(500)
 	}
 	tx, e := a.d.Begin(ctx)
 	if e != nil {
-		fail(w, 500)
-		return
+		return nil, failure(500)
 	}
 	defer tx.Rollback(ctx)
-	// The singleton is the setup claim. Only the winning transaction can add a user.
+	// The singleton is the setup claim. Only the winner can add a user.
 	_, e = tx.Exec(ctx, "INSERT INTO settings VALUES(1,?)", p.AppName)
 	if db.IsUniqueViolation(e) {
-		fail(w, 409)
-		return
+		return nil, failure(409)
 	}
 	if e == nil {
-		_, e = tx.Exec(ctx, "INSERT INTO users(id,display_name,email,password_hash,role) VALUES(?,?,?,?,'admin')", rand.Text(), p.DisplayName, p.Email, string(hash))
+		_, e = tx.Exec(ctx, "INSERT INTO users(id,display_name,email,password_hash,role) VALUES(?,?,?,?,'admin')", rand.Text(), p.DisplayName, p.Email, hash)
 	}
 	if e != nil || tx.Commit(ctx) != nil {
-		fail(w, 500)
-		return
+		return nil, failure(500)
 	}
-	send(w, 201, map[string]bool{"needsSetup": false})
+	return ok(map[string]bool{"needsSetup": false})
 }
 
-type throttle struct {
-	sync.Mutex
-	until time.Time
-	hits  map[string]int
+type loginInput struct {
+	Body Credentials
+	host string
 }
 
-func (l *throttle) allow(r *http.Request) bool {
-	l.Lock()
-	defer l.Unlock()
-	host, _, _ := net.SplitHostPort(r.RemoteAddr)
-	if time.Now().After(l.until) {
-		l.until = time.Now().Add(time.Minute)
-		l.hits = map[string]int{}
-	}
-	l.hits[host]++
-	return l.hits[host] <= 12
+func (in *loginInput) Resolve(ctx huma.Context) []error {
+	in.host, _, _ = net.SplitHostPort(ctx.RemoteAddr())
+	return nil
 }
-func (a *app) login(w http.ResponseWriter, r *http.Request) {
-	if !a.limit.allow(r) {
-		fail(w, 429)
-		return
+func (a *app) login(ctx context.Context, in *loginInput) (*response[User], error) {
+	if !a.limit.Allow(in.host) {
+		return nil, failure(429)
 	}
-	ctx := r.Context()
-	var p credentials
-	if !decode(w, r, &p) {
-		return
-	}
-	email := strings.ToLower(strings.TrimSpace(p.Email))
+	email := strings.ToLower(strings.TrimSpace(in.Body.Email))
 	row, e := a.d.SelectOne[struct{ ID, PasswordHash string }](ctx, "SELECT id,password_hash FROM users WHERE email=?", email)
-	id, hash := row.ID, row.PasswordHash
-	if e != nil {
-		hash = a.dummy
+	hash := row.PasswordHash
+	if e != nil || hash == "!" {
+		hash = auth.DummyHash()
 	}
-	if bcrypt.CompareHashAndPassword([]byte(hash), []byte(p.Password)) != nil || e != nil {
-		fail(w, 401)
-		return
+	if !auth.VerifyPassword(hash, in.Body.Password) || e != nil || row.PasswordHash == "!" {
+		return nil, failure(401)
 	}
-	a.signIn(w, r, id)
+	return a.signIn(ctx, row.ID)
 }
-func (a *app) signIn(w http.ResponseWriter, r *http.Request, id string) {
-	ctx := r.Context()
+func (a *app) signIn(ctx context.Context, id string) (*response[User], error) {
 	if a.sessions.RenewToken(ctx) != nil {
-		fail(w, 500)
-		return
+		return nil, failure(500)
 	}
 	a.sessions.Put(ctx, "user", id)
-	a.me(w, r)
+	return a.me(ctx, nil)
 }
-func (a *app) actor(w http.ResponseWriter, r *http.Request) (User, bool) {
-	ctx := r.Context()
+func (a *app) actor(ctx context.Context) (User, error) {
 	id := a.sessions.GetString(ctx, "user")
 	if id == "" {
-		fail(w, 401)
-		return User{}, false
+		return User{}, failure(401)
 	}
-	user, e := a.d.SelectOne[User](ctx, "SELECT "+userFields+" FROM users WHERE id=?", id)
+	u, e := a.d.SelectOne[User](ctx, "SELECT "+userFields+" FROM users WHERE id=?", id)
+	if db.IsNotFound(e) {
+		return User{}, failure(401)
+	}
 	if e != nil {
-		if db.IsNotFound(e) {
-			fail(w, 401)
-		} else {
-			fail(w, 500)
-		}
+		return User{}, failure(500)
 	}
-	return user, e == nil
+	return u, nil
 }
-func (a *app) me(w http.ResponseWriter, r *http.Request) {
-	if u, ok := a.actor(w, r); ok {
-		send(w, 200, u)
+func (a *app) me(ctx context.Context, _ *empty) (*response[User], error) {
+	u, err := a.actor(ctx)
+	if err != nil {
+		return nil, err
 	}
+	return ok(u)
 }
-func (a *app) logout(w http.ResponseWriter, r *http.Request) {
-	if a.sessions.Destroy(r.Context()) != nil {
-		fail(w, 500)
-		return
+func (a *app) logout(ctx context.Context, _ *empty) (*empty, error) {
+	if a.sessions.Destroy(ctx) != nil {
+		return nil, failure(500)
 	}
-	w.WriteHeader(204)
+	return nil, nil
 }

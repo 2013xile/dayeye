@@ -6,7 +6,7 @@ case ${1:-} in examples/crm|templates/default) ;; *) echo 'expected examples/crm
 out=$(mktemp -d)
 (
  cd "$1"
- git ls-files -z | tar -cf - --null -T -
+ git ls-files -z -- . ':(exclude)go.work' ':(exclude)go.work.sum' | tar -cf - --null -T -
 ) | tar -xf - -C "$out"
 for f in AGENTS.md README.md .agents/skills/develop/SKILL.md LICENSE NOTICES.txt THIRD_PARTY.md server/auth_test.go tests/e2e.mjs; do
  test -s "$out/$f"

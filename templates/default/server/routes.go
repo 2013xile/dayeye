@@ -4,97 +4,130 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
-	"example.com/dayeye-app/database/migrations"
-	"github.com/alexedwards/scs/v2"
-	"github.com/go-chi/chi/v5"
-	"go.laravel.com/db"
-	"golang.org/x/crypto/bcrypt"
-	"io"
 	"io/fs"
 	"net/http"
-	"path"
+	"os"
 	"strings"
 	"time"
+
+	"example.com/dayeye-app/database/migrations"
+	"github.com/2013xile/dayeye/core/auth"
+	database "github.com/2013xile/dayeye/core/db"
+	transport "github.com/2013xile/dayeye/core/server"
+	"github.com/alexedwards/scs/v2"
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/go-chi/chi/v5"
+	"go.laravel.com/db"
 )
 
 type app struct {
 	d        *db.DB
 	sessions *scs.SessionManager
-	limit    throttle
-	dummy    string
+	limit    *auth.Limiter
 	now      func() time.Time
 }
 
-func send(w http.ResponseWriter, status int, data any) {
+type problem struct {
+	status    int
+	Code      string            `json:"code"`
+	Message   string            `json:"message"`
+	RequestID string            `json:"requestId"`
+	Fields    map[string]string `json:"fieldErrors"`
+}
+
+func (p *problem) Error() string  { return p.Message }
+func (p *problem) GetStatus() int { return p.status }
+func failure(status int, fields ...string) *problem {
+	message := http.StatusText(status)
+	p := &problem{status, strings.ToUpper(strings.ReplaceAll(message, " ", "_")), message, rand.Text(), map[string]string{}}
+	for _, k := range fields {
+		p.Fields[k] = "invalid"
+	}
+	return p
+}
+func fail(w http.ResponseWriter, status int) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(data)
+	json.NewEncoder(w).Encode(failure(status))
 }
-func fail(w http.ResponseWriter, status int, fields ...string) {
-	m := map[string]string{}
-	for _, k := range fields {
-		m[k] = "invalid"
-	}
-	send(w, status, map[string]any{"code": strings.ToUpper(strings.ReplaceAll(http.StatusText(status), " ", "_")), "message": http.StatusText(status), "requestId": rand.Text(), "fieldErrors": m})
-}
-func decode(w http.ResponseWriter, r *http.Request, dst any) bool {
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32768))
-	if dec.Decode(dst) != nil || dec.Decode(new(any)) != io.EOF {
-		fail(w, 422)
-		return false
-	}
-	return true
-}
+
 func New(d *db.DB, origin string, web fs.FS, now func() time.Time) (http.Handler, error) {
-	if _, err := (db.Migrator{DB: d, Migrations: migrations.All}).Migrate(context.Background()); err != nil {
+	return Start(context.Background(), d, origin, web, now)
+}
+
+func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, now func() time.Time) (http.Handler, error) {
+	if err := database.Migrate(ctx, d, migrations.All); err != nil {
+		return nil, err
+	}
+	store, err := auth.NewSQLStore(ctx, d.Pool(), d.Dialect().String())
+	if err != nil {
 		return nil, err
 	}
 	s := scs.New()
 	s.HashTokenInStore = true
 	s.Cookie.Secure = strings.HasPrefix(origin, "https://")
-	dummy, err := bcrypt.GenerateFromPassword([]byte(rand.Text()), bcrypt.DefaultCost)
+	s.Store = store
+	a := &app{d: d, sessions: s, limit: auth.NewLimiter(12, time.Minute), now: now}
+	origins := []string{origin}
+	if origin == "http://127.0.0.1:8080" {
+		origins = append(origins, "http://127.0.0.1:5173")
+	}
+	r, err := transport.NewRouter(transport.RouterOptions{TrustedOrigins: origins})
 	if err != nil {
 		return nil, err
 	}
-	a := &app{d: d, sessions: s, dummy: string(dummy), now: now}
-	mux := chi.NewRouter()
-	mux.Route("/api", func(api chi.Router) {
-		api.Use(func(next http.Handler) http.Handler {
-			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				w.Header().Set("Cache-Control", "no-store")
-				if r.Method != "GET" && r.Method != "HEAD" && (r.Header.Get("Origin") == "" || r.Header.Get("Origin") != origin && !(origin == "http://127.0.0.1:8080" && r.Header.Get("Origin") == "http://127.0.0.1:5173")) {
-					fail(w, 403)
-					return
-				}
-				next.ServeHTTP(w, r)
-			})
-		}, s.LoadAndSave)
-		api.Get("/health", func(w http.ResponseWriter, r *http.Request) {
-			if d.Pool().PingContext(r.Context()) != nil {
-				fail(w, 503)
+	r.Use(func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "no-store")
+			if r.Method != "GET" && r.Method != "HEAD" && r.Header.Get("Origin") != origin && !(len(origins) > 1 && r.Header.Get("Origin") == origins[1]) {
+				fail(w, 403)
 				return
 			}
-			send(w, 200, map[string]bool{"ready": true})
+			next.ServeHTTP(w, r)
 		})
-		api.Get("/setup", a.setup)
-		api.Post("/setup", a.setup)
-		api.Post("/session", a.login)
-		api.Delete("/session", a.logout)
-		api.Get("/me", a.me)
-		api.NotFound(func(w http.ResponseWriter, r *http.Request) { fail(w, 404) })
-	})
-	mux.NotFound(func(w http.ResponseWriter, r *http.Request) {
-		p := strings.TrimPrefix(r.URL.Path, "/")
-		if web != nil && r.Method == "GET" && fs.ValidPath(p) && strings.HasPrefix(p, "assets/") && path.Ext(p) != "" {
-			http.ServeFileFS(w, r, web, p)
-			return
+	}, s.LoadAndSave)
+	a.api(r)
+	if web != nil {
+		if err := transport.MountSPA(r, web); err != nil && !os.IsNotExist(err) {
+			return nil, err
 		}
-		if web != nil && r.Method == "GET" && !strings.HasPrefix(p, "assets/") && path.Ext(p) == "" && strings.Contains(r.Header.Get("Accept"), "text/html") {
-			w.Header().Set("Cache-Control", "no-cache")
-			http.ServeFileFS(w, r, web, "index.html")
-			return
+	}
+	r.HandleFunc("/api/*", func(w http.ResponseWriter, r *http.Request) { fail(w, 404) })
+	if ctx.Done() != nil {
+		go store.RunCleanup(ctx, 5*time.Minute)
+	}
+	return r, nil
+}
+
+type response[T any] struct{ Body T }
+
+func ok[T any](body T) (*response[T], error) { return &response[T]{body}, nil }
+
+type empty struct{}
+
+func operation(method, path, tag, id, summary string, status int) huma.Operation {
+	return huma.Operation{Method: method, Path: "/api/" + path, Tags: []string{tag}, OperationID: tag + "-" + id, Summary: summary, DefaultStatus: status, MaxBodyBytes: 32768, SkipValidateBody: true}
+}
+
+func (a *app) api(r chi.Router) huma.API {
+	cfg := huma.DefaultConfig("Dayeye", "1.0.0")
+	cfg.CreateHooks = nil
+	api := transport.NewAPI(r, cfg)
+	huma.Register(api, operation("GET", "health", "system", "health", "Check database readiness", 200), func(ctx context.Context, _ *empty) (*response[map[string]bool], error) {
+		if a.d.Pool().PingContext(ctx) != nil {
+			return nil, failure(503)
 		}
-		http.NotFound(w, r)
+		return ok(map[string]bool{"ready": true})
 	})
-	return mux, nil
+	huma.Register(api, operation("GET", "setup", "setup", "status", "Read application setup status", 200), a.status)
+	huma.Register(api, operation("POST", "setup", "setup", "create", "Create the first administrator", 201), a.setup)
+	huma.Register(api, operation("POST", "session", "session", "login", "Sign in", 200), a.login)
+	huma.Register(api, operation("DELETE", "session", "session", "logout", "Sign out", 204), a.logout)
+	huma.Register(api, operation("GET", "me", "session", "me", "Read current identity", 200), a.me)
+	return api
+}
+
+func OpenAPI() ([]byte, error) {
+	a := &app{}
+	return json.Marshal(a.api(chi.NewRouter()).OpenAPI())
 }

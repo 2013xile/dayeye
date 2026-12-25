@@ -1,79 +1,106 @@
 package main
 
 import (
-	"cmp"
 	"context"
 	"embed"
 	"errors"
-	"example.com/dayeye-app/server"
+	"fmt"
 	"io/fs"
 	"log"
-	"net"
 	"net/http"
 	"os"
-	"os/signal"
-	"syscall"
 	"time"
 	_ "time/tzdata"
+
+	"example.com/dayeye-crm/server"
+	"github.com/2013xile/dayeye/core/cli"
+	"github.com/2013xile/dayeye/core/config"
+	transport "github.com/2013xile/dayeye/core/server"
+	"github.com/spf13/cobra"
 )
 
 //go:embed web/dist
 var files embed.FS
 
+type settings struct {
+	Demo        bool   `koanf:"app_demo_mode"`
+	Addr        string `koanf:"app_addr"`
+	Socket      string `koanf:"app_socket"`
+	Origin      string `koanf:"app_origin"`
+	DataDir     string `koanf:"app_data_dir"`
+	Timezone    string `koanf:"app_timezone"`
+	DatabaseURL string `koanf:"database_url"`
+	APIURL      string `koanf:"app_api_url"`
+	Session     string `koanf:"app_session"`
+}
+
 func main() {
-	addr := cmp.Or(os.Getenv("APP_ADDR"), "127.0.0.1:8080")
+	if err := run(context.Background(), os.Args[1:]); err != nil {
+		log.Fatal(err)
+	}
+}
+func run(ctx context.Context, args []string) error {
+	if len(args) == 1 && args[0] == "openapi" {
+		spec, err := server.OpenAPI()
+		if err != nil {
+			return err
+		}
+		fmt.Println(string(spec))
+		return nil
+	}
+	cfg, err := config.Load(settings{Addr: "127.0.0.1:8080", DataDir: "./data", Timezone: "Asia/Shanghai"}, config.Options{File: os.Getenv("APP_CONFIG"), EnvFile: ".env"})
+	if err != nil {
+		return errors.New("invalid application configuration")
+	}
 	web, _ := fs.Sub(files, "web/dist")
-	origin := os.Getenv("APP_ORIGIN")
-	if origin == "" {
-		origin = "http://" + addr
-		if _, e := fs.Stat(web, "index.html"); e != nil {
-			origin = "http://127.0.0.1:5173"
+	if cfg.APIURL == "" {
+		cfg.APIURL = "http://" + cfg.Addr
+	}
+	if cfg.Origin == "" {
+		cfg.Origin = cfg.APIURL
+		if _, err := fs.Stat(web, "index.html"); err != nil && os.Getenv("APP_API_URL") == "" {
+			cfg.Origin = "http://127.0.0.1:5173"
 		}
 	}
-	zone, e := time.LoadLocation(cmp.Or(os.Getenv("APP_TIMEZONE"), "Asia/Shanghai"))
-	if e != nil {
-		log.Fatal("invalid APP_TIMEZONE")
-	}
-	url := os.Getenv("DATABASE_URL")
-	if url == "" {
-		dir := cmp.Or(os.Getenv("APP_DATA_DIR"), "./data")
-		if e := os.MkdirAll(dir, 0700); e != nil {
-			log.Fatal(e)
+	if len(args) > 0 && args[0] == "cli" {
+		spec, err := server.OpenAPI()
+		if err != nil {
+			return err
 		}
-		url = "sqlite:" + dir + "/app.sqlite"
+		root := &cobra.Command{Use: "cli", SilenceErrors: true, SilenceUsage: true}
+		err = cli.MountOpenAPI(root, spec, cli.Options{BaseURL: cfg.APIURL, AuthProvider: func(r *http.Request) error {
+			r.Header.Set("Origin", cfg.Origin)
+			if cfg.Session != "" {
+				r.AddCookie(&http.Cookie{Name: "session", Value: cfg.Session})
+			}
+			return nil
+		}})
+		if err != nil {
+			return err
+		}
+		root.SetArgs(append([]string{}, args[1:]...))
+		return root.ExecuteContext(ctx)
 	}
-	d, e := server.Open(url)
-	if e != nil {
-		log.Fatal("database configuration failed")
+	if len(args) > 0 && (args[0] != "serve" || len(args) > 1) {
+		return errors.New("usage: serve | openapi | cli [command]")
+	}
+	zone, err := time.LoadLocation(cfg.Timezone)
+	if err != nil {
+		return errors.New("invalid APP_TIMEZONE")
+	}
+	if cfg.DatabaseURL == "" {
+		cfg.DatabaseURL = "sqlite:" + cfg.DataDir + "/app.sqlite"
+	}
+	d, err := server.Open(cfg.DatabaseURL)
+	if err != nil {
+		return errors.New("database configuration failed")
 	}
 	defer d.Close()
-	h, e := server.New(d, origin, web, func() time.Time { return businessClock(zone) }, os.Getenv("APP_DEMO_MODE") == "true")
-	if e != nil {
-		log.Fatalf("database migration/startup failed (%T), check database permissions and version", e)
-	}
-	s := &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	go func() {
-		var err error
-		if socket := os.Getenv("APP_SOCKET"); socket != "" {
-			var l net.Listener
-			l, err = net.Listen("unix", socket)
-			if err == nil {
-				err = s.Serve(l)
-			}
-		} else {
-			log.Print("http://", addr)
-			err = s.ListenAndServe()
-		}
-		if !errors.Is(err, http.ErrServerClosed) {
-			log.Fatal("check APP_ADDR: ", err)
-		}
-	}()
-	<-ctx.Done()
-	timeout, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	if err := s.Shutdown(timeout); err != nil {
-		log.Print(err)
+	h, err := server.Start(ctx, d, cfg.Origin, web, func() time.Time { return businessClock(zone) }, cfg.Demo)
+	if err != nil {
+		return fmt.Errorf("database migration/startup failed (%T), check database permissions and version", err)
 	}
+	return transport.ListenAndServe(ctx, transport.Config{Addr: cfg.Addr, Socket: cfg.Socket}, h)
 }

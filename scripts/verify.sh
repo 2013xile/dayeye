@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export GOWORK=off CGO_ENABLED=0
+proxy=$(mktemp -d)
+scripts/local-core-proxy.sh "$proxy"
+export GOPROXY="file://$proxy,${GOPROXY:-https://proxy.golang.org,direct}" GONOSUMDB=github.com/2013xile/dayeye/core
+
 src=$(realpath "${1:-templates/default}")
 dir=$(mktemp -d)
 echo "Independent test at $dir"

@@ -469,6 +469,13 @@ try {
     await row.waitFor();
     await restart();
     await p.reload();
+    await row.waitFor();
+    assert.equal(
+      (await (await p.request.get(new URL("/api/me", p.url()).href)).json()).id,
+      "linxia",
+    );
+    await p.context().clearCookies();
+    await p.reload();
     await loginDemo(p, "周明");
     await p.locator("td").filter({ hasText: "Sunrise" }).waitFor();
   }

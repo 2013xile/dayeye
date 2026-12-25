@@ -3,9 +3,28 @@ import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
 import { setTimeout as wait } from "node:timers/promises";
 import { mkdirSync, readFileSync, existsSync, appendFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 const work = process.cwd();
+if (!existsSync(work + "/core-proxy")) {
+  execFileSync(
+    fileURLToPath(new URL("./local-core-proxy.sh", import.meta.url)),
+    [work + "/core-proxy"],
+  );
+}
+process.env.GOPROXY =
+  "file://" +
+  work +
+  "/core-proxy," +
+  (process.env.GOPROXY || "https://proxy.golang.org,direct");
+process.env.GONOSUMDB = "github.com/2013xile/dayeye/core";
+process.env.GOWORK = "off";
+for (const name of ["cli-default", "cli-crm", "manual-default", "manual-crm"]) {
+  execFileSync("go", ["mod", "download", "github.com/2013xile/dayeye/core"], {
+    cwd: work + "/" + name,
+  });
+}
 execFileSync("sha256sum", ["-c", "SHA256SUMS"]);
 const { chromium } = createRequire(work + "/manual-default/package.json")(
   "playwright",
@@ -105,8 +124,10 @@ async function verify(name, pg) {
   const pass = crypto.randomUUID();
   async function login(first) {
     await p.goto(base + (demo ? "/customers?id=c01" : "/"));
+    if (!first)
+      assert.equal((await p.request.get(base + "/api/me")).status(), 200);
     if (demo) {
-      await p.getByText(/A 组销售/).click();
+      if (first) await p.getByText(/A 组销售/).click();
       await p.locator("textarea").waitFor();
       if (first) {
         await p.locator("textarea").fill(tag);
@@ -123,10 +144,12 @@ async function verify(name, pg) {
         await p.locator("[name=password]").fill(pass);
         await p.getByText("创建并继续").click();
       }
-      await p.getByRole("heading", { name: "登录" }).waitFor();
-      await p.locator("[name=email]").fill("backup@example.org");
-      await p.locator("[name=password]").fill(pass);
-      await p.getByRole("button", { name: "登录", exact: true }).click();
+      if (first) {
+        await p.getByRole("heading", { name: "登录" }).waitFor();
+        await p.locator("[name=email]").fill("backup@example.org");
+        await p.locator("[name=password]").fill(pass);
+        await p.getByRole("button", { name: "登录", exact: true }).click();
+      }
       await p.getByText("Agent Prompt").waitFor();
       await p.goto(base + "/unknown");
       await p.getByText(/页面不存在/).waitFor();

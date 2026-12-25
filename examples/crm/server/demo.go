@@ -4,19 +4,18 @@ import (
 	"context"
 	"crypto/rand"
 	"fmt"
-	"github.com/go-chi/chi/v5"
+
 	"go.laravel.com/db"
-	"net/http"
+
 	"time"
 )
 
-func (a *app) demoLogin(w http.ResponseWriter, r *http.Request) {
-	id := map[string]string{"sales": "linxia", "manager": "chenzhou", "admin": "zhouming"}[chi.URLParam(r, "role")]
+func (a *app) demoLogin(ctx context.Context, role string) (*response[User], error) {
+	id := map[string]string{"sales": "linxia", "manager": "chenzhou", "admin": "zhouming"}[role]
 	if id == "" {
-		fail(w, 404)
-		return
+		return nil, failure(404)
 	}
-	a.signIn(w, r, id)
+	return a.signIn(ctx, id)
 }
 func stamp(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05.000000000Z") }
 
@@ -24,7 +23,7 @@ func stamp(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05.0000
 func (a *app) seedManager(ctx context.Context, tx *db.DB) error {
 	_, err := tx.Exec(ctx, `INSERT INTO users(id,display_name,email,password_hash,role,team_id)
 		VALUES('chenzhou','陈舟','chenzhou@yuanfan.example',?,'manager','A')
-		ON CONFLICT(id) DO NOTHING`, a.dummy)
+		ON CONFLICT(id) DO NOTHING`, "!")
 	if err != nil {
 		return err
 	}
@@ -55,7 +54,7 @@ func (a *app) seed(ctx context.Context) error {
 		return e
 	}
 	for _, u := range [][4]string{{"linxia", "林夏", "sales", "A"}, {"songyi", "宋毅", "sales", "A"}, {"helin", "何琳", "sales", "B"}, {"zhouming", "周明", "admin", ""}} {
-		if _, e = tx.Exec(ctx, "INSERT INTO users(id,display_name,email,password_hash,role,team_id) VALUES(?,?,?,?,?,?)", u[0], u[1], u[0]+"@yuanfan.example", a.dummy, u[2], u[3]); e != nil {
+		if _, e = tx.Exec(ctx, "INSERT INTO users(id,display_name,email,password_hash,role,team_id) VALUES(?,?,?,?,?,?)", u[0], u[1], u[0]+"@yuanfan.example", "!", u[2], u[3]); e != nil {
 			return e
 		}
 	}

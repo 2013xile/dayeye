@@ -2,8 +2,13 @@
 set -euo pipefail
 root=$PWD
 export CGO_ENABLED=0 GOWORK=off
+proxy=$(mktemp -d)
+scripts/local-core-proxy.sh "$proxy"
+export GOPROXY="file://$proxy,${GOPROXY:-https://proxy.golang.org,direct}" GONOSUMDB=github.com/2013xile/dayeye/core
+
 work=$(mktemp -d)
 echo "Release at $work"
+cp -R "$proxy" "$work/core-proxy"
 for tpl in default crm;do
  src=templates/default
  if [ "$tpl" = crm ];then src=examples/crm;fi

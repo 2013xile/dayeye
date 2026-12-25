@@ -79,8 +79,11 @@ func TestAuth(t *testing.T) {
 	expect(t, h, "DELETE", "session", "", old, 204)
 	expect(t, h, "GET", "me", "", old, 401)
 	expect(t, h, "DELETE", "session", "", old, 204)
+	persisted := login()
 	d.Close()
 	_, h = testServer(t, u)
+	expect(t, h, "GET", "me", "", persisted, 200)
+	expect(t, h, "GET", "me", "", old, 401)
 	expect(t, h, "POST", "setup", account, nil, 409)
 	login()
 	for range 12 {

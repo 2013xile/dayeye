@@ -13,14 +13,17 @@ rows=[]
 collect(Path("client/components/ui"),"shadcn/ui")
 rows.append('shadcn/ui | new-york-v4 · 2026-12-24 | https://ui.shadcn.com/r/styles/new-york-v4/input.json | Input 和 Button 本地适配 | MIT')
 rows.append('shadcn/ui | base-lyra · 2026-12-25 | https://ui.shadcn.com/r/styles/base-lyra/select.json | Select 本地适配（Base UI） | MIT')
-collect(Path(run("go","env","GOROOT").strip()),"Go")
-for line in sorted(set(run("go","list","-deps","-test","-f","{{with .Module}}{{.Path}} {{.Version}} {{.Dir}}{{end}}","./...").splitlines())):
-    if not line or line.startswith("example.com"):continue
-    name,v,path=line.split(" ",2)
-    collect(Path(path),name)
-    lic="Apache-2.0" if 'opentelemetry' in name else 'BSD-3-Clause' if name.startswith(('modernc','golang','github.com/google','github.com/remy')) else 'MIT'
-    use='会话' if 'scs' in name else '路由' if 'chi/' in name else '密码' if 'crypto' in name else '数据库、驱动或其运行依赖'
-    rows.append(f'{name} | {v} | https://pkg.go.dev/{name}@{v} | {use} | {lic}')
+# Use the version declared by the exported project even in workspace mode.
+module="github.com/2013xile/dayeye/core"
+core=Path(run("go","list","-m","-f","{{.Dir}}",module).strip())
+requirements=json.loads(run("go","mod","edit","-json"))["Require"]
+version=next(r["Version"] for r in requirements if r["Path"]==module)
+rows.append(f"{module} | {version} | https://github.com/2013xile/dayeye/tree/main/core | Application configuration, storage, HTTP, sessions and CLI | Apache-2.0")
+rows.extend((core/"THIRD_PARTY.md").read_text().split("---|---|---|---|---\n")[1].splitlines())
+for dep in requirements:
+    if not any(row.startswith(dep["Path"]+" | "+dep["Version"]+" |") for row in rows):
+        raise ValueError("Add dependency notices for "+dep["Path"])
+notices[(core/"NOTICES.txt").read_text().strip()]=[f"Dayeye Core {version} (Apache-2.0, see LICENSE)"]
 packages=json.loads(run("pnpm","licenses","list","--json"))
 available={}
 for lic,group in packages.items():

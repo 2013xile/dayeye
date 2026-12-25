@@ -8,29 +8,47 @@ Go 运行与测试模块、pnpm 锁定包（含其他平台可选工具）和 UI
 ---|---|---|---|---
 shadcn/ui | new-york-v4 · 2026-12-24 | https://ui.shadcn.com/r/styles/new-york-v4/input.json | Input 和 Button 本地适配 | MIT
 shadcn/ui | base-lyra · 2026-12-25 | https://ui.shadcn.com/r/styles/base-lyra/select.json | Select 本地适配（Base UI） | MIT
-github.com/alexedwards/scs/v2 | v2.9.0 | https://pkg.go.dev/github.com/alexedwards/scs/v2@v2.9.0 | 会话 | MIT
-github.com/cespare/xxhash/v2 | v2.3.0 | https://pkg.go.dev/github.com/cespare/xxhash/v2@v2.3.0 | 数据库、驱动或其运行依赖 | MIT
-github.com/dustin/go-humanize | v1.1.0 | https://pkg.go.dev/github.com/dustin/go-humanize@v1.1.0 | 数据库、驱动或其运行依赖 | MIT
-github.com/gertd/go-pluralize | v0.2.1 | https://pkg.go.dev/github.com/gertd/go-pluralize@v0.2.1 | 数据库、驱动或其运行依赖 | MIT
-github.com/go-chi/chi/v5 | v5.5.0 | https://pkg.go.dev/github.com/go-chi/chi/v5@v5.5.0 | 路由 | MIT
-github.com/google/uuid | v1.6.0 | https://pkg.go.dev/github.com/google/uuid@v1.6.0 | 数据库、驱动或其运行依赖 | BSD-3-Clause
-github.com/jackc/pgpassfile | v1.0.0 | https://pkg.go.dev/github.com/jackc/pgpassfile@v1.0.0 | 数据库、驱动或其运行依赖 | MIT
-github.com/jackc/pgservicefile | v0.0.0-20240606120523-5a60cdf6a761 | https://pkg.go.dev/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761 | 数据库、驱动或其运行依赖 | MIT
-github.com/jackc/pgx/v5 | v5.12.0 | https://pkg.go.dev/github.com/jackc/pgx/v5@v5.12.0 | 数据库、驱动或其运行依赖 | MIT
-github.com/jackc/puddle/v2 | v2.2.3 | https://pkg.go.dev/github.com/jackc/puddle/v2@v2.2.3 | 数据库、驱动或其运行依赖 | MIT
-github.com/joho/godotenv | v1.5.1 | https://pkg.go.dev/github.com/joho/godotenv@v1.5.1 | 数据库、驱动或其运行依赖 | MIT
-github.com/remyoudompheng/bigfft | v0.0.0-20230129092748-24d4a6f8daec | https://pkg.go.dev/github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec | 数据库、驱动或其运行依赖 | BSD-3-Clause
-go.laravel.com | v0.5.0 | https://pkg.go.dev/go.laravel.com@v0.5.0 | 数据库、驱动或其运行依赖 | MIT
-go.opentelemetry.io/otel | v1.47.0 | https://pkg.go.dev/go.opentelemetry.io/otel@v1.47.0 | 数据库、驱动或其运行依赖 | Apache-2.0
-go.opentelemetry.io/otel/trace | v1.47.0 | https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.47.0 | 数据库、驱动或其运行依赖 | Apache-2.0
-golang.org/x/crypto | v0.59.0 | https://pkg.go.dev/golang.org/x/crypto@v0.59.0 | 密码 | BSD-3-Clause
-golang.org/x/sync | v0.25.0 | https://pkg.go.dev/golang.org/x/sync@v0.25.0 | 数据库、驱动或其运行依赖 | BSD-3-Clause
-golang.org/x/sys | v0.50.0 | https://pkg.go.dev/golang.org/x/sys@v0.50.0 | 数据库、驱动或其运行依赖 | BSD-3-Clause
-golang.org/x/text | v0.44.0 | https://pkg.go.dev/golang.org/x/text@v0.44.0 | 数据库、驱动或其运行依赖 | BSD-3-Clause
-modernc.org/libc | v1.80.1 | https://pkg.go.dev/modernc.org/libc@v1.80.1 | 数据库、驱动或其运行依赖 | BSD-3-Clause
-modernc.org/mathutil | v1.7.1 | https://pkg.go.dev/modernc.org/mathutil@v1.7.1 | 数据库、驱动或其运行依赖 | BSD-3-Clause
-modernc.org/memory | v1.12.1 | https://pkg.go.dev/modernc.org/memory@v1.12.1 | 数据库、驱动或其运行依赖 | BSD-3-Clause
-modernc.org/sqlite | v1.62.0 | https://pkg.go.dev/modernc.org/sqlite@v1.62.0 | 数据库、驱动或其运行依赖 | BSD-3-Clause
+github.com/2013xile/dayeye/core | v0.1.0 | https://github.com/2013xile/dayeye/tree/main/core | Application configuration, storage, HTTP, sessions and CLI | Apache-2.0
+Go | 1.27.5 | https://go.dev/dl/ | Runtime and standard library | BSD-3-Clause
+github.com/alexedwards/scs/v2 | v2.9.0 | https://pkg.go.dev/github.com/alexedwards/scs/v2@v2.9.0 | Session manager and store interfaces | MIT
+github.com/cespare/xxhash/v2 | v2.3.0 | https://pkg.go.dev/github.com/cespare/xxhash/v2@v2.3.0 | Database and driver support | MIT
+github.com/danielgtaylor/huma/v2 | v2.41.0 | https://pkg.go.dev/github.com/danielgtaylor/huma/v2@v2.41.0 | Typed HTTP endpoints and OpenAPI 3.1 | MIT
+github.com/dustin/go-humanize | v1.1.0 | https://pkg.go.dev/github.com/dustin/go-humanize@v1.1.0 | Database and driver support | MIT
+github.com/gertd/go-pluralize | v0.2.1 | https://pkg.go.dev/github.com/gertd/go-pluralize@v0.2.1 | Database and driver support | MIT
+github.com/go-chi/chi/v5 | v5.5.0 | https://pkg.go.dev/github.com/go-chi/chi/v5@v5.5.0 | HTTP routing | MIT
+github.com/go-viper/mapstructure/v2 | v2.4.0 | https://pkg.go.dev/github.com/go-viper/mapstructure/v2@v2.4.0 | Typed configuration decoding | MIT
+github.com/google/uuid | v1.6.0 | https://pkg.go.dev/github.com/google/uuid@v1.6.0 | Database and driver support | BSD-3-Clause
+github.com/inconshreveable/mousetrap | v1.1.0 | https://pkg.go.dev/github.com/inconshreveable/mousetrap@v1.1.0 | Windows console detection | Apache-2.0
+github.com/jackc/pgpassfile | v1.0.0 | https://pkg.go.dev/github.com/jackc/pgpassfile@v1.0.0 | PostgreSQL driver and connection support | MIT
+github.com/jackc/pgservicefile | v0.0.0-20240606120523-5a60cdf6a761 | https://pkg.go.dev/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761 | PostgreSQL driver and connection support | MIT
+github.com/jackc/pgx/v5 | v5.12.0 | https://pkg.go.dev/github.com/jackc/pgx/v5@v5.12.0 | PostgreSQL driver and connection support | MIT
+github.com/jackc/puddle/v2 | v2.2.3 | https://pkg.go.dev/github.com/jackc/puddle/v2@v2.2.3 | PostgreSQL driver and connection support | MIT
+github.com/joho/godotenv | v1.5.1 | https://pkg.go.dev/github.com/joho/godotenv@v1.5.1 | Dotenv parsing | MIT
+github.com/knadh/koanf/maps | v0.1.2 | https://pkg.go.dev/github.com/knadh/koanf/maps@v0.1.2 | Layered configuration and file parsing | MIT
+github.com/knadh/koanf/parsers/toml | v0.1.0 | https://pkg.go.dev/github.com/knadh/koanf/parsers/toml@v0.1.0 | Layered configuration and file parsing | MIT
+github.com/knadh/koanf/parsers/yaml | v1.1.1 | https://pkg.go.dev/github.com/knadh/koanf/parsers/yaml@v1.1.1 | Layered configuration and file parsing | MIT
+github.com/knadh/koanf/providers/rawbytes | v1.0.1 | https://pkg.go.dev/github.com/knadh/koanf/providers/rawbytes@v1.0.1 | Layered configuration and file parsing | MIT
+github.com/knadh/koanf/v2 | v2.4.1 | https://pkg.go.dev/github.com/knadh/koanf/v2@v2.4.1 | Layered configuration and file parsing | MIT
+github.com/mattn/go-isatty | v0.0.24 | https://pkg.go.dev/github.com/mattn/go-isatty@v0.0.24 | Database and driver support | MIT
+github.com/mitchellh/copystructure | v1.2.0 | https://pkg.go.dev/github.com/mitchellh/copystructure@v1.2.0 | Configuration value copying | MIT
+github.com/mitchellh/reflectwalk | v1.0.2 | https://pkg.go.dev/github.com/mitchellh/reflectwalk@v1.0.2 | Configuration value copying | MIT
+github.com/ncruces/go-strftime | v1.1.0 | https://pkg.go.dev/github.com/ncruces/go-strftime@v1.1.0 | Database and driver support | MIT
+github.com/pelletier/go-toml | v1.9.5 | https://pkg.go.dev/github.com/pelletier/go-toml@v1.9.5 | TOML decoding | MIT and Apache-2.0
+github.com/remyoudompheng/bigfft | v0.0.0-20230129092748-24d4a6f8daec | https://pkg.go.dev/github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec | Database and driver support | BSD-3-Clause
+github.com/spf13/cobra | v1.10.2 | https://pkg.go.dev/github.com/spf13/cobra@v1.10.2 | Command tree, help and completion | Apache-2.0
+github.com/spf13/pflag | v1.1.0 | https://pkg.go.dev/github.com/spf13/pflag@v1.1.0 | Typed command flags | BSD-3-Clause
+go.laravel.com | v0.5.0 | https://pkg.go.dev/go.laravel.com@v0.5.0 | Database pools, drivers and migrations | MIT
+go.opentelemetry.io/otel | v1.47.0 | https://pkg.go.dev/go.opentelemetry.io/otel@v1.47.0 | Database tracing interfaces | Apache-2.0
+go.opentelemetry.io/otel/trace | v1.47.0 | https://pkg.go.dev/go.opentelemetry.io/otel/trace@v1.47.0 | Database tracing interfaces | Apache-2.0
+go.yaml.in/yaml/v3 | v3.0.6 | https://pkg.go.dev/go.yaml.in/yaml/v3@v3.0.6 | YAML decoding | MIT and Apache-2.0
+golang.org/x/crypto | v0.59.0 | https://pkg.go.dev/golang.org/x/crypto@v0.59.0 | bcrypt and driver cryptography | BSD-3-Clause
+golang.org/x/sync | v0.25.0 | https://pkg.go.dev/golang.org/x/sync@v0.25.0 | Connection pool synchronization | BSD-3-Clause
+golang.org/x/sys | v0.50.0 | https://pkg.go.dev/golang.org/x/sys@v0.50.0 | Operating system interfaces | BSD-3-Clause
+golang.org/x/text | v0.44.0 | https://pkg.go.dev/golang.org/x/text@v0.44.0 | Text processing | BSD-3-Clause
+modernc.org/libc | v1.80.1 | https://pkg.go.dev/modernc.org/libc@v1.80.1 | Pure Go SQLite driver and runtime | BSD-3-Clause
+modernc.org/mathutil | v1.7.1 | https://pkg.go.dev/modernc.org/mathutil@v1.7.1 | Pure Go SQLite driver and runtime | BSD-3-Clause
+modernc.org/memory | v1.12.1 | https://pkg.go.dev/modernc.org/memory@v1.12.1 | Pure Go SQLite driver and runtime | BSD-3-Clause
+modernc.org/sqlite | v1.62.0 | https://pkg.go.dev/modernc.org/sqlite@v1.62.0 | Pure Go SQLite driver and runtime | BSD-3-Clause
 @babel/code-frame | 7.29.20 | https://www.npmjs.com/package/@babel/code-frame/v/7.29.20 | 构建、浏览器测试或传递依赖 | MIT
 @babel/compat-data | 7.29.17 | https://www.npmjs.com/package/@babel/compat-data/v/7.29.17 | 构建、浏览器测试或传递依赖 | MIT
 @babel/core | 7.29.21 | https://www.npmjs.com/package/@babel/core/v/7.29.21 | 构建、浏览器测试或传递依赖 | MIT

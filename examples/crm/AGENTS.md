@@ -7,3 +7,5 @@
 - `CGO_ENABLED=0 go test -count=1 ./...`，`pnpm typecheck && pnpm build && pnpm test:e2e`。不设置 TEST_DATABASE_URL 测临时 SQLite，指定测试用 PostgreSQL 连接串复跑。敏感值不入库。
 
 CRM 规则在 [客户测试](server/customers_test.go) 和 [权限测试](server/scope_test.go)，可选参考见 [领域问题](knowledge/crm.md)。使用独立空库并设置 APP_DEMO_MODE=true 体验。server/customers.go 与 client/pages/customers/ 实现工作台。
+
+Use Dayeye Core v0.1.0 without workspace replacements. Register typed Huma operations in server/, append migrations, and verify persistent SQL sessions across restarts. Check `go run . openapi` and `go run . cli --help` alongside browser tests. Use the matching pre-release Go proxy described in README.md until the module is published.

@@ -2,6 +2,10 @@
 set -euo pipefail
 root=$(pwd)
 export CGO_ENABLED=0 GOWORK=off EYE="$root/bin/eye"
+proxy=$(mktemp -d)
+scripts/local-core-proxy.sh "$proxy"
+export GOPROXY="file://$proxy,${GOPROXY:-https://proxy.golang.org,direct}" GONOSUMDB=github.com/2013xile/dayeye/core
+
 scripts/build-eye.sh
 (cd apps; go vet ./eye; go test -count=1 ./eye)
 work=$(mktemp -d)

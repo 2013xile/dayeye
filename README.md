@@ -15,6 +15,9 @@ Install Git, Python 3, Go 1.27.5, Node.js 22 or 24 and pnpm 11 or 12. From the r
 
 ```sh
 scripts/build-eye.sh
+scripts/local-core-proxy.sh "$PWD/bin/core-proxy"
+export GOPROXY="file://$PWD/bin/core-proxy,https://proxy.golang.org,direct"
+export GONOSUMDB=github.com/2013xile/dayeye/core
 export PATH="$PWD/bin:$PATH"
 eye version
 eye new my-app
@@ -67,6 +70,7 @@ eye dev
 # Stop the development servers and test your changes before publishing.
 eye deploy
 eye logs
+eye logs -f  # Press Ctrl+C to stop following logs.
 eye open
 ```
 
@@ -95,7 +99,7 @@ The Cloud service lives in a separate private repository. Maintainers can run `s
 
 ## Develop the Go packages
 
-[Dayeye Core](core/README.md) is a separate Go module. Only the internal `apps/go.mod` uses a local replacement for the unreleased module. The starter and CRM remain independent. Refresh the public contract by replacing `apps/eye/catalog/cloud-openapi.json` with a reviewed snapshot, then rebuild Eye. Builds and tests require no Cloud checkout.
+[Dayeye Core](core/README.md) is a separate Go module. Only the internal `apps/go.mod` uses a local replacement for the unreleased module. The repository workspace uses live source for both applications. Each exported module requires Core v0.1.0 and contains no workspace or local replacements. Until publication, use the proxy settings above for standalone builds. The release includes the same proxy under `core-proxy/`. Go caches modules by version, so keep a given version immutable and use a fresh cache when testing a changed candidate. The application binaries support `serve`, `openapi` and `cli --help`. Their SQL sessions survive restarts. Refresh the public contract by replacing `apps/eye/catalog/cloud-openapi.json` with a reviewed snapshot, then rebuild Eye. Builds and tests require no Cloud checkout.
 
 ## Verify changes
 

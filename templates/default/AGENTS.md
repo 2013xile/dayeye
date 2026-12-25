@@ -5,3 +5,5 @@
 - 在项目根执行 `pnpm install --frozen-lockfile`，分别运行 `CGO_ENABLED=0 go run .` 和 `pnpm dev`。浏览 http://127.0.0.1:5173 ，Ctrl+C 停止。
 - [开发指引](.agents/skills/develop/SKILL.md) · [认证测试](server/auth_test.go) · [启动和验收](README.md)。
 - `CGO_ENABLED=0 go test -count=1 ./...`，`pnpm typecheck && pnpm build && pnpm test:e2e`。不设置 TEST_DATABASE_URL 测临时 SQLite，指定测试用 PostgreSQL 连接串复跑。敏感值不入库。
+
+Use Dayeye Core v0.1.0 without workspace replacements. Register typed Huma operations in server/, append migrations, and verify persistent SQL sessions across restarts. Check `go run . openapi` and `go run . cli --help` alongside browser tests. Use the matching pre-release Go proxy described in README.md until the module is published.

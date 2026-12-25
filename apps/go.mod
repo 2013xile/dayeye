@@ -17,4 +17,4 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 )
 
-replace github.com/2013xile/dayeye/core => ../core
+replace github.com/2013xile/dayeye/core v0.0.0 => ../core

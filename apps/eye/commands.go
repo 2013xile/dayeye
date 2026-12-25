@@ -60,11 +60,17 @@ func newRoot() (*cobra.Command, error) {
 		}},
 	)
 	root.AddCommand(deployCommand())
-	for action, summary := range map[string]string{"logs": "Read application logs", "open": "Open the preview URL"} {
-		root.AddCommand(&cobra.Command{Use: action, Short: summary, Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error {
-			return projectCloud(cmd.Context(), action, "", "", "")
-		}})
+	logs := &cobra.Command{Use: "logs", Short: "Read application logs", Args: cobra.NoArgs}
+	follow := logs.Flags().BoolP("follow", "f", false, "Stream logs until interrupted")
+	logs.RunE = func(cmd *cobra.Command, _ []string) error {
+		if *follow {
+			return followLogs(cmd.Context(), cmd.OutOrStdout())
+		}
+		return projectCloud(cmd.Context(), "logs", "", "", "")
 	}
+	root.AddCommand(logs, &cobra.Command{Use: "open", Short: "Open the preview URL", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error {
+		return projectCloud(cmd.Context(), "open", "", "", "")
+	}})
 	cloud, err := cloudTree()
 	if err != nil {
 		return nil, err

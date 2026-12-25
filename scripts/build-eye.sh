@@ -11,6 +11,7 @@ for name,src in [('default','templates/default'),('crm','examples/crm')]:
     with ZipFile('apps/eye/catalog/'+name+'.zip','w') as z:
         for f in subprocess.check_output(['git','ls-files','-z'],cwd=src).decode().split('\0')[:-1]:
             p=Path(src)/f
+            if p.name in ("go.work", "go.work.sum"): continue
             if any(x in p.parts for x in ['docs','node_modules','data','.git','bin','.dayeye','test-results']) or (p.name.startswith('.env') and p.name!='.env.example') or p.suffix in ['.sqlite','.pem','.key'] or f.startswith('web/dist/') and f!='web/dist/placeholder.txt':
                 raise ValueError(f)
             if p.is_symlink() or not p.is_file():raise ValueError(f)

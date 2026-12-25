@@ -1,11 +1,8 @@
 package server
 
 import (
+	database "github.com/2013xile/dayeye/core/db"
 	"go.laravel.com/db"
-	"go.laravel.com/db/postgres"
-	"go.laravel.com/db/sqlite"
 )
 
-func Open(url string) (*db.DB, error) {
-	return db.Open(db.Config{URL: url}, sqlite.Driver, postgres.Driver)
-}
+func Open(url string) (*db.DB, error) { return database.Open(url) }

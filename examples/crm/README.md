@@ -33,7 +33,20 @@ APP_ORIGIN=http://127.0.0.1:8080 ./bin/app
 
 Open [the built application](http://127.0.0.1:8080). Restrict access during initial setup before exposing a deployment. Set `APP_ORIGIN` to your deployment origin. Export environment variables explicitly using `.env.example` as a reference.
 
-SQLite stores data in `data/app.sqlite` by default. To use PostgreSQL, set `DATABASE_URL` to an empty database. Migrations run at startup. Pause writes and take a backup before migrating. Sessions live in memory, so users sign in again after a restart.
+SQLite stores data in `data/app.sqlite` by default. To use PostgreSQL, set `DATABASE_URL` to an empty database. Migrations run at startup. Pause writes and take a backup before migrating. Sessions persist in the database across restarts. Protect backups as session data.
+
+## Server and application CLI
+
+Run the executable with no arguments or with `serve`. Press Ctrl+C to stop. Set `APP_SOCKET` to serve a Unix socket. Configuration is loaded from optional `APP_CONFIG` (TOML or YAML, using lower-case environment names), then `.env`, then environment variables. The generated application requires `github.com/2013xile/dayeye/core v0.1.0`. Before publication, obtain the matching core-proxy directory from the trusted Eye release and set the following in your shell before building.
+
+```sh
+export GOPROXY="file:///absolute/path/to/core-proxy,https://proxy.golang.org,direct"
+export GONOSUMDB=github.com/2013xile/dayeye/core
+```
+
+Print the OpenAPI 3.1 contract with `./bin/app openapi` or read `/openapi.json` on the server. Run `./bin/app cli --help` and `./bin/app cli system health --json`. Set `APP_API_URL` and `APP_ORIGIN` for a different server and supply the session cookie value via `APP_SESSION` for private operations. Keep session values out of source control.
+
+Try `./bin/app cli customers list --limit 5 --json` with a sales session. Demo sign-in requires demo mode.
 
 ## UI conventions
 
