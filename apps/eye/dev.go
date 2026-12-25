@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"crypto/sha256"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/fsnotify/fsnotify"
 )
 
 type process struct {
@@ -41,27 +43,35 @@ func (p *process) stop() {
 		<-p.done
 	}
 }
-func fingerprint() string {
-	h := sha256.New()
-	filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if d.IsDir() {
-			switch d.Name() {
-			case ".git", "node_modules", "data", "bin", "web", "client", "test-results":
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if path == "go.mod" || path == "go.sum" || strings.HasSuffix(path, ".go") && !strings.HasSuffix(path, "_test.go") {
-			b, _ := os.ReadFile(path)
-			fmt.Fprintf(h, "%s:%x\n", path, sha256.Sum256(b))
-		}
-		return nil
-	})
-	return fmt.Sprintf("%x", h.Sum(nil))
+
+func goSource(path string) bool {
+	return path == "go.mod" || path == "go.sum" || strings.HasSuffix(path, ".go") && !strings.HasSuffix(path, "_test.go")
 }
+
+// Register every source directory, including trees moved into the project.
+// A creation event can arrive after the first files in a directory were saved.
+func watchTree(w *fsnotify.Watcher, root string) (bool, error) {
+	found := false
+	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if !d.IsDir() {
+			found = found || goSource(path)
+			return nil
+		}
+		switch d.Name() {
+		case ".git", "node_modules", "data", "bin", "web", "client", "test-results":
+			return filepath.SkipDir
+		}
+		return w.Add(path)
+	})
+	return found, err
+}
+
 func dev(ctx context.Context) error {
 	if b, e := binding(); e == nil && b.Demo && os.Getenv("APP_DEMO_MODE") == "" {
 		os.Setenv("APP_DEMO_MODE", "true")
@@ -94,9 +104,16 @@ func dev(ctx context.Context) error {
 		}
 		fmt.Println("Data:", data)
 	}
-	ticker := time.NewTicker(400 * time.Millisecond)
-	defer ticker.Stop()
-	last := ""
+	watcher, err := fsnotify.NewWatcher()
+	if err != nil {
+		return err
+	}
+	defer watcher.Close()
+	if _, err := watchTree(watcher, "."); err != nil {
+		return err
+	}
+	rebuild := time.NewTimer(0)
+	defer rebuild.Stop()
 	var stopped <-chan error
 	for {
 		select {
@@ -107,12 +124,30 @@ func dev(ctx context.Context) error {
 		case err := <-stopped:
 			fmt.Println("backend stopped; edit Go to recover:", err)
 			stopped = nil
-		case <-ticker.C:
-			hash := fingerprint()
-			if hash == last {
+		case err, ok := <-watcher.Errors:
+			if !ok {
+				return errors.New("file watcher closed")
+			}
+			return fmt.Errorf("watch sources: %w", err)
+		case ev, ok := <-watcher.Events:
+			if !ok {
+				return errors.New("file watcher closed")
+			}
+			if !ev.Has(fsnotify.Create | fsnotify.Write | fsnotify.Remove | fsnotify.Rename) {
 				continue
 			}
-			last = hash
+			changed := goSource(ev.Name)
+			if ev.Has(fsnotify.Create) {
+				found, err := watchTree(watcher, ev.Name)
+				if err != nil {
+					return err
+				}
+				changed = changed || found
+			}
+			if changed {
+				rebuild.Reset(150 * time.Millisecond)
+			}
+		case <-rebuild.C:
 			file := filepath.Join(dir, "next")
 			if err := run(ctx, nil, "go", "build", "-o", file, "."); err != nil {
 				fmt.Fprintln(os.Stderr, "compile failed; keeping previous server", err)

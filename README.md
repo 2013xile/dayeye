@@ -7,6 +7,7 @@ Dayeye gives you the source for a Go and React business application you can deve
 | [Starter](templates/default/README.md) | Set up the first administrator, sign in and explore a bilingual dashboard. |
 | [Trade CRM](examples/crm/README.md) | Work with sample customers, record follow-ups and test access rules. |
 | [Eye CLI](apps/eye) | Create a project, run the development servers and build a standalone executable. |
+| [Go packages](core/README.md) | Add typed configuration, database, HTTP, authentication or OpenAPI CLI helpers to a Go project. |
 
 ## Quick start
 
@@ -30,6 +31,8 @@ eye new my-crm --template crm
 cd my-crm
 APP_DEMO_MODE=true eye dev
 ```
+
+The template flag also works before the name, as in `eye new --template crm my-crm`. Run `eye --help` for the command list, `eye -v` for version and template digests or `eye completion --help` for shell completion. During development Eye watches Go files and module changes. It compiles a candidate before restarting the backend, so a compile error leaves the last working server running.
 
 ## Run the starter from source
 
@@ -71,13 +74,39 @@ eye open
 
 Set `EYE_CLOUD` to override the saved control URL. Without a configured or saved URL, Eye uses `http://127.0.0.1:9200`. Local development and standalone builds work without a Cloud account.
 
+For a locally created project, use `eye deploy --new default` (or `--new crm`) to create and bind an application, or `eye deploy --bind APP_ID` to target an existing application. Both commands deploy the current project.
+
+### Use the Cloud API
+
+Eye generates the `cloud` commands from the [embedded OpenAPI 3.1 snapshot](apps/eye/catalog/cloud-openapi.json). Help and completion work offline. API calls require a running control service and the permissions of the selected endpoint.
+
+```sh
+eye cloud --help
+eye cloud apps --help
+eye cloud apps list
+eye cloud apps info APP_ID --json
+eye cloud apps check-slug --slug my-app
+eye cloud admin overview --help
+```
+
+Use `--control URL` to override the control address for one command. Eye checks `EYE_TOKEN` first, then the system keyring and finally `dayeye/credentials.json` in the user configuration directory. When the keyring is unavailable, login saves a plaintext fallback with mode 0600. After upgrading from Linux keyctl, run `eye login` again. Prefer `EYE_TOKEN` for CI or `--token -` to read a one-off override from stdin. Literal flag values can appear in shell history and process listings. Use `--body-file` for sensitive JSON fields. The device token does not confer administrator privileges or replace endpoints' cookie requirements.
+
 The Cloud service lives in a separate private repository. Maintainers can run `scripts/build-eye-release.sh` to produce `bin/eye-release/` with the template archives, license files, checksums and Linux and macOS executables for arm64 and amd64. Verify the release with `(cd bin/eye-release && sha256sum -c SHA256SUMS)`.
+
+## Develop the Go packages
+
+[Dayeye Core](core/README.md) is a separate Go module. Only the internal `apps/go.mod` uses a local replacement for the unreleased module. The starter and CRM remain independent. Refresh the public contract by replacing `apps/eye/catalog/cloud-openapi.json` with a reviewed snapshot, then rebuild Eye. Builds and tests require no Cloud checkout.
 
 ## Verify changes
 
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` to a dedicated PostgreSQL test database that allows schema creation. Run the checks from the repository root.
 
 ```sh
+for module in core apps; do
+  (cd "$module" && GOWORK=off CGO_ENABLED=0 go vet ./... &&
+    GOWORK=off CGO_ENABLED=0 go test -count=1 ./... &&
+    GOWORK=off CGO_ENABLED=1 go test -race -count=1 ./...)
+done
 scripts/verify.sh templates/default
 scripts/verify.sh examples/crm
 scripts/verify-eye.sh
@@ -89,4 +118,4 @@ To test standalone delivery, run `scripts/build-eye.sh && scripts/release.sh` fr
 
 ## License
 
-Dayeye, the Eye CLI and the original code in both templates are available under the [Apache License 2.0](LICENSE). Third-party components retain their own licenses. See `THIRD_PARTY.md` and `NOTICES.txt` in each template.
+Dayeye, Dayeye Core, the Eye CLI and the original code in both templates are available under the [Apache License 2.0](LICENSE). Third-party components retain their own licenses. See the [Core](core/THIRD_PARTY.md) and [Eye](apps/THIRD_PARTY.md) inventories and the `THIRD_PARTY.md` and `NOTICES.txt` files in each distribution.

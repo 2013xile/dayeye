@@ -4,11 +4,9 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
-	"crypto/sha256"
 	"embed"
 	"encoding/json"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"io/fs"
@@ -17,7 +15,6 @@ import (
 	"os/signal"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strings"
 	"syscall"
 )
@@ -45,60 +42,6 @@ func main() {
 		fmt.Fprintln(os.Stderr, "eye:", err)
 		os.Exit(1)
 	}
-}
-func command(ctx context.Context, args []string) error {
-	if len(args) > 0 {
-		switch args[0] {
-		case "login", "pull", "deploy", "logs", "open":
-			return cloudCommand(ctx, args)
-		case "version":
-			fmt.Println("eye", version, runtime.GOOS, runtime.GOARCH)
-			for _, name := range []string{"default", "crm"} {
-				b, e := source(name)
-				if e != nil {
-					return e
-				}
-				fmt.Printf("%s %s sha256:%x\n", name, version, sha256.Sum256(b))
-			}
-			return nil
-		case "new":
-			if len(args) < 2 || !validName.MatchString(args[1]) {
-				return errors.New("expected name matching [a-z][a-z0-9-]*")
-			}
-			f := flag.NewFlagSet("new", flag.ContinueOnError)
-			tpl := f.String("template", "default", "default | crm")
-			if e := f.Parse(args[2:]); e != nil {
-				return e
-			}
-			if f.NArg() != 0 {
-				return errors.New("unexpected argument")
-			}
-			b, e := source(*tpl)
-			if e != nil {
-				return e
-			}
-			if e = unpack(args[1], Project{args[1], *tpl, version, fmt.Sprintf("%x", sha256.Sum256(b))}, b, nil); e != nil {
-				return e
-			}
-			fmt.Printf("Created ./%s with %s. Requires Go, Node and pnpm.\ncd %s && eye dev\n", args[1], *tpl, args[1])
-			return nil
-		case "build":
-			f := flag.NewFlagSet("build", flag.ContinueOnError)
-			target := f.String("os", runtime.GOOS, "OS")
-			arch := f.String("arch", runtime.GOARCH, "architecture")
-			if e := f.Parse(args[1:]); e != nil {
-				return e
-			}
-			if f.NArg() != 0 {
-				return errors.New("unexpected argument")
-			}
-			_, err := build(ctx, *target, *arch)
-			return err
-		case "dev":
-			return dev(ctx)
-		}
-	}
-	return errors.New("usage: eye login [CONTROL] | pull APP_ID DIR | deploy | logs | open | new NAME [--template crm] | dev | build [--os linux --arch amd64|arm64] | version")
 }
 func source(name string) ([]byte, error) {
 	if name != "crm" && name != "default" {

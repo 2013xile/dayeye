@@ -17,7 +17,7 @@ for name,src in [('default','templates/default'),('crm','examples/crm')]:
             z.writestr(ZipInfo(f),p.read_bytes(),compress_type=ZIP_DEFLATED)
 PY
 mkdir -p bin
-cp LICENSE bin/LICENSE
+cp LICENSE apps/{THIRD_PARTY.md,NOTICES.txt} bin/
 cd apps
 export GOWORK=off CGO_ENABLED=0
 go build -trimpath -o ../bin/eye ./eye

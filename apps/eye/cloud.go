@@ -51,35 +51,10 @@ func configPath() (string, error) {
 	}
 	return filepath.Join(dir, "dayeye", "control"), nil
 }
-func vault(control, save string) (string, error) {
-	key := fmt.Sprintf("dayeye-%x", sha256.Sum256([]byte(control)))
-	var cmd *exec.Cmd
-	switch runtime.GOOS {
-	case "linux":
-		if save != "" {
-			cmd = exec.Command("keyctl", "session", "-", "sh", "-ec", `keyctl link @u @s; exec keyctl padd user "$1" @u`, "eye", key)
-			cmd.Stdin = strings.NewReader(save)
-		} else {
-			id, e := exec.Command("keyctl", "search", "@u", "user", key).Output()
-			if e != nil {
-				return "", errors.New("run eye login first (Linux needs keyctl)")
-			}
-			cmd = exec.Command("keyctl", "session", "-", "sh", "-ec", `keyctl link @u @s; exec keyctl pipe "$1"`, "eye", strings.TrimSpace(string(id)))
-		}
-	case "darwin":
-		if save != "" {
-			cmd = exec.Command("security", "add-generic-password", "-U", "-s", key, "-a", "eye", "-w", save)
-		} else {
-			cmd = exec.Command("security", "find-generic-password", "-s", key, "-a", "eye", "-w")
-		}
-	default:
-		return "", errors.New("credential store requires Linux keyctl or macOS Keychain")
-	}
-	b, e := cmd.Output()
-	if e != nil {
-		return "", errors.New("system credential store unavailable")
-	}
-	return strings.TrimSpace(string(b)), nil
+func controlURL() string {
+	path, _ := configPath()
+	raw, _ := os.ReadFile(path)
+	return strings.TrimRight(cmp.Or(os.Getenv("EYE_CLOUD"), strings.TrimSpace(string(raw)), "http://127.0.0.1:9200"), "/")
 }
 func login(ctx context.Context, host string) error {
 	host = strings.TrimRight(host, "/")
@@ -116,7 +91,13 @@ func login(ctx context.Context, host string) error {
 			return ctx.Err()
 		case <-time.After(time.Second):
 		}
-		res, e := httpClient.PostForm(host+"/oauth/token", url.Values{"device_code": {d.Device}, "grant_type": {"urn:ietf:params:oauth:grant-type:device_code"}})
+		form := url.Values{"device_code": {d.Device}, "grant_type": {"urn:ietf:params:oauth:grant-type:device_code"}}
+		poll, e := http.NewRequestWithContext(ctx, "POST", host+"/oauth/token", strings.NewReader(form.Encode()))
+		if e != nil {
+			return e
+		}
+		poll.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		res, e := httpClient.Do(poll)
 		if e != nil {
 			return e
 		}
@@ -132,7 +113,7 @@ func login(ctx context.Context, host string) error {
 		if e != nil || token.Access == "" {
 			return errors.New("authorization expired")
 		}
-		if _, e = vault(host, token.Access); e != nil {
+		if e = saveToken(host, token.Access); e != nil {
 			return e
 		}
 		if e = os.MkdirAll(filepath.Dir(path), 0700); e != nil {
@@ -144,7 +125,7 @@ func login(ctx context.Context, host string) error {
 	return errors.New("authorization timed out")
 }
 func request(ctx context.Context, control, path string, body io.Reader, h map[string]string) ([]byte, error) {
-	token, e := vault(control, "")
+	token, e := loadToken(control)
 	if e != nil {
 		return nil, e
 	}
@@ -180,35 +161,23 @@ func bind(dir string, b Binding) error {
 	}
 	return writeJSON(filepath.Join(dir, ".dayeye/cloud.json"), b)
 }
-func cloudCommand(ctx context.Context, args []string) error {
-	path, e := configPath()
-	if e != nil {
-		return e
-	}
-	raw, _ := os.ReadFile(path)
-	host := cmp.Or(os.Getenv("EYE_CLOUD"), string(raw), "http://127.0.0.1:9200")
-	if args[0] == "login" {
-		if len(args) == 2 {
-			host = args[1]
-		}
-		return login(ctx, host)
-	}
+func projectCloud(ctx context.Context, action, id, dest, template string) error {
+	host := controlURL()
 	var b Binding
 	var info Target
+	var e error
 	switch {
-	case args[0] == "pull" && len(args) == 3:
-		b = Binding{host, args[1], false}
-	case args[0] == "deploy" && len(args) == 3 && args[1] == "--bind":
-		b = Binding{host, args[2], false}
-	case args[0] == "deploy" && len(args) == 3 && args[1] == "--new":
+	case id != "":
+		b = Binding{host, id, false}
+	case template != "":
 		p, e := project()
 		if e != nil {
 			return e
 		}
-		if p.Template != args[2] {
+		if p.Template != template {
 			return errors.New("template mismatch")
 		}
-		data, e := request(ctx, host, "?template="+url.QueryEscape(args[2]), bytes.NewReader(nil), nil)
+		data, e := request(ctx, host, "?template="+url.QueryEscape(template), bytes.NewReader(nil), nil)
 		if e != nil {
 			return e
 		}
@@ -216,19 +185,17 @@ func cloudCommand(ctx context.Context, args []string) error {
 			return e
 		}
 		b = Binding{host, info.ID, false}
-	case args[0] != "pull" && len(args) == 1:
+	default:
 		b, e = binding()
 		if e != nil {
 			return errors.New("use eye pull, eye deploy --new TEMPLATE or eye deploy --bind APP_ID")
 		}
-	default:
-		return errors.New("eye pull APP_ID ./name | logs | open | deploy [--new TEMPLATE | --bind APP_ID]")
 	}
 	if host != b.Control || !appID.MatchString(b.ID) {
 		return errors.New("check login and binding")
 	}
 	endpoint := "/" + b.ID + "/"
-	if args[0] == "logs" {
+	if action == "logs" {
 		data, e := request(ctx, host, endpoint+"logs", nil, nil)
 		if e == nil {
 			fmt.Print(string(data))
@@ -243,7 +210,7 @@ func cloudCommand(ctx context.Context, args []string) error {
 		return e
 	}
 	b.Demo = info.Template == "crm"
-	if args[0] == "open" {
+	if action == "open" {
 		u, err := url.Parse(info.URL)
 		if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
 			return errors.New("invalid preview URL")
@@ -257,11 +224,11 @@ func cloudCommand(ctx context.Context, args []string) error {
 		}
 		return nil
 	}
-	if args[0] == "pull" {
+	if action == "pull" {
 		if info.Version > 1 {
 			fmt.Println("Warning: initial template only; deployed custom source is not stored in Cloud. Keep your Git history.")
 		}
-		dest := filepath.Clean(args[2])
+		dest = filepath.Clean(dest)
 		name := filepath.Base(dest)
 		if !validName.MatchString(name) {
 			return errors.New("choose a lowercase project directory")
