@@ -1,5 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "../components/ui/select";
 import { useLocale } from "../lib";
 import type { Setup } from "./auth";
 
@@ -33,6 +40,11 @@ function Panel({
 const row = "py-5 flex items-center justify-between gap-6 flex-wrap";
 export function General() {
   const { t, language, detected, setLanguage } = useLocale();
+  const languages = {
+    auto: `${t("自动检测", "Auto-detect")} (${detected === "zh" ? "中文" : "EN"})`,
+    zh: "简体中文",
+    en: "English",
+  };
   const setup = useQueryClient().getQueryData<Setup>(["setup"]);
   return (
     <Panel
@@ -55,18 +67,24 @@ export function General() {
             )}
           </p>
         </div>
-        <select
-          id="language"
-          className="w-48 h-9"
+        <Select<typeof language>
+          items={languages}
           value={language}
-          onChange={(e) => setLanguage(e.target.value as typeof language)}
+          onValueChange={(value) => {
+            if (value) setLanguage(value);
+          }}
         >
-          <option value="auto">
-            {t("自动检测", "Auto-detect")} ({detected === "zh" ? "中文" : "EN"})
-          </option>
-          <option value="zh">简体中文</option>
-          <option value="en">English</option>
-        </select>
+          <SelectTrigger id="language" className="w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(languages).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <div className={row}>
         <div className="grid gap-1">

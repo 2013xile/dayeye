@@ -148,6 +148,8 @@ async function quickStart(p, shot, cloud = false) {
   assert(!prompt.includes("`"));
   const commands = cloud
     ? [
+        'command -v eye >/dev/null || ( mkdir -p "$HOME/.local/bin" && install -m 755 "$HOME/Downloads/eye" "$HOME/.local/bin/eye" )',
+        'export PATH="$HOME/.local/bin:$PATH" && eye version',
         "eye login https://console.example.org",
         "eye pull app_e2e01 ./my-app && cd my-app && eye dev",
         "eye deploy && eye logs",
@@ -155,7 +157,12 @@ async function quickStart(p, shot, cloud = false) {
       ]
     : ["pnpm install --frozen-lockfile", "CGO_ENABLED=0 go run .", "pnpm dev"];
   if (cloud) {
-    assert(prompt.includes(commands[0]));
+    assert.match(prompt, /安装 Eye CLI.*SHA-256.*~\/Downloads\/eye.*PATH/);
+    assert.equal(
+      await panel.getByRole("link").getAttribute("href"),
+      "https://console.example.org",
+    );
+    assert(prompt.includes(commands[2]));
     assert(prompt.includes("eye pull app_e2e01 ./my-app"));
   } else {
     assert(!prompt.includes("eye pull"));
@@ -165,6 +172,16 @@ async function quickStart(p, shot, cloud = false) {
   await checkTab("CLI");
   const comments = await panel.locator("p").allTextContents();
   assert.equal(comments.length, commands.length);
+  if (cloud) {
+    assert.match(
+      comments[0],
+      /安装 Eye CLI.*https:\/\/console.example.org.*SHA-256/,
+    );
+    assert.equal(
+      await panel.getByRole("link").getAttribute("href"),
+      "https://console.example.org",
+    );
+  }
   assert.equal(await panel.getByRole("button").count(), commands.length);
   for (const [i, cmd] of commands.entries()) {
     assert(comments[i].startsWith("# " + (i + 1) + ". "));
@@ -190,6 +207,14 @@ async function quickStart(p, shot, cloud = false) {
   await shot(cloud ? "cloud-cli" : "cli");
   await p.getByRole("tab", { name: "Agent Prompt" }).click();
   await checkTab("Agent Prompt");
+}
+
+async function chooseLanguage(p, name) {
+  const trigger = p.getByRole("combobox");
+  await trigger.click();
+  const popup = p.getByRole("listbox");
+  await popup.getByRole("option", { name }).click();
+  await popup.waitFor({ state: "hidden" });
 }
 
 async function settings(p, shot) {
@@ -235,26 +260,46 @@ async function settings(p, shot) {
   const language = p.getByRole("combobox");
   await p.getByText("Ada Workspace", { exact: true }).waitFor();
   await shot("general");
-  await language.selectOption("en");
+  assert.equal(await language.getAttribute("data-slot"), "select-trigger");
+  await language.press("Enter");
+  const popup = p.getByRole("listbox");
+  await popup.waitFor();
+  assert.equal(await popup.getByRole("option").count(), 3);
+  await popup
+    .getByRole("option", { name: "简体中文", selected: true })
+    .locator('[data-slot="select-item-indicator"]')
+    .waitFor();
+  await shot("language");
+  await p.keyboard.press("Escape");
+  await popup.waitFor({ state: "hidden" });
+  assert(await language.evaluate((el) => document.activeElement === el));
+  await language.press("Enter");
+  await popup.waitFor();
+  await p.keyboard.press("End");
+  await p
+    .getByRole("option", { name: "English" })
+    .and(p.locator("[data-highlighted]"))
+    .waitFor();
+  await p.keyboard.press("Enter");
   await p.getByRole("heading", { name: "General" }).waitFor();
   await p.reload();
   await p.getByRole("heading", { name: "General" }).waitFor();
-  assert.equal(await language.inputValue(), "en");
+  assert.equal(await language.innerText(), "English");
   await sidebarLink(p, "Back to app");
   await p.locator("header").getByText("Home", { exact: true }).waitFor();
   await openSidebar(p);
   await account.click();
   await menu.getByRole("menuitem", { name: "Settings" }).click();
-  await language.selectOption("zh");
+  await chooseLanguage(p, "简体中文");
   await p.getByRole("heading", { name: "通用" }).waitFor();
-  await language.selectOption("auto");
+  await chooseLanguage(p, /自动检测/);
   await p.getByRole("heading", { name: mobile ? "General" : "通用" }).waitFor();
   assert.equal(await p.evaluate(() => localStorage.lang), "auto");
   assert.equal(
     await p.locator("html").getAttribute("lang"),
     mobile ? "en" : "zh-CN",
   );
-  await language.selectOption("zh");
+  await chooseLanguage(p, "简体中文");
   await sidebarLink(p, "外观");
   const mode = (name) => p.getByRole("button", { name, exact: true });
   async function checkTheme(name, dark) {

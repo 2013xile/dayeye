@@ -35,6 +35,10 @@ Open [the built application](http://127.0.0.1:8080). Restrict access during init
 
 SQLite stores data in `data/app.sqlite` by default. To use PostgreSQL, set `DATABASE_URL` to an empty database. Migrations run at startup. Pause writes and take a backup before migrating. Sessions live in memory, so users sign in again after a restart.
 
+## UI conventions
+
+Keep controls in `client/components/ui/`. Follow the shadcn/ui Base UI implementation with the square-cornered Lyra style (`base-lyra`). Reuse [Select](client/components/ui/select.tsx) for language selection. Check the active option, keyboard navigation and focus restoration in a real browser.
+
 ## Test
 
 Install the headless Chromium build once with `pnpm exec playwright install chromium --only-shell`.

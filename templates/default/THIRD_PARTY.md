@@ -1,4 +1,4 @@
-# 2026-12-24 依赖清单
+# 2026-12-25 依赖清单
 
 Go 运行与测试模块、pnpm 锁定包（含其他平台可选工具）和 UI 源码。版本与完整性见 go.sum、pnpm-lock.yaml。仅分发当前平台构建的程序时请附 NOTICES.txt。工具与浏览器不随二进制分发。
 
@@ -7,6 +7,7 @@ Go 运行与测试模块、pnpm 锁定包（含其他平台可选工具）和 UI
 包 | 版本 | 来源 | 用途 | 许可
 ---|---|---|---|---
 shadcn/ui | new-york-v4 · 2026-12-24 | https://ui.shadcn.com/r/styles/new-york-v4/input.json | Input 和 Button 本地适配 | MIT
+shadcn/ui | base-lyra · 2026-12-25 | https://ui.shadcn.com/r/styles/base-lyra/select.json | Select 本地适配（Base UI） | MIT
 github.com/alexedwards/scs/v2 | v2.9.0 | https://pkg.go.dev/github.com/alexedwards/scs/v2@v2.9.0 | 会话 | MIT
 github.com/cespare/xxhash/v2 | v2.3.0 | https://pkg.go.dev/github.com/cespare/xxhash/v2@v2.3.0 | 数据库、驱动或其运行依赖 | MIT
 github.com/dustin/go-humanize | v1.1.0 | https://pkg.go.dev/github.com/dustin/go-humanize@v1.1.0 | 数据库、驱动或其运行依赖 | MIT
@@ -46,9 +47,12 @@ modernc.org/sqlite | v1.62.0 | https://pkg.go.dev/modernc.org/sqlite@v1.62.0 | �
 @babel/parser | 7.29.21 | https://www.npmjs.com/package/@babel/parser/v/7.29.21 | 构建、浏览器测试或传递依赖 | MIT
 @babel/plugin-transform-react-jsx-self | 7.29.7 | https://www.npmjs.com/package/@babel/plugin-transform-react-jsx-self/v/7.29.7 | 构建、浏览器测试或传递依赖 | MIT
 @babel/plugin-transform-react-jsx-source | 7.29.7 | https://www.npmjs.com/package/@babel/plugin-transform-react-jsx-source/v/7.29.7 | 构建、浏览器测试或传递依赖 | MIT
+@babel/runtime | 8.1.8 | https://www.npmjs.com/package/@babel/runtime/v/8.1.8 | 构建、浏览器测试或传递依赖 | MIT
 @babel/template | 7.29.17 | https://www.npmjs.com/package/@babel/template/v/7.29.17 | 构建、浏览器测试或传递依赖 | MIT
 @babel/traverse | 7.29.20 | https://www.npmjs.com/package/@babel/traverse/v/7.29.20 | 构建、浏览器测试或传递依赖 | MIT
 @babel/types | 7.29.20 | https://www.npmjs.com/package/@babel/types/v/7.29.20 | 构建、浏览器测试或传递依赖 | MIT
+@base-ui/react | 1.10.0 | https://www.npmjs.com/package/@base-ui/react/v/1.10.0 | 界面、交互或校验 | MIT
+@base-ui/utils | 0.6.0 | https://www.npmjs.com/package/@base-ui/utils/v/0.6.0 | 构建、浏览器测试或传递依赖 | MIT
 @esbuild/aix-ppc64 | 0.28.2 | https://www.npmjs.com/package/@esbuild/aix-ppc64/v/0.28.2 | 构建、浏览器测试或传递依赖 | MIT
 @esbuild/android-arm64 | 0.28.2 | https://www.npmjs.com/package/@esbuild/android-arm64/v/0.28.2 | 构建、浏览器测试或传递依赖 | MIT
 @esbuild/android-arm | 0.28.2 | https://www.npmjs.com/package/@esbuild/android-arm/v/0.28.2 | 构建、浏览器测试或传递依赖 | MIT
@@ -75,6 +79,10 @@ modernc.org/sqlite | v1.62.0 | https://pkg.go.dev/modernc.org/sqlite@v1.62.0 | �
 @esbuild/win32-arm64 | 0.28.2 | https://www.npmjs.com/package/@esbuild/win32-arm64/v/0.28.2 | 构建、浏览器测试或传递依赖 | MIT
 @esbuild/win32-ia32 | 0.28.2 | https://www.npmjs.com/package/@esbuild/win32-ia32/v/0.28.2 | 构建、浏览器测试或传递依赖 | MIT
 @esbuild/win32-x64 | 0.28.2 | https://www.npmjs.com/package/@esbuild/win32-x64/v/0.28.2 | 构建、浏览器测试或传递依赖 | MIT
+@floating-ui/core | 1.8.1 | https://www.npmjs.com/package/@floating-ui/core/v/1.8.1 | 构建、浏览器测试或传递依赖 | MIT
+@floating-ui/dom | 1.8.1 | https://www.npmjs.com/package/@floating-ui/dom/v/1.8.1 | 构建、浏览器测试或传递依赖 | MIT
+@floating-ui/react-dom | 2.1.10 | https://www.npmjs.com/package/@floating-ui/react-dom/v/2.1.10 | 构建、浏览器测试或传递依赖 | MIT
+@floating-ui/utils | 0.2.13 | https://www.npmjs.com/package/@floating-ui/utils/v/0.2.13 | 构建、浏览器测试或传递依赖 | MIT
 @fontsource-variable/geist-mono | 5.3.1 | https://www.npmjs.com/package/@fontsource-variable/geist-mono/v/5.3.1 | 界面、交互或校验 | OFL-1.1
 @jridgewell/gen-mapping | 0.3.13 | https://www.npmjs.com/package/@jridgewell/gen-mapping/v/0.3.13 | 构建、浏览器测试或传递依赖 | MIT
 @jridgewell/remapping | 2.3.5 | https://www.npmjs.com/package/@jridgewell/remapping/v/2.3.5 | 构建、浏览器测试或传递依赖 | MIT
@@ -190,6 +198,7 @@ react-dom | 19.3.1 | https://www.npmjs.com/package/react-dom/v/19.3.1 | 界面�
 react-hook-form | 7.94.0 | https://www.npmjs.com/package/react-hook-form/v/7.94.0 | 界面、交互或校验 | MIT
 react-refresh | 0.18.0 | https://www.npmjs.com/package/react-refresh/v/0.18.0 | 构建、浏览器测试或传递依赖 | MIT
 react | 19.3.1 | https://www.npmjs.com/package/react/v/19.3.1 | 界面、交互或校验 | MIT
+reselect | 5.4.0 | https://www.npmjs.com/package/reselect/v/5.4.0 | 构建、浏览器测试或传递依赖 | MIT
 rollup | 4.71.1 | https://www.npmjs.com/package/rollup/v/4.71.1 | 构建、浏览器测试或传递依赖 | MIT
 scheduler | 0.28.0 | https://www.npmjs.com/package/scheduler/v/0.28.0 | 构建、浏览器测试或传递依赖 | MIT
 semver | 6.3.2 | https://www.npmjs.com/package/semver/v/6.3.2 | 构建、浏览器测试或传递依赖 | ISC

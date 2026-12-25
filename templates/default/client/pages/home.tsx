@@ -320,8 +320,12 @@ function QuickStart() {
   const { t } = useLocale();
   const [cli, setCli] = useState(false);
   const info = useQueryClient().getQueryData<Setup>(["setup"]);
-  const bound = info?.cloudURL && info.appID;
-  const login = "eye login " + info?.cloudURL;
+  const cloudURL = info?.cloudURL;
+  const bound = cloudURL && info.appID;
+  const install =
+    'mkdir -p "$HOME/.local/bin" && install -m 755 "$HOME/Downloads/eye" "$HOME/.local/bin/eye"';
+  const check = 'export PATH="$HOME/.local/bin:$PATH" && eye version';
+  const login = "eye login " + cloudURL;
   const pull = "eye pull " + info?.appID + " ./my-app";
   const intro = bound
     ? t(
@@ -329,22 +333,26 @@ function QuickStart() {
         "Help me pull and run this Dayeye Cloud app locally.",
       )
     : t(
-        "帮我在本地启动当前 Dayeye 项目。",
-        "Help me run this Dayeye project locally.",
+        "帮我在本地启动当前 Dayeye 项目，无需安装 Eye CLI。",
+        "Help me run this project locally. No Eye CLI is required.",
       );
   const review = t(
     "阅读 `AGENTS.md`、`.agents/skills/` 和 `README.md`，确认目录结构、迁移和测试约定。",
     "Review `AGENTS.md`, `.agents/skills/` and `README.md` for project structure, migrations and tests.",
   );
+  const download = t(
+    `若需安装 Eye CLI，从 ${cloudURL} 的「↓ Eye CLI」下载适合本机系统和架构的版本，核对 SHA-256 后保存为 ~/Downloads/eye（Linux 还需 keyctl）。`,
+    `To install Eye CLI, open ↓ Eye CLI at ${cloudURL}, download the build for your OS and architecture, verify SHA-256 and save it as ~/Downloads/eye. Linux also requires keyctl.`,
+  );
   const steps = bound
     ? [
         t(
-          `检查 Go、Node、pnpm 和 \`eye\`，运行 \`${login}\`，由我在浏览器中授权。`,
-          `Check Go, Node, pnpm and \`eye\`. Run \`${login}\` and let me authorize in the browser.`,
+          `检查 Go、Node、pnpm 和 \`eye version\`。${download}将其安装到 \`~/.local/bin/eye\`，加入 \`PATH\` 后验证版本。`,
+          `Check Go, Node, pnpm and \`eye version\`. ${download} Install it at \`~/.local/bin/eye\`, add the directory to \`PATH\` and verify the version.`,
         ),
         t(
-          `运行 \`${pull}\` 拉取源码和 SQLite 快照，再执行 \`cd my-app\`。`,
-          `Run \`${pull}\` to fetch the source and SQLite snapshot, then \`cd my-app\`.`,
+          `运行 \`${login}\`，由我核对授权码并在浏览器中授权。再执行 \`${pull}\` 拉取初始模板和当前 SQLite 快照，进入 \`./my-app\`。`,
+          `Run \`${login}\` and let me verify the code and approve in the browser. Run \`${pull}\` to fetch the initial template and current SQLite snapshot, then \`cd my-app\`.`,
         ),
         review,
         t(
@@ -369,6 +377,14 @@ function QuickStart() {
       ];
   const lines = bound
     ? [
+        [download, "command -v eye >/dev/null || ( " + install + " )"],
+        [
+          t(
+            "在当前终端启用 Eye CLI 并检查版本",
+            "Add Eye CLI to this shell and verify the version",
+          ),
+          check,
+        ],
         [
           t(
             "登录 Cloud，在浏览器中授权",
@@ -378,8 +394,8 @@ function QuickStart() {
         ],
         [
           t(
-            "拉取源码和 SQLite 快照，启动本地开发",
-            "Pull source and SQLite snapshot, then start local dev",
+            "拉取初始模板和当前 SQLite 快照，启动本地开发",
+            "Pull the initial template and current SQLite snapshot, then start local dev",
           ),
           pull + " && cd my-app && eye dev",
         ],
@@ -403,6 +419,24 @@ function QuickStart() {
           "pnpm dev",
         ],
       ];
+  function linkConsole(text: string) {
+    if (!cloudURL || !text.includes(cloudURL)) return text;
+    const [before, after] = text.split(cloudURL);
+    return (
+      <span key={text}>
+        {before}
+        <a
+          className="underline underline-offset-2 wrap-anywhere hover:text-foreground"
+          href={cloudURL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {cloudURL}
+        </a>
+        {after}
+      </span>
+    );
+  }
   const script = lines.map(([label, cmd], i) => ({
     comment: `# ${i + 1}. ${label}`,
     cmd,
@@ -453,7 +487,9 @@ function QuickStart() {
           <div className="grid grid-cols-1 gap-2.5">
             {script.map(({ comment, cmd }) => (
               <div key={cmd} className="grid grid-cols-1 gap-1">
-                <p className="text-[11.5px] text-muted-foreground">{comment}</p>
+                <p className="text-[11.5px] text-muted-foreground">
+                  {linkConsole(comment)}
+                </p>
                 <div className="flex items-center justify-between gap-2 border bg-muted pl-3 pr-2 py-[7px]">
                   <code className="text-xs font-mono whitespace-nowrap overflow-x-auto [scrollbar-width:none]">
                     <span className="mr-2 text-muted-foreground select-none">
@@ -481,7 +517,7 @@ function QuickStart() {
                         {part}
                       </code>
                     ) : (
-                      part
+                      linkConsole(part)
                     ),
                   )}
                 </li>

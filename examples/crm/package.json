@@ -9,6 +9,7 @@
     "test:e2e": "node tests/e2e.mjs"
   },
   "dependencies": {
+    "@base-ui/react": "1.10.0",
     "@fontsource-variable/geist-mono": "5.3.1",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "^1.172.0",

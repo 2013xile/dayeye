@@ -12,6 +12,7 @@ def collect(path,identity):
 rows=[]
 collect(Path("client/components/ui"),"shadcn/ui")
 rows.append('shadcn/ui | new-york-v4 · 2026-12-24 | https://ui.shadcn.com/r/styles/new-york-v4/input.json | Input 和 Button 本地适配 | MIT')
+rows.append('shadcn/ui | base-lyra · 2026-12-25 | https://ui.shadcn.com/r/styles/base-lyra/select.json | Select 本地适配（Base UI） | MIT')
 collect(Path(run("go","env","GOROOT").strip()),"Go")
 for line in sorted(set(run("go","list","-deps","-test","-f","{{with .Module}}{{.Path}} {{.Version}} {{.Dir}}{{end}}","./...").splitlines())):
     if not line or line.startswith("example.com"):continue
@@ -35,7 +36,7 @@ for item in Path('pnpm-lock.yaml').read_text().split('packages:\n')[1].split('sn
     use='构建、浏览器测试或传递依赖'
     if name in json.loads(Path('package.json').read_text())['dependencies']:use='界面、交互或校验'
     rows.append(f'{name} | {v} | https://www.npmjs.com/package/{name}/v/{v} | {use} | {lic}')
-Path('THIRD_PARTY.md').write_text("""# 2026-12-24 依赖清单
+Path('THIRD_PARTY.md').write_text("""# 2026-12-25 依赖清单
 
 Go 运行与测试模块、pnpm 锁定包（含其他平台可选工具）和 UI 源码。版本与完整性见 go.sum、pnpm-lock.yaml。仅分发当前平台构建的程序时请附 NOTICES.txt。工具与浏览器不随二进制分发。
 
