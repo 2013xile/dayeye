@@ -9,6 +9,12 @@ Use Dayeye Core v0.1.0 without workspace replacements. Register typed Huma opera
 
 Append a named migration in database/migrations. Inside Run, get the transaction with `d := db.From(ctx)`. Use `d.Schema().Create(ctx, name, func(t *db.Blueprint) { ... })` or `d.Schema().Alter` for schema changes. Bound every indexed string with `t.String("id").Length(64)`, match foreign key types and collations, and use `?` parameters with d.Exec. Avoid dialect-specific DDL. Run the SQLite tests before and after changing drivers.
 
+## Runtime and logging
+
+Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. Export `CONFIG` for a TOML or YAML file. An optional `SOCKET` takes precedence over TCP. Use `DEMO_MODE=true` only with synthetic data.
+
+Use standard Go `log/slog` in business code, for example `slog.Info("order created", "order_id", id)`. Use `log.FromContext(ctx)` from Dayeye Core to include the request ID. Set `LOG_LEVEL` to `debug`, `info` (default), `warn` or `error` and `LOG_FORMAT` to `text` (default) or `json`. Logs go to stderr. Sensitive attribute names are masked. Keep secrets out of messages, paths and error text.
+
 ## On-Demand Extensions
 
 Use the release proxy in README.md for unpublished modules. Install only the extensions the application needs. Keep credentials in the deployment environment, register exact HTTPS callbacks and run `go mod tidy` after adding imports.

@@ -42,7 +42,7 @@ for app in blank trade;do
  test ! -e node_modules
  node -e 'const p=require("./.dayeye/project.json");require("assert")(p.name===process.argv[1]&&p.digest.length===64&&p.template===(p.name==="trade"?"crm":"default"))' "$app"
  "$EYE" build
- DAYEYE_ADDR=127.0.0.1:19082 "bin/$app" &
+ ADDR=127.0.0.1:19082 "bin/$app" &
  pid=$!
  trap 'kill "$pid" || true' EXIT
  curl --retry-connrefused --retry 5 -fsS http://127.0.0.1:19082/api/health | grep ready

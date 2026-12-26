@@ -13,6 +13,12 @@ Append a named migration in database/migrations. Inside Run, get the transaction
 
 Replace `client/pages/home.tsx` with the business dashboard and update its assertions in `tests/e2e.mjs`. The authenticated shell loads `client/dev/guide.tsx` only in development. Keep prompts in `client/dev/playbook.ts` and guide styles in `client/dev/guide.css`. Check the right-edge handle on another page, then confirm the production assets contain no guide strings.
 
+## Runtime and logging
+
+Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. Export `CONFIG` for a TOML or YAML file. An optional `SOCKET` takes precedence over TCP.
+
+Use standard Go `log/slog` in business code, for example `slog.Info("order created", "order_id", id)`. Use `log.FromContext(ctx)` from Dayeye Core to include the request ID. Set `LOG_LEVEL` to `debug`, `info` (default), `warn` or `error` and `LOG_FORMAT` to `text` (default) or `json`. Logs go to stderr. Sensitive attribute names are masked. Keep secrets out of messages, paths and error text.
+
 ## On-Demand Extensions
 
 Use the release proxy in README.md for unpublished modules. Install only the extensions the application needs. Keep credentials in the deployment environment, register exact HTTPS callbacks and run `go mod tidy` after adding imports.

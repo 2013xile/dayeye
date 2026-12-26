@@ -61,12 +61,12 @@ async function scenario(width, test, demo = false) {
     child = spawn(bin, [], {
       env: {
         ...process.env,
-        DAYEYE_DEMO_MODE: String(demo),
-        DAYEYE_CLOUD_ID: cloud ? "app_e2e01" : "",
-        DAYEYE_CLOUD_URL: cloud ? "https://console.example.org" : "",
-        DAYEYE_ADDR: addr,
-        DAYEYE_ORIGIN: url,
-        DAYEYE_DATA_DIR: tmp + "/" + schema,
+        DEMO_MODE: String(demo),
+        INSTANCE_ID: cloud ? "app_e2e01" : "",
+        CONSOLE_URL: cloud ? "https://console.example.org" : "",
+        ADDR: addr,
+        ORIGIN: url,
+        DATA_DIR: tmp + "/" + schema,
         DATABASE_URL: db,
       },
       stdio: "inherit",

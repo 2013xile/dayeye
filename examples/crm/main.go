@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"time"
@@ -15,6 +15,7 @@ import (
 	"example.com/dayeye-crm/server"
 	"github.com/2013xile/dayeye/core/cli"
 	"github.com/2013xile/dayeye/core/config"
+	"github.com/2013xile/dayeye/core/log"
 	transport "github.com/2013xile/dayeye/core/server"
 	"github.com/spf13/cobra"
 )
@@ -23,20 +24,23 @@ import (
 var files embed.FS
 
 type settings struct {
-	Demo        bool   `koanf:"dayeye_demo_mode"`
-	Addr        string `koanf:"dayeye_addr"`
-	Socket      string `koanf:"dayeye_socket"`
-	Origin      string `koanf:"dayeye_origin"`
-	DataDir     string `koanf:"dayeye_data_dir"`
-	Timezone    string `koanf:"dayeye_timezone"`
+	LogLevel    string `koanf:"log_level"`
+	LogFormat   string `koanf:"log_format"`
+	Demo        bool   `koanf:"demo_mode"`
+	Addr        string `koanf:"addr"`
+	Socket      string `koanf:"socket"`
+	Origin      string `koanf:"origin"`
+	DataDir     string `koanf:"data_dir"`
+	Timezone    string `koanf:"timezone"`
 	DatabaseURL string `koanf:"database_url"`
-	APIURL      string `koanf:"dayeye_api_url"`
-	Session     string `koanf:"dayeye_session"`
+	APIURL      string `koanf:"api_url"`
+	Session     string `koanf:"session"`
 }
 
 func main() {
 	if err := run(context.Background(), os.Args[1:]); err != nil {
-		log.Fatal(err)
+		slog.Error("application failed", "error", err)
+		os.Exit(1)
 	}
 }
 func run(ctx context.Context, args []string) error {
@@ -48,9 +52,12 @@ func run(ctx context.Context, args []string) error {
 		fmt.Println(string(spec))
 		return nil
 	}
-	cfg, err := config.Load(settings{Addr: "127.0.0.1:8080", DataDir: "./data", Timezone: "Asia/Shanghai"}, config.Options{File: os.Getenv("DAYEYE_CONFIG"), EnvFile: ".env"})
+	cfg, err := config.Load(settings{Addr: "127.0.0.1:8080", DataDir: "./data", Timezone: "Asia/Shanghai"}, config.Options{File: os.Getenv("CONFIG"), EnvFile: ".env"})
 	if err != nil {
 		return errors.New("invalid application configuration")
+	}
+	if _, err := log.Init(log.Config{Level: cfg.LogLevel, Format: cfg.LogFormat}); err != nil {
+		return err
 	}
 	web, _ := fs.Sub(files, "web/dist")
 	if cfg.APIURL == "" {
@@ -58,7 +65,7 @@ func run(ctx context.Context, args []string) error {
 	}
 	if cfg.Origin == "" {
 		cfg.Origin = cfg.APIURL
-		if _, err := fs.Stat(web, "index.html"); err != nil && os.Getenv("DAYEYE_API_URL") == "" {
+		if _, err := fs.Stat(web, "index.html"); err != nil && os.Getenv("API_URL") == "" {
 			cfg.Origin = "http://127.0.0.1:5173"
 		}
 	}
@@ -86,7 +93,7 @@ func run(ctx context.Context, args []string) error {
 	}
 	zone, err := time.LoadLocation(cfg.Timezone)
 	if err != nil {
-		return errors.New("invalid DAYEYE_TIMEZONE")
+		return errors.New("invalid TIMEZONE")
 	}
 	if cfg.DatabaseURL == "" {
 		cfg.DatabaseURL = "sqlite:" + cfg.DataDir + "/app.sqlite"
@@ -102,5 +109,7 @@ func run(ctx context.Context, args []string) error {
 	if err != nil {
 		return fmt.Errorf("database migration/startup failed (%T), check database permissions and version", err)
 	}
+	slog.Info("starting server", "addr", cfg.Addr, "socket", cfg.Socket)
+	defer slog.Info("server stopped")
 	return transport.ListenAndServe(ctx, transport.Config{Addr: cfg.Addr, Socket: cfg.Socket}, h)
 }

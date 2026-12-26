@@ -1,6 +1,6 @@
 # Dayeye Core
 
-Five independent Go packages for business applications and CLIs. Use Go 1.27.5 or newer. The module has no workspace or local replacement requirements. Once a version is available, add the imports you use and run `go mod tidy`, or get a package directly.
+Six Go packages for business applications and CLIs. Use Go 1.27.5 or newer. The module has no workspace or local replacement requirements. Once a version is available, add the imports you use and run `go mod tidy`, or get a package directly.
 
 ```sh
 go get github.com/2013xile/dayeye/core/cli
@@ -18,11 +18,27 @@ type Settings struct {
 }
 
 cfg, err := config.Load(Settings{Addr: "127.0.0.1:8080"}, config.Options{
-    File: "app.toml", EnvFile: ".env", Prefix: "DAYEYE_",
+    File: "app.toml", EnvFile: ".env",
 })
 ```
 
-Pass a defaults struct. The optional TOML or YAML file overrides defaults. The optional dotenv file overrides file values, and the process environment wins. Neither file changes the process environment. Missing files are ignored by default. Strict mode requires an explicitly specified config file and rejects unknown keys. Overrides take precedence over environment variables. Normalize can convert individual values before decoding. Parsing, conversion and `Validate() error` failures are returned. Use lower-case file keys and `koanf` tags for custom names. The example accepts `DAYEYE_ADDR`, `DAYEYE_DATA_DIR` and `DAYEYE_DB_PORT`.
+Pass a defaults struct. The optional TOML or YAML file overrides defaults. The optional dotenv file overrides file values, and the process environment wins. Neither file changes the process environment. Missing files are ignored by default. Strict mode requires an explicitly specified config file and rejects unknown keys. Overrides take precedence over environment variables. Normalize can convert individual values before decoding. Parsing, conversion and `Validate() error` failures are returned. Use lower-case file keys and `koanf` tags for custom names. The example accepts `ADDR`, `DATA_DIR` and `DB_PORT`.
+
+## Structured logs
+
+Initialize `github.com/2013xile/dayeye/core/log` once at startup and use standard `log/slog` in business code.
+
+```go
+if _, err := log.Init(log.FromEnv()); err != nil {
+    return err
+}
+slog.Info("server starting")
+log.FromContext(ctx).Info("order created", "order_id", id)
+```
+
+`LOG_LEVEL` accepts debug, info (default), warn and error. `LOG_FORMAT` accepts text (default) and json. Output goes to stderr unless you pass a writer in `log.Config`. Sensitive field names are masked even inside groups. Never put secrets in paths, message strings, error text or opaque values.
+
+`NewRouter` echoes a safe `X-Request-Id` or generates one. Read it with `log.RequestID(ctx)`. Access records include method, path without the query, status, bytes and duration in milliseconds. Successful health checks use debug. Client and server errors use warn and error. Panics are logged and return a generic 500 if the response has not started.
 
 ## Open a database and persist sessions
 
@@ -78,7 +94,7 @@ return server.ListenAndServe(ctx, server.Config{}, r)
 
 Register Huma handlers on the returned API. Its default contract is available at `/openapi.json`. Cross-origin protection uses the standard library. Reserve `BypassPatterns` for routes that independently authenticate bearer credentials and ignore cookies. Supply a filesystem rooted at the build output with `index.html` and fingerprinted files under `assets/`. Missing API routes and assets return 404. The router negotiates compression for text, JSON and SVG responses with an explicit content type. Event streams and binary files pass through unchanged. Fingerprinted assets are immutable for one year. The HTML shell defaults to `no-cache` and respects a cache policy set by the application.
 
-Set `DAYEYE_ADDR` for TCP (default `127.0.0.1:8080`) or `DAYEYE_SOCKET` for a Unix socket in a private directory. A socket takes precedence. The matching `Config` fields override the environment. Context cancellation, SIGINT and SIGTERM allow active requests to finish within the shutdown timeout, ten seconds by default.
+Set `ADDR` for TCP (default `127.0.0.1:8080`) or `SOCKET` for a Unix socket in a private directory. A socket takes precedence. The matching `Config` fields override the environment. Context cancellation, SIGINT and SIGTERM allow active requests to finish within the shutdown timeout, ten seconds by default.
 
 ## Mount an OpenAPI CLI
 

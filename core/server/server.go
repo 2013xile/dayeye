@@ -40,7 +40,7 @@ func NewRouter(opts RouterOptions) (chi.Router, error) {
 		protection.AddInsecureBypassPattern(pattern)
 	}
 	r := chi.NewRouter()
-	r.Use(protection.Handler, middleware.Compress(5))
+	r.Use(accessLog, protection.Handler, middleware.Compress(5))
 	return r, nil
 }
 
@@ -85,9 +85,9 @@ type Config struct {
 }
 
 func listen(cfg Config) (net.Listener, error) {
-	path := cmp.Or(cfg.Socket, os.Getenv("DAYEYE_SOCKET"))
+	path := cmp.Or(cfg.Socket, os.Getenv("SOCKET"))
 	if path == "" {
-		return net.Listen("tcp", cmp.Or(cfg.Addr, os.Getenv("DAYEYE_ADDR"), "127.0.0.1:8080"))
+		return net.Listen("tcp", cmp.Or(cfg.Addr, os.Getenv("ADDR"), "127.0.0.1:8080"))
 	}
 	if st, err := os.Lstat(path); err == nil {
 		if st.Mode()&os.ModeSocket == 0 {

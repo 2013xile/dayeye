@@ -38,7 +38,7 @@ To explore the CRM, run the following commands from the repository root. Use an 
 ```sh
 eye new my-crm --template crm
 cd my-crm
-DAYEYE_DEMO_MODE=true eye dev
+DEMO_MODE=true eye dev
 ```
 
 The template flag also works before the name, as in `eye new --template crm my-crm`. Run `eye --help` for the command list, `eye -v` for the version and platform or `eye completion --help` for shell completion. During development Eye watches Go files and module changes. It compiles a candidate before restarting the backend, so a compile error leaves the last working server running.
@@ -47,7 +47,7 @@ The template flag also works before the name, as in `eye new --template crm my-c
 
 In [templates/default](templates/default/README.md), run `pnpm install --frozen-lockfile`. Start `CGO_ENABLED=0 go run .` in one terminal and `pnpm dev` in another. Open [localhost on port 5173](http://127.0.0.1:5173). Press Ctrl+C in each terminal to stop.
 
-For the [CRM example](examples/crm/README.md), install the locked dependencies in `examples/crm` and run `DAYEYE_DEMO_MODE=true DAYEYE_DATA_DIR=./data/demo CGO_ENABLED=0 go run .` alongside `pnpm dev`.
+For the [CRM example](examples/crm/README.md), install the locked dependencies in `examples/crm` and run `DEMO_MODE=true DATA_DIR=./data/demo CGO_ENABLED=0 go run .` alongside `pnpm dev`.
 
 ## On-demand extensions
 
@@ -69,7 +69,7 @@ The export uses the working copies of tracked files. Review local edits for sens
 
 ## Build and deploy
 
-From a generated project, stop the development servers and run `eye build`. For example, run `./bin/my-app` for the starter or `DAYEYE_DEMO_MODE=true ./bin/my-crm` for the CRM demo. The executable serves the frontend and API at [localhost on port 8080](http://127.0.0.1:8080). Set `DAYEYE_ORIGIN` to the browser origin when deploying elsewhere.
+From a generated project, stop the development servers and run `eye build`. For example, run `./bin/my-app` for the starter or `DEMO_MODE=true ./bin/my-crm` for the CRM demo. The executable serves the frontend and API at [localhost on port 8080](http://127.0.0.1:8080). Set `ORIGIN` to the browser origin when deploying elsewhere.
 
 Use `eye build --os linux --arch amd64` to cross-compile. A successful build replaces the executable in `bin/`.
 

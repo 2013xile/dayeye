@@ -6,14 +6,14 @@ This standalone application uses Go, React and TypeScript. Use Go 1.27.5, Node.j
 
 Install dependencies with `pnpm install --frozen-lockfile`. In separate terminals at the project root, run `CGO_ENABLED=0 go run .` and `pnpm dev`. Open [the application](http://127.0.0.1:5173) and create your first administrator. Press Ctrl+C in both terminals to stop.
 
-If the default ports are busy, update `DAYEYE_ADDR` and the port and proxy in `vite.config.ts`. Set `DAYEYE_ORIGIN` to the origin the browser uses.
+If the default ports are busy, update `ADDR` and the port and proxy in `vite.config.ts`. Set `ORIGIN` to the origin the browser uses.
 
 ## Explore the demo
 
 Start with an empty data directory and run the following command alongside `pnpm dev`.
 
 ```sh
-DAYEYE_DEMO_MODE=true DAYEYE_DATA_DIR=./data/demo CGO_ENABLED=0 go run .
+DEMO_MODE=true DATA_DIR=./data/demo CGO_ENABLED=0 go run .
 ```
 
 The demo creates 21 synthetic customers using the Shanghai business date. Changes persist across restarts. Use this mode only in an isolated environment with synthetic data.
@@ -28,12 +28,18 @@ With demo mode off, create an administrator during setup and provision sales and
 pnpm typecheck
 pnpm build
 CGO_ENABLED=0 go build -trimpath -o bin/app .
-DAYEYE_ORIGIN=http://127.0.0.1:8080 ./bin/app
+ORIGIN=http://127.0.0.1:8080 ./bin/app
 ```
 
-Open [the built application](http://127.0.0.1:8080). Restrict access during initial setup before exposing a deployment. Set `DAYEYE_ORIGIN` to your deployment origin. Export environment variables explicitly using `.env.example` as a reference.
+Open [the built application](http://127.0.0.1:8080). Restrict access during initial setup before exposing a deployment. Set `ORIGIN` to your deployment origin. Export environment variables explicitly using `.env.example` as a reference.
 
 SQLite stores data in `data/app.sqlite` by default. The default build includes only the SQLite driver. To use PostgreSQL or MySQL, [add the driver](.agents/skills/develop/SKILL.md#database-drivers), rebuild and set `DATABASE_URL` to a `postgres://` or `mysql://` URL for an empty database. Migrations run at startup. Pause writes and take a backup before migrating. Sessions persist in the database across restarts. Protect backups as session data.
+
+## Runtime and logging
+
+Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. Export `CONFIG` for a TOML or YAML file. An optional `SOCKET` takes precedence over TCP. Use `DEMO_MODE=true` only with synthetic data.
+
+Use standard Go `log/slog` in business code, for example `slog.Info("order created", "order_id", id)`. Use `log.FromContext(ctx)` from Dayeye Core to include the request ID. Set `LOG_LEVEL` to `debug`, `info` (default), `warn` or `error` and `LOG_FORMAT` to `text` (default) or `json`. Logs go to stderr. Sensitive attribute names are masked. Keep secrets out of messages, paths and error text.
 
 ## On-demand extensions
 
@@ -41,14 +47,14 @@ The starter uses email and password sign-in. See [On-Demand Extensions](.agents/
 
 ## Server and application CLI
 
-Run the executable with no arguments or with `serve`. Press Ctrl+C to stop. Set `DAYEYE_SOCKET` to serve a Unix socket. Configuration is loaded from optional `DAYEYE_CONFIG` (TOML or YAML, using lower-case environment names), then `.env`, then environment variables. The generated application requires `github.com/2013xile/dayeye/core v0.1.0`. Before publication, obtain the matching core-proxy directory from the trusted Eye release and set the following in your shell before building.
+Run the executable with no arguments or with `serve`. Press Ctrl+C to stop. Set `SOCKET` to serve a Unix socket. Configuration is loaded from optional `CONFIG` (TOML or YAML, using lower-case environment names), then `.env`, then environment variables. The generated application requires `github.com/2013xile/dayeye/core v0.1.0`. Before publication, obtain the matching core-proxy directory from the trusted Eye release and set the following in your shell before building.
 
 ```sh
 export GOPROXY="file:///absolute/path/to/core-proxy,https://proxy.golang.org,direct"
 export GONOSUMDB="github.com/2013xile/dayeye/*"
 ```
 
-Print the OpenAPI 3.1 contract with `./bin/app openapi` or read `/openapi.json` on the server. Run `./bin/app cli --help` and `./bin/app cli system health --json`. Set `DAYEYE_API_URL` and `DAYEYE_ORIGIN` for a different server and supply the session cookie value via `DAYEYE_SESSION` for private operations. Keep session values out of source control.
+Print the OpenAPI 3.1 contract with `./bin/app openapi` or read `/openapi.json` on the server. Run `./bin/app cli --help` and `./bin/app cli system health --json`. Set `API_URL` and `ORIGIN` for a different server and supply the session cookie value via `SESSION` for private operations. Keep session values out of source control.
 
 Try `./bin/app cli customers list --limit 5 --json` with a sales session. Demo sign-in requires demo mode.
 

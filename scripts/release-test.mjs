@@ -86,9 +86,9 @@ async function verify(name, pg) {
       ],
       {
         env: {
-          DAYEYE_DEMO_MODE: String(demo),
-          DAYEYE_ADDR: base.slice(7),
-          DAYEYE_ORIGIN: base,
+          DEMO_MODE: String(demo),
+          ADDR: base.slice(7),
+          ORIGIN: base,
           DATABASE_URL: db?.href ?? "",
         },
         stdio: "inherit",
