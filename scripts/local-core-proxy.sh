@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Package Core, SSO and mail as independent pre-release Go modules.
+# Package Core, SSO, mail and verify as independent pre-release Go modules.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 python3 - "$root" "${1:?usage: local-core-proxy.sh OUT_DIR [VERSION]}" "${2:-v0.1.0}" <<'PY'
@@ -8,7 +8,7 @@ from pathlib import Path
 root, out, ver = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
 if not re.fullmatch(r'v0\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?', ver):
     raise SystemExit("expected a v0 semantic version")
-for name in ('core', 'packages/sso', 'packages/mail'):
+for name in ('core', 'packages/sso', 'packages/mail', 'packages/verify'):
     src = root / name
     module = 'github.com/2013xile/dayeye/' + name
     if (src/'LICENSE').read_bytes() != (root/'LICENSE').read_bytes():

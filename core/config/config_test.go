@@ -89,3 +89,22 @@ func TestStrictOverrides(t *testing.T) {
 		t.Fatal(got, err)
 	}
 }
+
+func TestSquashedKeys(t *testing.T) {
+	type Policy struct {
+		AllowSignup bool `koanf:"allow_signup"`
+		Require     bool `koanf:"require_email_verification"`
+	}
+	type app struct {
+		Policy `koanf:",squash"`
+	}
+	t.Setenv("TEST_APP_ALLOW_SIGNUP", "false")
+	path := t.TempDir() + "/app.toml"
+	if err := os.WriteFile(path, []byte("allow_signup=true\nrequire_email_verification=true"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := Load(app{Policy{AllowSignup: true}}, Options{File: path, Prefix: "TEST_APP_", Strict: true})
+	if err != nil || got.AllowSignup || !got.Require {
+		t.Fatal(got, err)
+	}
+}

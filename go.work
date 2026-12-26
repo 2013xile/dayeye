@@ -6,5 +6,6 @@ use (
 	./examples/crm
 	./packages/mail
 	./packages/sso
+	./packages/verify
 	./templates/default
 )

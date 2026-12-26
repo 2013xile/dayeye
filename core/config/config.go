@@ -122,7 +122,7 @@ func envKeys(t reflect.Type, prefix string, keys map[string]string, visiting map
 	visiting[t] = true
 	defer delete(visiting, t)
 	for f := range t.Fields() {
-		tag, _, _ := strings.Cut(f.Tag.Get("koanf"), ",")
+		tag, options, _ := strings.Cut(f.Tag.Get("koanf"), ",")
 		if !f.IsExported() || tag == "-" {
 			continue
 		}
@@ -135,7 +135,11 @@ func envKeys(t reflect.Type, prefix string, keys map[string]string, visiting map
 			typ = typ.Elem()
 		}
 		if typ.Kind() == reflect.Struct && !reflect.PointerTo(typ).Implements(reflect.TypeFor[encoding.TextUnmarshaler]()) {
-			envKeys(typ, path+".", keys, visiting)
+			if strings.Contains(","+options+",", ",squash,") {
+				envKeys(typ, prefix, keys, visiting)
+			} else {
+				envKeys(typ, path+".", keys, visiting)
+			}
 		} else {
 			keys[strings.ToUpper(strings.ReplaceAll(path, ".", "_"))] = path
 		}

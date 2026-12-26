@@ -51,14 +51,15 @@ For the [CRM example](examples/crm/README.md), install the locked dependencies i
 
 ## On-demand extensions
 
-Both applications start with email and password sign-in and SQLite. To add [GitHub, Google or another OIDC issuer](packages/sso/README.md) or [Resend, SMTP or file delivery](packages/mail/README.md), use the matching release proxy and install the modules you need.
+Both applications start with email and password sign-in and SQLite. To add [GitHub, Google or another OIDC issuer](packages/sso/README.md), [Resend, SMTP or file delivery](packages/mail/README.md) or [one-time links and codes](packages/verify/README.md), use the matching release proxy and install the modules you need.
 
 ```sh
 go get github.com/2013xile/dayeye/packages/sso@v0.1.0
 go get github.com/2013xile/dayeye/packages/mail@v0.1.0
+go get github.com/2013xile/dayeye/packages/verify@v0.1.0
 ```
 
-See the [starter guide](templates/default/.agents/skills/develop/SKILL.md#on-demand-extensions) for wiring and database drivers. The proxy includes Core and both extensions, each with its own license and notices.
+See the [starter guide](templates/default/.agents/skills/develop/SKILL.md#on-demand-extensions) for wiring and database drivers. The proxy includes Core and all three extensions, each with its own license and notices.
 
 ## Hand off a project
 
@@ -113,7 +114,7 @@ eye cloud apps delete-secret INSTANCE_ID API_KEY
 eye cloud admin overview --help
 ```
 
-Verify a new email account before creating an instance. Check `expiresAt` in the app details and pull before the preview expires (seven days by default). Setting or deleting a secret restarts a running instance. Supply a JSON object with `key` and `value` on standard input to the command above, ending with EOF. Secret listings contain names and update times only.
+If the service requires email verification, verify a new email account before creating an instance. Check `expiresAt` in the app details and pull before the preview expires (seven days by default). Setting or deleting a secret restarts a running instance. Supply a JSON object with `key` and `value` on standard input to the command above, ending with EOF. Secret listings contain names and update times only.
 
 Use `--control URL` to override the control address for one command. Eye checks `DAYEYE_TOKEN` first, then the system keyring and finally `dayeye/credentials.json` in the user configuration directory. When the keyring is unavailable, login saves a plaintext fallback with mode 0600. After upgrading from Linux keyctl, run `eye login` again. Prefer `DAYEYE_TOKEN` for CI or `--token -` to read a one-off override from stdin. Literal flag values can appear in shell history and process listings. Use `--body-file` for sensitive JSON fields. The device token does not confer administrator privileges or replace endpoints' cookie requirements.
 
@@ -121,14 +122,14 @@ The Cloud service lives in a separate private repository. Maintainers can run `s
 
 ## Develop the Go packages
 
-[Dayeye Core](core/README.md) is a separate Go module. Only the internal `apps/go.mod` uses a local replacement for the unreleased module. The repository workspace uses live source for both applications. Each exported module requires Core v0.1.0 and contains no workspace or local replacements. Until publication, use the proxy settings above for standalone builds. The release includes all three v0.1.0 modules under `core-proxy/`. The helper sets `GONOSUMDB="github.com/2013xile/dayeye/*"` and isolates each candidate in a separate module cache. Go caches modules by version, so keep a given version immutable and use a fresh cache when testing a changed candidate. The application binaries support `serve`, `openapi` and `cli --help`. Their SQL sessions survive restarts. Refresh the public contract by replacing `apps/eye/catalog/cloud-openapi.json` with a reviewed snapshot, then rebuild Eye. Builds and tests require no Cloud checkout.
+[Dayeye Core](core/README.md) is a separate Go module. Only the internal `apps/go.mod` uses a local replacement for the unreleased module. The repository workspace uses live source for both applications. Each exported module requires Core v0.1.0 and contains no workspace or local replacements. Until publication, use the proxy settings above for standalone builds. The release includes all four v0.1.0 modules under `core-proxy/`. The helper sets `GONOSUMDB="github.com/2013xile/dayeye/*"` and isolates each candidate in a separate module cache. Go caches modules by version, so keep a given version immutable and use a fresh cache when testing a changed candidate. The application binaries support `serve`, `openapi` and `cli --help`. Their SQL sessions survive restarts. Refresh the public contract by replacing `apps/eye/catalog/cloud-openapi.json` with a reviewed snapshot, then rebuild Eye. Builds and tests require no Cloud checkout.
 
 ## Verify changes
 
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` for PostgreSQL 16 and `TEST_MYSQL_URL` for MySQL 8.0.46. Use dedicated accounts that can create and drop disposable schemas. Run the checks from the repository root.
 
 ```sh
-for module in core packages/sso packages/mail apps; do
+for module in core packages/sso packages/mail packages/verify apps; do
   (cd "$module" && GOWORK=off CGO_ENABLED=0 go vet ./... &&
     GOWORK=off CGO_ENABLED=0 go test -count=1 ./... &&
     GOWORK=off CGO_ENABLED=1 go test -race -count=1 ./...)
@@ -144,4 +145,4 @@ To test standalone delivery, run `scripts/release.sh` from a clean checkout. Fro
 
 ## License
 
-Dayeye, Dayeye Core, SSO, Mail, the Eye CLI and the original code in both templates are available under the [Apache License 2.0](LICENSE). Third-party components retain their own licenses. See the [Core](core/THIRD_PARTY.md), [SSO](packages/sso/THIRD_PARTY.md), [Mail](packages/mail/THIRD_PARTY.md) and [Eye](apps/THIRD_PARTY.md) inventories and the `THIRD_PARTY.md` and `NOTICES.txt` files in each distribution.
+Dayeye, Dayeye Core, SSO, Mail, Verify, the Eye CLI and the original code in both templates are available under the [Apache License 2.0](LICENSE). Third-party components retain their own licenses. See the [Core](core/THIRD_PARTY.md), [SSO](packages/sso/THIRD_PARTY.md), [Mail](packages/mail/THIRD_PARTY.md), [Verify](packages/verify/THIRD_PARTY.md) and [Eye](apps/THIRD_PARTY.md) inventories and the `THIRD_PARTY.md` and `NOTICES.txt` files in each distribution.

@@ -1,6 +1,6 @@
 filippo.io/edwards25519 v1.2.0 h1:crnVqOiS4jqYleHd9vaKZ+HKtHfllngJIiOpNpoJsjo=
 filippo.io/edwards25519 v1.2.0/go.mod h1:xzAOLCNug/yB62zG1bQ8uziwrIqIuxhctzJT18Q77mc=
-github.com/2013xile/dayeye/core v0.1.0 h1:avGf/os0dI4OULWlJxw5lpKq/JRI4p43R+gulMc2TsE=
+github.com/2013xile/dayeye/core v0.1.0 h1:41i8Q+DlS6d8QQ1XL4N2Mc6H1+xx41aAJIYxRAy4TiA=
 github.com/2013xile/dayeye/core v0.1.0/go.mod h1:YptLvo/U0T+VC2xcoDQ3nvQBVUHkhOSQ3ftLHmdbjJQ=
 github.com/alexedwards/scs/v2 v2.9.0 h1:xa05mVpwTBm1iLeTMNFfAWpKUm4fXAW7CeAViqBVS90=
 github.com/alexedwards/scs/v2 v2.9.0/go.mod h1:ToaROZxyKukJKT/xLcVQAChi5k6+Pn1Gvmdl7h3RRj8=

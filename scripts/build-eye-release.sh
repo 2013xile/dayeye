@@ -40,4 +40,4 @@ for target in linux-arm64 linux-amd64 darwin-arm64 darwin-amd64; do
   (cd apps; GOOS=${target%-*} GOARCH=${target#*-} go build -trimpath -ldflags="-s -w" -o "$out/eye-$target" ./eye)
 done
 cd "$out"
-sha256sum eye-linux-{amd64,arm64} eye-darwin-{amd64,arm64} default.zip crm.zip LICENSE NOTICES.txt THIRD_PARTY.md core-proxy/github.com/2013xile/dayeye/{core,packages/sso,packages/mail}/@v/* > SHA256SUMS
+sha256sum eye-linux-{amd64,arm64} eye-darwin-{amd64,arm64} default.zip crm.zip LICENSE NOTICES.txt THIRD_PARTY.md core-proxy/github.com/2013xile/dayeye/{core,packages/sso,packages/mail,packages/verify}/@v/* > SHA256SUMS

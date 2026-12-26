@@ -53,9 +53,11 @@ The session store supports SQLite, PostgreSQL and MySQL. It creates the sessions
 
 Use `auth.HashPassword` and `auth.VerifyPassword(hash, password)` for bcrypt. Check unknown accounts against `auth.DummyHash()` and always reject them. `auth.NewLimiter(attempts, window)` limits each key in memory. Pass authenticated principals via `WithActor` and `Actor[T]`. Each limiter tracks at most 10,000 active keys. Once full it rejects new keys until a key expires or is reset.
 
+Embed `auth.Policy` with the tag `koanf:",squash"` to expose flat `allow_signup` and `require_email_verification` keys. Set defaults explicitly. The zero value disables signup and permits unverified access. Call `CheckSignup()` before creating an account and `NeedsVerification(verified)` before a protected action. These return `auth.ErrSignupDisabled` and `auth.ErrEmailUnverified` respectively when access is denied.
+
 ## Optional modules
 
-For federated sign-in, add `github.com/2013xile/dayeye/packages/sso` and its `github` or `oidc` subpackage. For Resend, SMTP or private file delivery, use `github.com/2013xile/dayeye/packages/mail`. These are independent Go modules. Core has no OAuth or OIDC dependency.
+For federated sign-in, add `github.com/2013xile/dayeye/packages/sso` and its `github` or `oidc` subpackage. For Resend, SMTP or private file delivery, use `github.com/2013xile/dayeye/packages/mail`. For one-time links and numeric codes, use `github.com/2013xile/dayeye/packages/verify`. These are independent Go modules. Core has no OAuth or OIDC dependency.
 
 ## Serve a typed API and SPA
 
