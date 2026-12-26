@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"go.laravel.com/db"
+	"go.laravel.com/db/mysql"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/db/sqlite"
 )
@@ -21,7 +22,7 @@ type options struct {
 }
 type Option func(*options)
 
-// WithDriver registers an optional driver such as go.laravel.com/db/mysql.Driver.
+// WithDriver registers an additional database driver.
 func WithDriver(driver db.Driver) Option {
 	return func(o *options) { o.drivers = append(o.drivers, driver) }
 }
@@ -30,10 +31,10 @@ func WithMaxConnections(n int) Option {
 	return func(o *options) { o.config.MaxConnections = n }
 }
 
-// Open accepts sqlite:path, sqlite::memory: and PostgreSQL URLs. The SQLite
+// Open accepts sqlite:path, sqlite::memory: and PostgreSQL or MySQL URLs. The SQLite
 // driver sets WAL for files, foreign keys and a five-second busy timeout.
 func Open(url string, opts ...Option) (*db.DB, error) {
-	o := options{config: db.Config{URL: url}, drivers: []db.Driver{sqlite.Driver, postgres.Driver}}
+	o := options{config: db.Config{URL: url}, drivers: []db.Driver{sqlite.Driver, postgres.Driver, mysql.Driver}}
 	for _, opt := range opts {
 		opt(&o)
 	}

@@ -33,7 +33,19 @@ APP_ORIGIN=http://127.0.0.1:8080 ./bin/app
 
 Open [the built application](http://127.0.0.1:8080). Restrict access during initial setup before exposing a deployment. Set `APP_ORIGIN` to your deployment origin. Export environment variables explicitly using `.env.example` as a reference.
 
-SQLite stores data in `data/app.sqlite` by default. To use PostgreSQL, set `DATABASE_URL` to an empty database. Migrations run at startup. Pause writes and take a backup before migrating. Sessions persist in the database across restarts. Protect backups as session data.
+SQLite stores data in `data/app.sqlite` by default. Set `DATABASE_URL` to an empty PostgreSQL or MySQL database using a `postgres://` or `mysql://` URL. Migrations run at startup. Pause writes and take a backup before migrating. Sessions persist in the database across restarts. Protect backups as session data.
+
+## Optional sign-in
+
+Set `APP_ORIGIN` to the browser origin without a trailing slash. Use HTTPS in production. Configure credentials in a protected environment or untracked .env file. Register the matching callback path under that origin.
+
+| Provider | Variables | Callback |
+| --- | --- | --- |
+| GitHub | `APP_GITHUB_CLIENT_ID`, `APP_GITHUB_CLIENT_SECRET` | `/oauth/github/callback` |
+| Google | `APP_GOOGLE_CLIENT_ID`, `APP_GOOGLE_CLIENT_SECRET` | `/oauth/google/callback` |
+| OpenID Connect | `APP_OIDC_ISSUER`, `APP_OIDC_CLIENT_ID`, `APP_OIDC_CLIENT_SECRET`, optional `APP_OIDC_NAME` | `/oauth/oidc/callback` |
+
+Restart after changes. Complete password-based administrator setup first. Configured buttons use `/oauth/{provider}/start`. The setup API returns provider IDs and labels only. Enabling a provider permits new accounts with verified email addresses to join as members. Restrict enrollment at the provider if needed. Members have no administrative permissions. Each account is bound to its provider and subject. Email collisions are rejected. A generic issuer must support discovery, PKCE, signed ID tokens, nonce and verified email.
 
 ## Server and application CLI
 

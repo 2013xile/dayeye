@@ -2,23 +2,50 @@ package migrations
 
 import (
 	"context"
+
 	"go.laravel.com/db"
 )
 
-func init() {
-	All = append(All, db.Migration{Name: "002_crm", Run: func(ctx context.Context) error {
-		for _, query := range []string{
-			"CREATE TABLE demo_marker (singleton INTEGER PRIMARY KEY)",
-			"CREATE TABLE customers (id TEXT PRIMARY KEY,name TEXT NOT NULL, owner_id TEXT NOT NULL REFERENCES users(id),stage TEXT NOT NULL,next_follow_up_on TEXT,version INTEGER NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)",
-			"CREATE INDEX customer_queue ON customers(owner_id,next_follow_up_on,id)",
-			"CREATE TABLE follow_ups (id TEXT PRIMARY KEY,customer_id TEXT NOT NULL REFERENCES customers(id),actor_id TEXT NOT NULL REFERENCES users(id),note TEXT NOT NULL,stage TEXT NOT NULL,next_follow_up_on TEXT,created_at TEXT NOT NULL)",
-			"CREATE INDEX history ON follow_ups(customer_id,created_at,id)",
-			"CREATE TABLE audit_events(id TEXT PRIMARY KEY,actor_id TEXT NOT NULL REFERENCES users(id),action TEXT NOT NULL,target_id TEXT NOT NULL,version INTEGER NOT NULL,summary TEXT NOT NULL,created_at TEXT NOT NULL)",
-		} {
-			if _, err := db.Exec(ctx, query); err != nil {
-				return err
-			}
-		}
-		return nil
-	}})
+func createCRM(ctx context.Context) error {
+	d := db.From(ctx)
+	if err := d.Schema().Create(ctx, "demo_marker", func(t *db.Blueprint) { t.Integer("singleton").Primary() }); err != nil {
+		return err
+	}
+	if err := d.Schema().Create(ctx, "customers", func(t *db.Blueprint) {
+		identifiers(t)
+		t.String("id").Length(64).Primary()
+		t.Text("name")
+		t.String("owner_id").Length(64).References("users", "id")
+		t.Text("stage")
+		t.String("next_follow_up_on").Length(10).Nullable()
+		t.Integer("version")
+		t.Text("created_at")
+		t.Text("updated_at")
+		t.Index("owner_id", "next_follow_up_on", "id").Name("customer_queue")
+	}); err != nil {
+		return err
+	}
+	if err := d.Schema().Create(ctx, "follow_ups", func(t *db.Blueprint) {
+		identifiers(t)
+		t.String("id").Length(64).Primary()
+		t.String("customer_id").Length(64).References("customers", "id")
+		t.String("actor_id").Length(64).References("users", "id")
+		t.Text("note")
+		t.Text("stage")
+		t.String("next_follow_up_on").Length(10).Nullable()
+		t.String("created_at").Length(40)
+		t.Index("customer_id", "created_at", "id").Name("history")
+	}); err != nil {
+		return err
+	}
+	return d.Schema().Create(ctx, "audit_events", func(t *db.Blueprint) {
+		identifiers(t)
+		t.String("id").Length(64).Primary()
+		t.String("actor_id").Length(64).References("users", "id")
+		t.Text("action")
+		t.Text("target_id")
+		t.Integer("version")
+		t.Text("summary")
+		t.Text("created_at")
+	})
 }

@@ -21,6 +21,12 @@ type Options struct {
 	File    string
 	EnvFile string
 	Prefix  string
+	// Strict requires an explicitly named configuration file and rejects unknown keys.
+	Strict bool
+	// Overrides are explicit final values (for example, command-line flags).
+	Overrides map[string]any
+	// Normalize converts application-specific values before typed decoding.
+	Normalize func(key string, value any) (any, error)
 }
 
 // Load overlays optional files and process variables on a defaults struct.
@@ -47,7 +53,7 @@ func Load[T any](defaults T, opts Options) (T, error) {
 			if err = k.Load(rawbytes.Provider(raw), p); err != nil {
 				return zero, fmt.Errorf("%s: %w", opts.File, err)
 			}
-		} else if !errors.Is(err, os.ErrNotExist) {
+		} else if opts.Strict || !errors.Is(err, os.ErrNotExist) {
 			return zero, err
 		}
 	}
@@ -69,6 +75,31 @@ func Load[T any](defaults T, opts Options) (T, error) {
 		if ok {
 			if err := k.Set(key, value); err != nil {
 				return zero, err
+			}
+		}
+	}
+	for key, value := range opts.Overrides {
+		if err := k.Set(key, value); err != nil {
+			return zero, err
+		}
+	}
+	if opts.Strict || opts.Normalize != nil {
+		known := make(map[string]bool, len(keys))
+		for _, key := range keys {
+			known[key] = true
+		}
+		for _, key := range k.Keys() {
+			if opts.Strict && !known[key] {
+				return zero, fmt.Errorf("unknown configuration key %q", key)
+			}
+			if opts.Normalize != nil {
+				value, err := opts.Normalize(key, k.Get(key))
+				if err != nil {
+					return zero, err
+				}
+				if err = k.Set(key, value); err != nil {
+					return zero, err
+				}
 			}
 		}
 	}

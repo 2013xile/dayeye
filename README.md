@@ -1,6 +1,6 @@
 # ![Dayeye — The right start for vibe coding](assets/dayeye-banner.png)
 
-Dayeye gives you the source for a Go and React business application you can develop with a coding agent. Build the frontend into the Go executable, keep your data in SQLite or PostgreSQL, and deploy on your own server.
+Dayeye gives you the source for a Go and React business application you can develop with a coding agent. Build the frontend into the Go executable, keep your data in SQLite, PostgreSQL or MySQL, and deploy on your own server.
 
 | Project | What you can try |
 | --- | --- |
@@ -42,6 +42,8 @@ The template flag also works before the name, as in `eye new --template crm my-c
 In [templates/default](templates/default/README.md), run `pnpm install --frozen-lockfile`. Start `CGO_ENABLED=0 go run .` in one terminal and `pnpm dev` in another. Open [localhost on port 5173](http://127.0.0.1:5173). Press Ctrl+C in each terminal to stop.
 
 For the [CRM example](examples/crm/README.md), install the locked dependencies in `examples/crm` and run `APP_DEMO_MODE=true APP_DATA_DIR=./data/demo CGO_ENABLED=0 go run .` alongside `pnpm dev`.
+
+Both applications support optional GitHub, Google and OpenID Connect sign-in after first administrator setup. See the [starter settings](templates/default/README.md#optional-sign-in). The [Core auth package](core/README.md#federated-sign-in-and-mail) also includes Resend, SMTP and private file delivery.
 
 ## Hand off a project
 

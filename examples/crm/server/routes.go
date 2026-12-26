@@ -21,6 +21,7 @@ import (
 )
 
 type app struct {
+	sso      *SignIn
 	demo     bool
 	d        *db.DB
 	sessions *scs.SessionManager
@@ -57,10 +58,14 @@ func New(d *db.DB, origin string, web fs.FS, now func() time.Time, demo ...bool)
 }
 
 func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, now func() time.Time, demo ...bool) (http.Handler, error) {
+	return StartWithSSO(ctx, d, origin, web, NewSignIn(origin), now, demo...)
+}
+
+func StartWithSSO(ctx context.Context, d *db.DB, origin string, web fs.FS, sso *SignIn, now func() time.Time, demo ...bool) (http.Handler, error) {
 	if err := database.Migrate(ctx, d, migrations.All); err != nil {
 		return nil, err
 	}
-	store, err := auth.NewSQLStore(ctx, d.Pool(), d.Dialect().String())
+	store, err := auth.NewSessionStore(ctx, d)
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +73,7 @@ func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, now func() t
 	s.HashTokenInStore = true
 	s.Cookie.Secure = strings.HasPrefix(origin, "https://")
 	s.Store = store
-	a := &app{d: d, sessions: s, limit: auth.NewLimiter(12, time.Minute), now: now}
+	a := &app{sso: sso, d: d, sessions: s, limit: auth.NewLimiter(12, time.Minute), now: now}
 	if len(demo) > 0 && demo[0] {
 		if err := a.seed(ctx); err != nil {
 			return nil, err
@@ -92,6 +97,7 @@ func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, now func() t
 			next.ServeHTTP(w, r)
 		})
 	}, s.LoadAndSave)
+	a.oauth(r)
 	a.api(r)
 	if web != nil {
 		if err := transport.MountSPA(r, web); err != nil && !os.IsNotExist(err) {

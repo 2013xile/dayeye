@@ -70,3 +70,14 @@ func TestSnapshot(t *testing.T) {
 		t.Fatal(n, err)
 	}
 }
+
+func TestMySQLRegistration(t *testing.T) {
+	d, err := Open("mysql://localhost/test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close()
+	if d.Dialect() != db.MySQL {
+		t.Fatal(d.Dialect())
+	}
+}

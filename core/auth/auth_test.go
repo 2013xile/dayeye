@@ -39,12 +39,12 @@ func testStore(t *testing.T, dsn string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = s.pool.Close(); err != nil {
+	if err = s.d.Pool().Close(); err != nil {
 		t.Fatal(err)
 	}
 
 	m, s = open()
-	defer s.pool.Close()
+	defer s.d.Pool().Close()
 	session, err = m.Load(ctx, token)
 	if err != nil || m.GetString(session, "actor") != "test-user" {
 		t.Fatal("session lost", err)
@@ -67,7 +67,7 @@ func testStore(t *testing.T, dsn string) {
 	go func() { done <- s.RunCleanup(cleanup, 5*time.Millisecond) }()
 	for {
 		var n int
-		if err = s.pool.QueryRowContext(cleanup, "SELECT count(*) FROM sessions").Scan(&n); err != nil {
+		if err = s.d.Pool().QueryRowContext(cleanup, "SELECT count(*) FROM sessions").Scan(&n); err != nil {
 			t.Fatal(err)
 		}
 		if n == 1 {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"embed"
 	"errors"
@@ -13,6 +14,7 @@ import (
 	_ "time/tzdata"
 
 	"example.com/dayeye-app/server"
+	"github.com/2013xile/dayeye/core/auth"
 	"github.com/2013xile/dayeye/core/cli"
 	"github.com/2013xile/dayeye/core/config"
 	transport "github.com/2013xile/dayeye/core/server"
@@ -23,6 +25,15 @@ import (
 var files embed.FS
 
 type settings struct {
+	GitHubID     string `koanf:"app_github_client_id"`
+	GitHubSecret string `koanf:"app_github_client_secret"`
+	GoogleID     string `koanf:"app_google_client_id"`
+	GoogleSecret string `koanf:"app_google_client_secret"`
+	OIDCIssuer   string `koanf:"app_oidc_issuer"`
+	OIDCID       string `koanf:"app_oidc_client_id"`
+	OIDCSecret   string `koanf:"app_oidc_client_secret"`
+	OIDCName     string `koanf:"app_oidc_name"`
+
 	Addr        string `koanf:"app_addr"`
 	Socket      string `koanf:"app_socket"`
 	Origin      string `koanf:"app_origin"`
@@ -97,9 +108,34 @@ func run(ctx context.Context, args []string) error {
 	defer d.Close()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	h, err := server.Start(ctx, d, cfg.Origin, web, func() time.Time { return time.Now().In(zone) })
+	sso, err := cfg.signIn(ctx)
+	if err != nil {
+		return errors.New("invalid SSO configuration or discovery failed")
+	}
+	h, err := server.StartWithSSO(ctx, d, cfg.Origin, web, sso, func() time.Time { return time.Now().In(zone) })
 	if err != nil {
 		return fmt.Errorf("database migration/startup failed (%T), check database permissions and version", err)
 	}
 	return transport.ListenAndServe(ctx, transport.Config{Addr: cfg.Addr, Socket: cfg.Socket}, h)
+}
+
+func (cfg settings) signIn(ctx context.Context) (*server.SignIn, error) {
+	s := server.NewSignIn(cfg.Origin)
+	options := func(name, id, secret string) auth.OAuthConfig {
+		return auth.OAuthConfig{ClientID: id, ClientSecret: secret, RedirectURL: cfg.Origin + "/oauth/" + name + "/callback"}
+	}
+	if cfg.GitHubID != "" && cfg.GitHubSecret != "" {
+		s.Add("github", "GitHub", auth.NewGitHubProvider(options("github", cfg.GitHubID, cfg.GitHubSecret)))
+	}
+	if cfg.GoogleID != "" && cfg.GoogleSecret != "" {
+		s.Add("google", "Google", auth.NewGoogleProvider(options("google", cfg.GoogleID, cfg.GoogleSecret)))
+	}
+	if cfg.OIDCIssuer != "" && cfg.OIDCID != "" && cfg.OIDCSecret != "" {
+		p, err := auth.NewOIDCProvider(ctx, cfg.OIDCIssuer, options("oidc", cfg.OIDCID, cfg.OIDCSecret))
+		if err != nil {
+			return nil, err
+		}
+		s.Add("oidc", cmp.Or(cfg.OIDCName, "OpenID Connect"), p)
+	}
+	return s, nil
 }

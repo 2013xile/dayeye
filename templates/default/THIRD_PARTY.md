@@ -6,6 +6,11 @@ Go 运行与测试模块、pnpm 锁定包（含其他平台可选工具）和 UI
 
 包 | 版本 | 来源 | 用途 | 许可
 ---|---|---|---|---
+filippo.io/edwards25519 | v1.2.0 | https://pkg.go.dev/filippo.io/edwards25519@v1.2.0 | MySQL driver authentication | BSD-3-Clause
+github.com/go-sql-driver/mysql | v1.10.1 | https://pkg.go.dev/github.com/go-sql-driver/mysql@v1.10.1 | MySQL connections | MPL-2.0
+github.com/coreos/go-oidc/v3 | v3.22.0 | https://pkg.go.dev/github.com/coreos/go-oidc/v3@v3.22.0 | Issuer discovery and ID token verification | Apache-2.0
+github.com/go-jose/go-jose/v4 | v4.1.8 | https://pkg.go.dev/github.com/go-jose/go-jose/v4@v4.1.8 | Signed identity tokens | Apache-2.0
+golang.org/x/oauth2 | v0.38.0 | https://pkg.go.dev/golang.org/x/oauth2@v0.38.0 | OAuth code exchange and PKCE | BSD-3-Clause
 shadcn/ui | new-york-v4 · 2026-12-24 | https://ui.shadcn.com/r/styles/new-york-v4/input.json | Input 和 Button 本地适配 | MIT
 shadcn/ui | base-lyra · 2026-12-25 | https://ui.shadcn.com/r/styles/base-lyra/select.json | Select 本地适配（Base UI） | MIT
 github.com/2013xile/dayeye/core | v0.1.0 | https://github.com/2013xile/dayeye/tree/main/core | Application configuration, storage, HTTP, sessions and CLI | Apache-2.0
@@ -233,3 +238,5 @@ use-sync-external-store | 1.7.0 | https://www.npmjs.com/package/use-sync-externa
 vite | 7.3.8 | https://www.npmjs.com/package/vite/v/7.3.8 | 构建、浏览器测试或传递依赖 | MIT
 yallist | 3.1.1 | https://www.npmjs.com/package/yallist/v/3.1.1 | 构建、浏览器测试或传递依赖 | ISC
 zod | 4.6.7 | https://www.npmjs.com/package/zod/v/4.6.7 | 界面、交互或校验 | MIT
+
+The unmodified MPL-2.0 MySQL driver source is available at https://github.com/go-sql-driver/mysql/tree/v1.10.1. Inform recipients of this source location and make any covered modifications available under MPL-2.0.

@@ -3,7 +3,9 @@ package server
 import (
 	"context"
 	"crypto/rand"
+	"example.com/dayeye-app/database/migrations"
 	"fmt"
+	database "github.com/2013xile/dayeye/core/db"
 	"go.laravel.com/db"
 	"net/url"
 	"os"
@@ -69,5 +71,26 @@ func TestDrivers(t *testing.T) {
 	check(t, e)
 	if n != 1 {
 		t.Fatal(n)
+	}
+}
+
+func TestMigrations(t *testing.T) {
+	for _, dsn := range []string{"sqlite:" + t.TempDir() + "/app.sqlite", testURL(t)} {
+		d := probe(t, dsn)
+		ctx := t.Context()
+		for range 2 {
+			check(t, database.Migrate(ctx, d, migrations.All))
+		}
+		n, err := d.SelectOne[int](ctx, "SELECT count(*) FROM migrations")
+		check(t, err)
+		if n != len(migrations.All) {
+			t.Fatal(n)
+		}
+		if _, err = d.Exec(ctx, "INSERT INTO settings VALUES(2,'invalid')"); err == nil {
+			t.Fatal("singleton constraint missing")
+		}
+		if _, err = d.Exec(ctx, "INSERT INTO user_identities VALUES('p','sub','unknown')"); err == nil {
+			t.Fatal("foreign key missing")
+		}
 	}
 }

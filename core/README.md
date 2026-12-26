@@ -22,7 +22,7 @@ cfg, err := config.Load(Settings{Addr: "127.0.0.1:8080"}, config.Options{
 })
 ```
 
-Pass a defaults struct. The optional TOML or YAML file overrides defaults. The optional dotenv file overrides file values, and the process environment wins. Neither file changes the process environment. Missing files are ignored. Parsing, conversion and `Validate() error` failures are returned. Use lower-case file keys and `koanf` tags for custom names. The example accepts `APP_ADDR`, `APP_DATA_DIR` and `APP_DB_PORT`.
+Pass a defaults struct. The optional TOML or YAML file overrides defaults. The optional dotenv file overrides file values, and the process environment wins. Neither file changes the process environment. Missing files are ignored by default. Strict mode requires an explicitly specified config file and rejects unknown keys. Overrides take precedence over environment variables. Normalize can convert individual values before decoding. Parsing, conversion and `Validate() error` failures are returned. Use lower-case file keys and `koanf` tags for custom names. The example accepts `APP_ADDR`, `APP_DATA_DIR` and `APP_DB_PORT`.
 
 ## Open a database and persist sessions
 
@@ -36,7 +36,7 @@ if err := db.Migrate(ctx, d, migrations); err != nil {
     return err
 }
 
-store, err := auth.NewSQLStore(ctx, d.Pool(), d.Dialect().String())
+store, err := auth.NewSessionStore(ctx, d)
 if err != nil {
     return err
 }
@@ -45,13 +45,21 @@ sessions.HashTokenInStore = true
 sessions.Store = store
 ```
 
-Use `github.com/2013xile/dayeye/core/db` for the helpers, a slice of `Migration` values from `go.laravel.com/db` for migrations and `github.com/alexedwards/scs/v2` for the session manager. Each call to `Open` returns a separate pool. PostgreSQL accepts `postgres://` and `postgresql://` URLs. To opt into MySQL, import `go.laravel.com/db/mysql` in the consuming project and pass `db.WithDriver(mysql.Driver)`.
+Use `github.com/2013xile/dayeye/core/db` for the helpers, a slice of `Migration` values from `go.laravel.com/db` for migrations and `github.com/alexedwards/scs/v2` for the session manager. Each call to `Open` returns a separate pool. PostgreSQL accepts `postgres://` and `postgresql://` URLs. MySQL accepts `mysql://user:password@host:3306/database`. Use TLS for remote databases. In migration callbacks obtain `d := db.From(ctx)`, use `d.Schema().Create` or `Alter` and specify key lengths with `t.String("id").Length(64)`. MySQL DDL commits implicitly. Back up before changes.
 
 SQLite file databases use WAL and a five-second busy timeout. New parent directories use mode 0700. Call `db.Snapshot(ctx, sourcePath, newPath)` to copy a live database, including committed WAL changes, into a new private file.
 
-The session store supports SQLite and PostgreSQL. It creates the sessions table and expiry index and rejects expired sessions immediately. Run `store.RunCleanup(ctx, 5*time.Minute)` in an application-owned goroutine. Handle errors and cancel the context before closing the pool. Mount `sessions.LoadAndSave` on the relevant routes. Keep cookie and token hashing settings consistent across restarts.
+The session store supports SQLite, PostgreSQL and MySQL. It creates the sessions table and expiry index and rejects expired sessions immediately. Run `store.RunCleanup(ctx, 5*time.Minute)` in an application-owned goroutine. Handle errors and cancel the context before closing the pool. Mount `sessions.LoadAndSave` on the relevant routes. Keep cookie and token hashing settings consistent across restarts.
 
 Use `auth.HashPassword` and `auth.VerifyPassword(hash, password)` for bcrypt. Check unknown accounts against `auth.DummyHash()` and always reject them. `auth.NewLimiter(attempts, window)` limits each key in memory. Pass authenticated principals via `WithActor` and `Actor[T]`. An OAuth2 or OIDC adapter can implement `IdentityProvider` and return a verified issuer and subject without coupling the application to a particular SDK.
+
+## Federated sign-in and mail
+
+Construct an `auth.OAuthConfig` with the client ID, secret and exact callback URL. Pass it to `NewGitHubProvider`, `NewGoogleProvider` or `NewOIDCProvider(ctx, trustedIssuer, cfg)`. Discovery runs at startup. Use an issuer with signed ID tokens and verified email claims. Set the optional HTTP client for custom transport or testing.
+
+Create one long-lived `auth.SSO{Providers: providers, Secure: true}` per application. Set Secure to false only for local HTTP. Call `Start(w, r, name, next)` on the login route and `Callback(w, r, name)` on the registered callback. Check the error before using the identity or issuing a session. Store a unique issuer and subject pair. Never use an email match to link accounts. An application may further restrict the local return path. Pending PKCE, state and nonce challenges live in memory for five minutes by default. Route callbacks to the same process.
+
+For email verification and recovery, select `NewResendMailer(key, from)`, `NewSMTPMailer(SMTPConfig{...})` or `NewFileMailer(path)` and call `Send(ctx, Message{To: address, Subject: subject, Text: link})`. SMTP uses implicit TLS on port 465 and STARTTLS elsewhere. Use a private directory for the 0600 development sink. Applications own one-time token storage and expiry.
 
 ## Serve a typed API and SPA
 

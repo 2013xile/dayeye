@@ -61,3 +61,31 @@ func TestLoad(t *testing.T) {
 		t.Fatal("invalid YAML")
 	}
 }
+
+func TestStrictOverrides(t *testing.T) {
+	path := t.TempDir() + "/app.toml"
+	opts := Options{Prefix: "DEMO_", Strict: true, File: path, Overrides: map[string]any{"db.port": 42}}
+	if _, err := Load(settings{}, opts); err == nil {
+		t.Fatal("missing required file")
+	}
+	if err := os.WriteFile(path, []byte("unknown=true"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(settings{}, opts); err == nil {
+		t.Fatal("unexpected setting")
+	}
+	if err := os.WriteFile(path, []byte("data_dir='temp'"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("DEMO_DB_PORT", "23")
+	opts.Normalize = func(key string, value any) (any, error) {
+		if key == "data_dir" {
+			return "tmp", nil
+		}
+		return value, nil
+	}
+	got, err := Load(settings{}, opts)
+	if err != nil || got.DB.Port != 42 || got.DataDir != "tmp" {
+		t.Fatal(got, err)
+	}
+}

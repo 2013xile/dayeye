@@ -6,6 +6,11 @@ These licenses allow commercial redistribution. Distribute LICENSE and NOTICES.t
 
 Module | Version | Source | Use | License
 ---|---|---|---|---
+filippo.io/edwards25519 | v1.2.0 | https://pkg.go.dev/filippo.io/edwards25519@v1.2.0 | MySQL driver authentication | BSD-3-Clause
+github.com/go-sql-driver/mysql | v1.10.1 | https://pkg.go.dev/github.com/go-sql-driver/mysql@v1.10.1 | MySQL connections | MPL-2.0
+github.com/coreos/go-oidc/v3 | v3.22.0 | https://pkg.go.dev/github.com/coreos/go-oidc/v3@v3.22.0 | Issuer discovery and ID token verification | Apache-2.0
+github.com/go-jose/go-jose/v4 | v4.1.8 | https://pkg.go.dev/github.com/go-jose/go-jose/v4@v4.1.8 | Signed identity tokens | Apache-2.0
+golang.org/x/oauth2 | v0.38.0 | https://pkg.go.dev/golang.org/x/oauth2@v0.38.0 | OAuth code exchange and PKCE | BSD-3-Clause
 Go | 1.27.5 | https://go.dev/dl/ | Runtime and standard library | BSD-3-Clause
 github.com/alexedwards/scs/v2 | v2.9.0 | https://pkg.go.dev/github.com/alexedwards/scs/v2@v2.9.0 | Session manager and store interfaces | MIT
 github.com/cespare/xxhash/v2 | v2.3.0 | https://pkg.go.dev/github.com/cespare/xxhash/v2@v2.3.0 | Database and driver support | MIT
@@ -46,3 +51,5 @@ modernc.org/libc | v1.80.1 | https://pkg.go.dev/modernc.org/libc@v1.80.1 | Pure 
 modernc.org/mathutil | v1.7.1 | https://pkg.go.dev/modernc.org/mathutil@v1.7.1 | Pure Go SQLite driver and runtime | BSD-3-Clause
 modernc.org/memory | v1.12.1 | https://pkg.go.dev/modernc.org/memory@v1.12.1 | Pure Go SQLite driver and runtime | BSD-3-Clause
 modernc.org/sqlite | v1.62.0 | https://pkg.go.dev/modernc.org/sqlite@v1.62.0 | Pure Go SQLite driver and runtime | BSD-3-Clause
+
+The unmodified MPL-2.0 MySQL driver source is available at https://github.com/go-sql-driver/mysql/tree/v1.10.1. Inform recipients of this source location and make any covered modifications available under MPL-2.0.

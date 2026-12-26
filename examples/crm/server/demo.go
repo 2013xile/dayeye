@@ -22,8 +22,8 @@ func stamp(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05.0000
 // Existing demo databases also need the new account. Preserve any team changes.
 func (a *app) seedManager(ctx context.Context, tx *db.DB) error {
 	_, err := tx.Exec(ctx, `INSERT INTO users(id,display_name,email,password_hash,role,team_id)
-		VALUES('chenzhou','陈舟','chenzhou@yuanfan.example',?,'manager','A')
-		ON CONFLICT(id) DO NOTHING`, "!")
+ SELECT 'chenzhou','陈舟','chenzhou@yuanfan.example',?,'manager','A'
+ WHERE NOT EXISTS(SELECT 1 FROM users WHERE id='chenzhou')`, "!")
 	if err != nil {
 		return err
 	}
