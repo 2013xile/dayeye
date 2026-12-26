@@ -36,6 +36,21 @@ func testServer(t *testing.T, url string) (*db.DB, http.Handler) {
 	check(t, e)
 	return d, h
 }
+func TestPasswordOnly(t *testing.T) {
+	_, h := testServer(t, testURL(t))
+	status := expect(t, h, "GET", "setup", "", nil, 200)
+	if strings.Contains(status.Body.String(), "providers") {
+		t.Fatal("unexpected providers")
+	}
+	for _, path := range []string{"/oauth/github/start", "/oauth/google/callback", "/oauth/oidc/start"} {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != 404 {
+			t.Fatalf("%s: %d", path, w.Code)
+		}
+	}
+}
+
 func TestAuth(t *testing.T) {
 	u := testURL(t)
 	d, h := testServer(t, u)

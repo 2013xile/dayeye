@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/2013xile/dayeye/packages/sso"
 	"go.laravel.com/db"
 	"go.laravel.com/db/mysql"
 )
@@ -46,6 +47,9 @@ func TestMySQLBlueprints(t *testing.T) {
 		if err := m.Run(d.Context(t.Context())); err != nil {
 			t.Fatal(m.Name, err)
 		}
+	}
+	if err := sso.Migration().Run(d.Context(t.Context())); err != nil {
+		t.Fatal(err)
 	}
 	ddl := c.sql.String()
 	wantDDL := []string{"create table `settings`", "singleton = 1", "`id` varchar(64)", "`email` varchar(254)", "`provider` varchar(384)", "`subject` varchar(255)", "(`provider`, `subject`)", "`token` varchar(128)", "`data` blob", "sessions_expiry", "utf8mb4_bin"}

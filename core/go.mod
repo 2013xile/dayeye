@@ -4,10 +4,8 @@ go 1.27.5
 
 require (
 	github.com/alexedwards/scs/v2 v2.9.0
-	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/danielgtaylor/huma/v2 v2.41.0
 	github.com/go-chi/chi/v5 v5.5.0
-	github.com/go-jose/go-jose/v4 v4.1.8
 	github.com/joho/godotenv v1.5.1
 	github.com/knadh/koanf/parsers/toml v0.1.0
 	github.com/knadh/koanf/parsers/yaml v1.1.1
@@ -16,7 +14,6 @@ require (
 	github.com/spf13/cobra v1.10.2
 	go.laravel.com v0.5.0
 	golang.org/x/crypto v0.59.0
-	golang.org/x/oauth2 v0.38.0
 )
 
 require (

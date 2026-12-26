@@ -4,5 +4,7 @@ use (
 	./apps
 	./core
 	./examples/crm
+	./packages/mail
+	./packages/sso
 	./templates/default
 )

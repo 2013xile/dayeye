@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/alexedwards/scs/v2"
@@ -40,29 +39,6 @@ func NewSessionStore(ctx context.Context, d *db.DB) (*SQLStore, error) {
 	}
 	return &SQLStore{d}, nil
 }
-
-// NewSQLStore keeps the original database/sql API for callers with an existing pool.
-func NewSQLStore(ctx context.Context, pool *sql.DB, dialect string) (*SQLStore, error) {
-	kind := map[string]db.Dialect{"sqlite": db.SQLite, "postgres": db.Postgres, "postgresql": db.Postgres, "mysql": db.MySQL}[dialect]
-	if kind == 0 || pool == nil {
-		return nil, fmt.Errorf("invalid session pool or dialect %q", dialect)
-	}
-	d, err := db.Open(db.Config{URL: "sessions:"}, poolDriver{pool, kind})
-	if err != nil {
-		return nil, err
-	}
-	return NewSessionStore(ctx, d)
-}
-
-type poolDriver struct {
-	pool *sql.DB
-	kind db.Dialect
-}
-
-func (poolDriver) Schemes() []string                             { return []string{"sessions"} }
-func (p poolDriver) Open(db.Config) (*sql.DB, db.Dialect, error) { return p.pool, p.kind, nil }
-func (poolDriver) Failure(error) db.Failure                      { return 0 }
-func (poolDriver) Code(error) string                             { return "" }
 
 func (s *SQLStore) Find(token string) ([]byte, bool, error) {
 	return s.FindCtx(context.Background(), token)

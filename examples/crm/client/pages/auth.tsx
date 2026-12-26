@@ -7,7 +7,6 @@ import { Brand, Language } from "../layouts/shell";
 import { api, ApiError, useLocale } from "../lib";
 export type Setup = {
   needsSetup: boolean;
-  providers?: { id: string; name: string }[];
   demo: boolean;
   appName: string;
   cloudURL: string;
@@ -163,16 +162,6 @@ export function Auth({ setup }: { setup: Setup }) {
             {first ? t("创建并继续", "Create account") : t("登录", "Sign in")}
           </Button>
         </form>
-        {!first && setup.providers?.map(({ id, name }) => (
-          <Button
-            key={id}
-            variant="outline"
-            className="mt-3 w-full"
-            onClick={() => location.assign(`/oauth/${id}/start`)}
-          >
-            {t(`使用 ${name} 登录`, `Continue with ${name}`)}
-          </Button>
-        ))}
         {setup.demo && (
           <div className="border-t mt-5 pt-4 grid gap-2">
             <p className="text-xs text-muted-foreground mb-1">

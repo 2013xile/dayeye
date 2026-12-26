@@ -9,6 +9,16 @@ Use Dayeye Core v0.1.0 without workspace replacements. Register typed Huma opera
 
 Append a named migration in database/migrations. Inside Run, get the transaction with `d := db.From(ctx)`. Use `d.Schema().Create(ctx, name, func(t *db.Blueprint) { ... })` or `d.Schema().Alter` for schema changes. Bound every indexed string with `t.String("id").Length(64)`, match foreign key types and collations, and use `?` parameters with d.Exec. Avoid dialect-specific DDL. Run the SQLite tests before and after changing drivers.
 
+## On-Demand Extensions
+
+Use the release proxy in README.md for unpublished modules. Install only the extensions the application needs. Keep credentials in the deployment environment, register exact HTTPS callbacks and run `go mod tidy` after adding imports.
+
+- Run `go get github.com/2013xile/dayeye/packages/sso@v0.1.0`. Import `sso` and the selected subpackage. Use `github.New(github.Config{...})` from `packages/sso/github` or `oidc.New(ctx, issuer, cfg)` from `packages/sso/oidc`. Google supports `oidc.GoogleIssuer` or static `oidc.NewGoogle(cfg)`. Supply ClientID, ClientSecret, RedirectURL and optional Scopes. Append `sso.Migration()` after users. Share one `sso.Manager{Providers: providers, Secure: true}` and wire Start and Callback to GET routes. Keep first administrator setup password-only. Check errors and verified email, bind issuer and subject, reject email collisions and issue the local session only after authorization. Test replay and failure paths.
+- Run `go get github.com/2013xile/dayeye/packages/mail@v0.1.0`. Select `mail.NewResendMailer(key, from)`, `mail.NewSMTPMailer(mail.SMTPConfig{...})` or `mail.NewFileMailer(path)` for private development. Reuse the mailer and call `Send(ctx, mail.Message{To: address, Subject: subject, Text: text})`. Keep verification and reset tokens single-use and time-limited.
+- For `go.laravel.com/db/postgres` or `go.laravel.com/db/mysql`, import the driver and update one line as shown below.
+
+Include each extension's LICENSE, THIRD_PARTY.md and NOTICES.txt with redistributions. Rebuild and test with the selected providers and database.
+
 ## Database drivers
 
 The default build uses only SQLite. In `server/database.go`, add the indicated import and change the return line in `Open` to one of the following.

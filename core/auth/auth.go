@@ -2,6 +2,7 @@
 package auth
 
 import (
+	"container/list"
 	"context"
 	"sync"
 	"time"
@@ -35,60 +36,67 @@ func Actor[T any](ctx context.Context) (T, bool) {
 	return actor, ok
 }
 
-// Identity is keyed by the issuer and provider subject, never by email alone.
-type Identity struct {
-	Issuer, Subject, Email string
-	EmailVerified          bool
-}
+const maxKeys = 10_000
 
-// IdentityProvider adapters own code exchange and verification of provider
-// responses. The application binds state, nonce and PKCE verifier to the session.
-type IdentityProvider interface {
-	AuthorizationURL(state, nonce, challenge string) string
-	Exchange(ctx context.Context, code, nonce, verifier string) (Identity, error)
+type attempts struct {
+	key   string
+	times []time.Time
 }
 
 // Limiter permits a fixed number of attempts per key in a sliding window.
 type Limiter struct {
-	mu        sync.Mutex
-	limit     int
-	window    time.Duration
-	attempts  map[string][]time.Time
-	nextSweep time.Time
-	now       func() time.Time
+	mu       sync.Mutex
+	limit    int
+	window   time.Duration
+	attempts map[string]*list.Element
+	recent   list.List // Ordered by last successful attempt, oldest first.
+	now      func() time.Time
 }
 
 func NewLimiter(limit int, window time.Duration) *Limiter {
 	if limit <= 0 || window <= 0 {
 		panic("auth: limit and window must be positive")
 	}
-	return &Limiter{limit: limit, window: window, attempts: make(map[string][]time.Time), now: time.Now}
+	return &Limiter{limit: limit, window: window, attempts: make(map[string]*list.Element), now: time.Now}
 }
 func (l *Limiter) Allow(key string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := l.now()
 	cutoff := now.Add(-l.window)
-	if !now.Before(l.nextSweep) {
-		for k, times := range l.attempts {
-			if !times[len(times)-1].After(cutoff) {
-				delete(l.attempts, k)
-			}
+	for oldest := l.recent.Front(); oldest != nil; oldest = l.recent.Front() {
+		entry := oldest.Value.(*attempts)
+		if entry.times[len(entry.times)-1].After(cutoff) {
+			break
 		}
-		l.nextSweep = now.Add(l.window)
+		delete(l.attempts, entry.key)
+		l.recent.Remove(oldest)
 	}
-	times := l.attempts[key]
+	elem := l.attempts[key]
+	if elem == nil {
+		if len(l.attempts) >= maxKeys {
+			return false
+		}
+		elem = l.recent.PushBack(&attempts{key: key})
+		l.attempts[key] = elem
+	}
+	entry := elem.Value.(*attempts)
+	times := entry.times
 	for len(times) > 0 && !times[0].After(cutoff) {
 		times = times[1:]
 	}
 	if len(times) >= l.limit {
 		return false
 	}
-	l.attempts[key] = append(times, now)
+	entry.times = append(times, now)
+	l.recent.MoveToBack(elem)
 	return true
 }
 func (l *Limiter) Reset(key string) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	delete(l.attempts, key)
+	if elem := l.attempts[key]; elem != nil {
+		l.recent.Remove(elem)
+		delete(l.attempts, key)
+	}
 }

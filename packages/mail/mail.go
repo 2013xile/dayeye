@@ -1,4 +1,5 @@
-package auth
+// Package mail delivers plain text via Resend, SMTP or a private file.
+package mail
 
 import (
 	"bytes"
@@ -7,13 +8,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"mime"
+	"mime/quotedprintable"
 	"net"
 	"net/http"
 	"net/mail"
 	"net/smtp"
 	"os"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -68,7 +72,13 @@ func NewResendMailer(key, from string) Mailer {
 
 // NewFileMailer appends private development mail in an operator-owned directory.
 func NewFileMailer(path string) Mailer {
+	var mu sync.Mutex
 	return mailFunc(func(ctx context.Context, msg Message) error {
+		mu.Lock()
+		defer mu.Unlock()
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		if st, err := os.Lstat(path); err == nil && !st.Mode().IsRegular() {
 			return errors.New("expected regular mail file")
 		}
@@ -98,7 +108,7 @@ func (c SMTPConfig) send(ctx context.Context, msg Message) error {
 	if !mailbox(c.From) {
 		return errors.New("invalid SMTP sender")
 	}
-	to, subject, link := msg.To, mime.QEncoding.Encode("UTF-8", msg.Subject), msg.Text
+
 	conn, err := (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, "tcp", net.JoinHostPort(c.Host, c.Port))
 	if err != nil {
 		return err
@@ -130,18 +140,30 @@ func (c SMTPConfig) send(ctx context.Context, msg Message) error {
 	if err = client.Mail(c.From); err != nil {
 		return err
 	}
-	if err = client.Rcpt(to); err != nil {
+	if err = client.Rcpt(msg.To); err != nil {
 		return err
 	}
 	w, err := client.Data()
 	if err != nil {
 		return err
 	}
-	if _, err = fmt.Fprintf(w, "From: %s\r\nTo: %s\r\nSubject: %s\r\n\r\n%s\r\n", c.From, to, subject, link); err != nil {
+	if err = writeMessage(w, c.From, msg); err != nil {
 		return err
 	}
 	if err = w.Close(); err != nil {
 		return err
 	}
 	return client.Quit()
+}
+
+func writeMessage(w io.Writer, from string, msg Message) error {
+	if _, err := fmt.Fprintf(w, "From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n", from, msg.To, mime.QEncoding.Encode("UTF-8", msg.Subject)); err != nil {
+		return err
+	}
+	// Quoted-printable normalizes line endings and supports 7-bit transports.
+	body := quotedprintable.NewWriter(w)
+	if _, err := io.WriteString(body, msg.Text); err != nil {
+		return err
+	}
+	return body.Close()
 }

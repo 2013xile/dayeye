@@ -30,12 +30,11 @@ type User struct {
 const userFields = "id,display_name,email,role,team_id"
 
 type SetupStatus struct {
-	Providers  []Provider `json:"providers,omitempty"`
-	Demo       bool       `json:"demo"`
-	NeedsSetup bool       `json:"needsSetup"`
-	AppName    string     `json:"appName"`
-	CloudURL   string     `json:"cloudURL"`
-	AppID      string     `json:"appID"`
+	Demo       bool   `json:"demo"`
+	NeedsSetup bool   `json:"needsSetup"`
+	AppName    string `json:"appName"`
+	CloudURL   string `json:"cloudURL"`
+	AppID      string `json:"appID"`
 }
 
 func (a *app) status(ctx context.Context, _ *empty) (*response[SetupStatus], error) {
@@ -43,7 +42,7 @@ func (a *app) status(ctx context.Context, _ *empty) (*response[SetupStatus], err
 	if e != nil && !db.IsNotFound(e) {
 		return nil, failure(500)
 	}
-	return ok(SetupStatus{a.sso.providers, a.demo, e != nil, name, os.Getenv("DAYEYE_CLOUD_URL"), os.Getenv("DAYEYE_CLOUD_ID")})
+	return ok(SetupStatus{a.demo, e != nil, name, os.Getenv("DAYEYE_CLOUD_URL"), os.Getenv("DAYEYE_CLOUD_ID")})
 }
 
 type setupInput struct{ Body Credentials }

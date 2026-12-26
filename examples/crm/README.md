@@ -35,17 +35,9 @@ Open [the built application](http://127.0.0.1:8080). Restrict access during init
 
 SQLite stores data in `data/app.sqlite` by default. The default build includes only the SQLite driver. To use PostgreSQL or MySQL, [add the driver](.agents/skills/develop/SKILL.md#database-drivers), rebuild and set `DATABASE_URL` to a `postgres://` or `mysql://` URL for an empty database. Migrations run at startup. Pause writes and take a backup before migrating. Sessions persist in the database across restarts. Protect backups as session data.
 
-## Optional sign-in
+## On-demand extensions
 
-Set `DAYEYE_ORIGIN` to the browser origin without a trailing slash. Use HTTPS in production. Configure credentials in a protected environment or untracked .env file. Register the matching callback path under that origin.
-
-| Provider | Variables | Callback |
-| --- | --- | --- |
-| GitHub | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `/oauth/github/callback` |
-| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `/oauth/google/callback` |
-| OpenID Connect | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, optional `OIDC_NAME` | `/oauth/oidc/callback` |
-
-Restart after changes. Complete password-based administrator setup first. Configured buttons use `/oauth/{provider}/start`. The setup API returns provider IDs and labels only. Enabling a provider permits new accounts with verified email addresses to join as members. Restrict enrollment at the provider if needed. Members have no administrative permissions. Each account is bound to its provider and subject. Email collisions are rejected. A generic issuer must support discovery, PKCE, signed ID tokens, nonce and verified email.
+The starter uses email and password sign-in. See [On-Demand Extensions](.agents/skills/develop/SKILL.md#on-demand-extensions) to add federated sign-in, outbound mail or another database driver. Adding an extension requires a rebuild.
 
 ## Server and application CLI
 
@@ -53,7 +45,7 @@ Run the executable with no arguments or with `serve`. Press Ctrl+C to stop. Set 
 
 ```sh
 export GOPROXY="file:///absolute/path/to/core-proxy,https://proxy.golang.org,direct"
-export GONOSUMDB=github.com/2013xile/dayeye/core
+export GONOSUMDB="github.com/2013xile/dayeye/*"
 ```
 
 Print the OpenAPI 3.1 contract with `./bin/app openapi` or read `/openapi.json` on the server. Run `./bin/app cli --help` and `./bin/app cli system health --json`. Set `DAYEYE_API_URL` and `DAYEYE_ORIGIN` for a different server and supply the session cookie value via `DAYEYE_SESSION` for private operations. Keep session values out of source control.

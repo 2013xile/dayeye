@@ -7,7 +7,7 @@ These licenses allow commercial redistribution. Distribute LICENSE and NOTICES.t
 Module | Version | Source | Use | License
 ---|---|---|---|---
 Go | 1.27.5 | https://go.dev/dl/ | Runtime and standard library | BSD-3-Clause
-github.com/2013xile/dayeye/core | v0.0.0 | https://github.com/2013xile/dayeye/tree/main/core | Local OpenAPI command generator | Apache-2.0
+github.com/2013xile/dayeye/core | v0.1.0 | https://github.com/2013xile/dayeye/tree/main/core | Local OpenAPI command generator | Apache-2.0
 github.com/danieljoos/wincred | v1.2.3 | https://pkg.go.dev/github.com/danieljoos/wincred@v1.2.3 | Windows Credential Manager | MIT
 github.com/fsnotify/fsnotify | v1.10.1 | https://pkg.go.dev/github.com/fsnotify/fsnotify@v1.10.1 | Source file notifications | BSD-3-Clause
 github.com/godbus/dbus/v5 | v5.2.2 | https://pkg.go.dev/github.com/godbus/dbus/v5@v5.2.2 | Linux Secret Service transport | BSD-2-Clause

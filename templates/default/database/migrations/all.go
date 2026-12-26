@@ -9,7 +9,6 @@ import (
 var All = []db.Migration{
 	{Name: "001_auth", Run: createAuth},
 	{Name: "003_sessions", Run: createSessions},
-	{Name: "004_identities", Run: createIdentities},
 }
 
 // MySQL otherwise inherits the database's potentially case-insensitive collation.
@@ -35,15 +34,5 @@ func createAuth(ctx context.Context) error {
 		t.Text("password_hash")
 		t.Text("role")
 		t.String("team_id").Length(128).Default("")
-	})
-}
-
-func createIdentities(ctx context.Context) error {
-	return db.From(ctx).Schema().Create(ctx, "user_identities", func(t *db.Blueprint) {
-		identifiers(t)
-		t.String("provider").Length(384)
-		t.String("subject").Length(255)
-		t.String("user_id").Length(64).References("users", "id")
-		t.Unique("provider", "subject")
 	})
 }

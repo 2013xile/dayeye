@@ -21,7 +21,7 @@ pnpm build
 go test -count=1 -v ./...
 pnpm test:e2e
 go list -deps -test ./... > deps.txt
-if grep -E 'github.com/(go-sql-driver/mysql|jackc/pgx)' deps.txt go.mod; then exit 1; fi
+if grep -E 'github.com/(go-sql-driver/mysql|jackc/pgx|coreos/go-oidc|go-jose|2013xile/dayeye/packages/)|golang.org/x/oauth2' deps.txt go.mod; then exit 1; fi
 
 "$root/scripts/test-drivers.sh" "$dir"
 TEST_DATABASE_URL= go test -count=1 ./database/migrations

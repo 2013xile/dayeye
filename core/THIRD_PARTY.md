@@ -8,9 +8,6 @@ Module | Version | Source | Use | License
 ---|---|---|---|---
 filippo.io/edwards25519 | v1.2.0 | https://pkg.go.dev/filippo.io/edwards25519@v1.2.0 | MySQL driver authentication | BSD-3-Clause
 github.com/go-sql-driver/mysql | v1.10.1 | https://pkg.go.dev/github.com/go-sql-driver/mysql@v1.10.1 | MySQL connections | MPL-2.0
-github.com/coreos/go-oidc/v3 | v3.22.0 | https://pkg.go.dev/github.com/coreos/go-oidc/v3@v3.22.0 | Issuer discovery and ID token verification | Apache-2.0
-github.com/go-jose/go-jose/v4 | v4.1.8 | https://pkg.go.dev/github.com/go-jose/go-jose/v4@v4.1.8 | Signed identity tokens | Apache-2.0
-golang.org/x/oauth2 | v0.38.0 | https://pkg.go.dev/golang.org/x/oauth2@v0.38.0 | OAuth code exchange and PKCE | BSD-3-Clause
 Go | 1.27.5 | https://go.dev/dl/ | Runtime and standard library | BSD-3-Clause
 github.com/alexedwards/scs/v2 | v2.9.0 | https://pkg.go.dev/github.com/alexedwards/scs/v2@v2.9.0 | Session manager and store interfaces | MIT
 github.com/cespare/xxhash/v2 | v2.3.0 | https://pkg.go.dev/github.com/cespare/xxhash/v2@v2.3.0 | Database and driver support | MIT

@@ -1,11 +1,14 @@
-# Source at the repository root for standalone tests of the pinned Core candidate.
+# Source at the repository root for standalone tests of the pinned modules.
 use_core_proxy() {
-  local proxy=$1 module=github.com/2013xile/dayeye/core
-  export GOPROXY="file://$proxy,${GOPROXY:-https://proxy.golang.org,direct}" GONOSUMDB="$module"
-  local cached="$(go env GOMODCACHE)/cache/download/$module/@v/v0.1.0.ziphash"
-  if [[ -f "$cached" ]] && ! grep -Fqx "$module v0.1.0 $(cat "$cached")" templates/default/go.sum; then
-    export GOMODCACHE="$PWD/bin/modcache/$(sha256sum "$proxy/$module/@v/v0.1.0.zip" | cut -d' ' -f1)"
-  fi
+  local proxy base digest
+  proxy=$(realpath "$1") || return 1
+  base="$proxy/github.com/2013xile/dayeye"
+  # Keep candidates sharing a version in separate caches. Reuse downloaded
+  # third-party archives through Go's file proxy protocol.
+  digest=$(cd "$base" && sha256sum {core,packages/sso,packages/mail}/@v/v0.1.0.zip | sha256sum | cut -d' ' -f1) || return 1
+  export GOPROXY="file://$proxy,file://$(go env GOMODCACHE)/cache/download,${GOPROXY:-https://proxy.golang.org,direct}"
+  export GONOSUMDB="github.com/2013xile/dayeye/*"
+  export GOMODCACHE="$PWD/bin/modcache/$digest"
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then

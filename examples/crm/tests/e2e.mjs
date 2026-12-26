@@ -56,16 +56,11 @@ async function scenario(width, test, demo = false) {
       await once(child, "exit");
     }
   }
-  async function restart(cloud = false, sso = false) {
+  async function restart(cloud = false) {
     await stop();
     child = spawn(bin, [], {
       env: {
         ...process.env,
-        GITHUB_CLIENT_ID: sso ? "test-client" : "",
-        GITHUB_CLIENT_SECRET: sso ? crypto.randomUUID() : "",
-        GOOGLE_CLIENT_ID: sso ? "test-client" : "",
-        GOOGLE_CLIENT_SECRET: sso ? crypto.randomUUID() : "",
-        OIDC_ISSUER: "",
         DAYEYE_DEMO_MODE: String(demo),
         DAYEYE_CLOUD_ID: cloud ? "app_e2e01" : "",
         DAYEYE_CLOUD_URL: cloud ? "https://console.example.org" : "",
@@ -405,18 +400,12 @@ async function auth(p, shot, restart) {
   await key("Enter");
   await login.waitFor();
   assert.equal(await p.getByRole("button", { name: /GitHub|Google/ }).count(), 0);
-  await restart(true, true);
+  await restart(true);
   await p.reload();
   await login.waitFor();
-  await p.getByRole("button", { name: /GitHub/ }).waitFor();
-  await p.getByRole("button", { name: /Google/ }).waitFor();
-  const start = await p.request.get(new URL("/oauth/github/start", p.url()).href, {
-    maxRedirects: 0,
-  });
-  assert.equal(start.status(), 302);
-  const target = new URL(start.headers().location);
-  assert.equal(target.origin, "https://github.com");
-  assert.equal(target.searchParams.get("code_challenge_method"), "S256");
+  assert.equal(await p.getByRole("button", { name: /GitHub|Google/ }).count(), 0);
+  const setup = await p.request.get(new URL("/api/setup", p.url()).href);
+  assert.equal("providers" in (await setup.json()), false);
   await signIn();
   await quickStart(p, shot, true);
 }

@@ -64,7 +64,7 @@ func TestMigrations(t *testing.T) {
 	if _, err = d.Exec(ctx, "INSERT INTO settings VALUES(2,'invalid')"); err == nil {
 		t.Fatal("singleton constraint missing")
 	}
-	if _, err = d.Exec(ctx, "INSERT INTO user_identities VALUES('p','sub','unknown')"); err == nil {
-		t.Fatal("foreign key missing")
+	if exists, err := d.Schema().HasTable(ctx, "user_identities"); err != nil || exists {
+		t.Fatal("unexpected identity table", err)
 	}
 }

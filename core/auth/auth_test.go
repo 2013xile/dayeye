@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"strconv"
 	"testing"
 	"time"
 
@@ -22,7 +23,7 @@ func testStore(t *testing.T, dsn string) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		s, err := NewSQLStore(ctx, d.Pool(), d.Dialect().String())
+		s, err := NewSessionStore(ctx, d)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -127,5 +128,28 @@ func TestLimiter(t *testing.T) {
 	l.Reset("a")
 	if !l.Allow("a") {
 		t.Fatal("reset")
+	}
+}
+
+func TestLimiterCapacity(t *testing.T) {
+	l := NewLimiter(2, time.Minute)
+	now := time.Now()
+	l.now = func() time.Time { return now }
+	for i := range maxKeys {
+		if !l.Allow(strconv.Itoa(i)) {
+			t.Fatal(i)
+		}
+	}
+	now = now.Add(time.Second)
+	if l.Allow("overflow") || !l.Allow("0") || l.Allow("0") {
+		t.Fatal("full limiter lost existing limits")
+	}
+	now = now.Add(59 * time.Second)
+	if !l.Allow("overflow") || len(l.attempts) != 2 || !l.Allow("0") || l.Allow("0") {
+		t.Fatal("incorrect expiry")
+	}
+	l.Reset("0")
+	if l.recent.Len() != 1 {
+		t.Fatal("stale key")
 	}
 }
