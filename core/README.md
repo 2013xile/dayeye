@@ -76,7 +76,7 @@ if err := server.MountSPA(r, distFS); err != nil {
 return server.ListenAndServe(ctx, server.Config{}, r)
 ```
 
-Register Huma handlers on the returned API. Its default contract is available at `/openapi.json`. Cross-origin protection uses the standard library. Reserve `BypassPatterns` for routes that independently authenticate bearer credentials and ignore cookies. Supply a filesystem rooted at the build output with `index.html` and fingerprinted files under `assets/`. Missing API routes and assets return 404.
+Register Huma handlers on the returned API. Its default contract is available at `/openapi.json`. Cross-origin protection uses the standard library. Reserve `BypassPatterns` for routes that independently authenticate bearer credentials and ignore cookies. Supply a filesystem rooted at the build output with `index.html` and fingerprinted files under `assets/`. Missing API routes and assets return 404. The router negotiates compression for text, JSON and SVG responses with an explicit content type. Event streams and binary files pass through unchanged. Fingerprinted assets are immutable for one year. The HTML shell defaults to `no-cache` and respects a cache policy set by the application.
 
 Set `DAYEYE_ADDR` for TCP (default `127.0.0.1:8080`) or `DAYEYE_SOCKET` for a Unix socket in a private directory. A socket takes precedence. The matching `Config` fields override the environment. Context cancellation, SIGINT and SIGTERM allow active requests to finish within the shutdown timeout, ten seconds by default.
 

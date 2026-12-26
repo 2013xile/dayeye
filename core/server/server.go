@@ -19,6 +19,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humachi"
 	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
 )
 
 type RouterOptions struct {
@@ -39,7 +40,7 @@ func NewRouter(opts RouterOptions) (chi.Router, error) {
 		protection.AddInsecureBypassPattern(pattern)
 	}
 	r := chi.NewRouter()
-	r.Use(protection.Handler)
+	r.Use(protection.Handler, middleware.Compress(5))
 	return r, nil
 }
 
@@ -70,7 +71,9 @@ func MountSPA(r chi.Router, distFS fs.FS) error {
 			http.NotFound(w, req)
 			return
 		}
-		w.Header().Set("Cache-Control", "no-cache")
+		if w.Header().Get("Cache-Control") == "" {
+			w.Header().Set("Cache-Control", "no-cache")
+		}
 		http.ServeContent(w, req, "index.html", time.Time{}, bytes.NewReader(index))
 	})
 	return nil
