@@ -13,7 +13,7 @@ import (
 func TestFollow(t *testing.T) {
 	sandbox(t)
 	t.Chdir(t.TempDir())
-	t.Setenv("EYE_TOKEN", "test")
+	t.Setenv("DAYEYE_TOKEN", "test")
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/api/apps/app_test/logs/stream" || r.Header.Get("Authorization") != "Bearer test" || r.Header.Get("Accept") != "text/event-stream" {
 			t.Error("invalid stream request")
@@ -24,7 +24,7 @@ func TestFollow(t *testing.T) {
 		<-r.Context().Done()
 	}))
 	defer ts.Close()
-	t.Setenv("EYE_CLOUD", ts.URL)
+	t.Setenv("DAYEYE_CLOUD", ts.URL)
 	if err := bind(".", Binding{Control: ts.URL, ID: "app_test"}); err != nil {
 		t.Fatal(err)
 	}

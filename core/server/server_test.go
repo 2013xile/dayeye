@@ -62,7 +62,7 @@ func TestRouter(t *testing.T) {
 
 func TestSocket(t *testing.T) {
 	path := t.TempDir() + "/app.sock"
-	t.Setenv("APP_SOCKET", path)
+	t.Setenv("DAYEYE_SOCKET", path)
 	if err := os.WriteFile(path, nil, 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -116,8 +116,8 @@ func TestSocket(t *testing.T) {
 }
 
 func TestTCPAndActiveSocket(t *testing.T) {
-	t.Setenv("APP_SOCKET", "")
-	t.Setenv("APP_ADDR", "127.0.0.1:0")
+	t.Setenv("DAYEYE_SOCKET", "")
+	t.Setenv("DAYEYE_ADDR", "127.0.0.1:0")
 	ln, err := listen(Config{})
 	if err != nil {
 		t.Fatal(err)

@@ -25,24 +25,24 @@ import (
 var files embed.FS
 
 type settings struct {
-	GitHubID     string `koanf:"app_github_client_id"`
-	GitHubSecret string `koanf:"app_github_client_secret"`
-	GoogleID     string `koanf:"app_google_client_id"`
-	GoogleSecret string `koanf:"app_google_client_secret"`
-	OIDCIssuer   string `koanf:"app_oidc_issuer"`
-	OIDCID       string `koanf:"app_oidc_client_id"`
-	OIDCSecret   string `koanf:"app_oidc_client_secret"`
-	OIDCName     string `koanf:"app_oidc_name"`
+	GitHubID     string `koanf:"github_client_id"`
+	GitHubSecret string `koanf:"github_client_secret"`
+	GoogleID     string `koanf:"google_client_id"`
+	GoogleSecret string `koanf:"google_client_secret"`
+	OIDCIssuer   string `koanf:"oidc_issuer"`
+	OIDCID       string `koanf:"oidc_client_id"`
+	OIDCSecret   string `koanf:"oidc_client_secret"`
+	OIDCName     string `koanf:"oidc_name"`
 
-	Demo        bool   `koanf:"app_demo_mode"`
-	Addr        string `koanf:"app_addr"`
-	Socket      string `koanf:"app_socket"`
-	Origin      string `koanf:"app_origin"`
-	DataDir     string `koanf:"app_data_dir"`
-	Timezone    string `koanf:"app_timezone"`
+	Demo        bool   `koanf:"dayeye_demo_mode"`
+	Addr        string `koanf:"dayeye_addr"`
+	Socket      string `koanf:"dayeye_socket"`
+	Origin      string `koanf:"dayeye_origin"`
+	DataDir     string `koanf:"dayeye_data_dir"`
+	Timezone    string `koanf:"dayeye_timezone"`
 	DatabaseURL string `koanf:"database_url"`
-	APIURL      string `koanf:"app_api_url"`
-	Session     string `koanf:"app_session"`
+	APIURL      string `koanf:"dayeye_api_url"`
+	Session     string `koanf:"dayeye_session"`
 }
 
 func main() {
@@ -59,7 +59,7 @@ func run(ctx context.Context, args []string) error {
 		fmt.Println(string(spec))
 		return nil
 	}
-	cfg, err := config.Load(settings{Addr: "127.0.0.1:8080", DataDir: "./data", Timezone: "Asia/Shanghai"}, config.Options{File: os.Getenv("APP_CONFIG"), EnvFile: ".env"})
+	cfg, err := config.Load(settings{Addr: "127.0.0.1:8080", DataDir: "./data", Timezone: "Asia/Shanghai"}, config.Options{File: os.Getenv("DAYEYE_CONFIG"), EnvFile: ".env"})
 	if err != nil {
 		return errors.New("invalid application configuration")
 	}
@@ -69,7 +69,7 @@ func run(ctx context.Context, args []string) error {
 	}
 	if cfg.Origin == "" {
 		cfg.Origin = cfg.APIURL
-		if _, err := fs.Stat(web, "index.html"); err != nil && os.Getenv("APP_API_URL") == "" {
+		if _, err := fs.Stat(web, "index.html"); err != nil && os.Getenv("DAYEYE_API_URL") == "" {
 			cfg.Origin = "http://127.0.0.1:5173"
 		}
 	}
@@ -97,7 +97,7 @@ func run(ctx context.Context, args []string) error {
 	}
 	zone, err := time.LoadLocation(cfg.Timezone)
 	if err != nil {
-		return errors.New("invalid APP_TIMEZONE")
+		return errors.New("invalid DAYEYE_TIMEZONE")
 	}
 	if cfg.DatabaseURL == "" {
 		cfg.DatabaseURL = "sqlite:" + cfg.DataDir + "/app.sqlite"

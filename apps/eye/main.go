@@ -4,7 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
-	"embed"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,8 +19,8 @@ import (
 	"syscall"
 )
 
-//go:embed catalog
-var catalog embed.FS
+//go:embed catalog/cloud-openapi.json
+var cloudSpec []byte
 
 const version = "0.1.0"
 
@@ -43,16 +43,6 @@ func main() {
 		os.Exit(1)
 	}
 }
-func source(name string) ([]byte, error) {
-	if name != "crm" && name != "default" {
-		return nil, errors.New("unknown template")
-	}
-	b, err := catalog.ReadFile("catalog/" + name + ".zip")
-	if err != nil {
-		return nil, errors.New("missing template: run scripts/build-eye.sh")
-	}
-	return b, nil
-}
 func writeJSON(path string, value any) error {
 	b, e := json.MarshalIndent(value, "", "  ")
 	if e != nil {
@@ -73,7 +63,12 @@ func unpack(dest string, p Project, b []byte, extra func(string) error) error {
 	if e != nil {
 		return e
 	}
+	remaining := uint64(64 << 20)
 	for _, f := range z.File {
+		if f.UncompressedSize64 > remaining {
+			return errors.New("template exceeds unpacked size limit")
+		}
+		remaining -= f.UncompressedSize64
 		if !fs.ValidPath(f.Name) || !filepath.IsLocal(f.Name) || strings.ContainsAny(f.Name, `\:#`) || !f.Mode().IsRegular() || f.UncompressedSize64 > 8<<20 {
 			return fmt.Errorf("invalid entry %q", f.Name)
 		}

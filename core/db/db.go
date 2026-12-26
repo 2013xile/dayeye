@@ -11,33 +11,11 @@ import (
 	"strings"
 
 	"go.laravel.com/db"
-	"go.laravel.com/db/mysql"
-	"go.laravel.com/db/postgres"
-	"go.laravel.com/db/sqlite"
+	_ "go.laravel.com/db/sqlite" // Register database/sql for read-only snapshots.
 )
 
-type options struct {
-	config  db.Config
-	drivers []db.Driver
-}
-type Option func(*options)
-
-// WithDriver registers an additional database driver.
-func WithDriver(driver db.Driver) Option {
-	return func(o *options) { o.drivers = append(o.drivers, driver) }
-}
-
-func WithMaxConnections(n int) Option {
-	return func(o *options) { o.config.MaxConnections = n }
-}
-
-// Open accepts sqlite:path, sqlite::memory: and PostgreSQL or MySQL URLs. The SQLite
-// driver sets WAL for files, foreign keys and a five-second busy timeout.
-func Open(url string, opts ...Option) (*db.DB, error) {
-	o := options{config: db.Config{URL: url}, drivers: []db.Driver{sqlite.Driver, postgres.Driver, mysql.Driver}}
-	for _, opt := range opts {
-		opt(&o)
-	}
+// Open uses only the drivers supplied by the caller.
+func Open(url string, drivers ...db.Driver) (*db.DB, error) {
 	if rest, ok := strings.CutPrefix(url, "sqlite:"); ok {
 		path, _, _ := strings.Cut(strings.TrimPrefix(rest, "//"), "?")
 		if path == "" {
@@ -49,7 +27,7 @@ func Open(url string, opts ...Option) (*db.DB, error) {
 			}
 		}
 	}
-	return db.Open(o.config, o.drivers...)
+	return db.Open(db.Config{URL: url}, drivers...)
 }
 
 func Migrate(ctx context.Context, d *db.DB, migrations []db.Migration) error {

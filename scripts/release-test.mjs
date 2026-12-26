@@ -13,12 +13,19 @@ if (!existsSync(work + "/core-proxy")) {
     [work + "/core-proxy"],
   );
 }
-process.env.GOPROXY =
-  "file://" +
-  work +
-  "/core-proxy," +
-  (process.env.GOPROXY || "https://proxy.golang.org,direct");
-process.env.GONOSUMDB = "github.com/2013xile/dayeye/core";
+Object.assign(
+  process.env,
+  JSON.parse(
+    execFileSync(
+      "bash",
+      [
+        fileURLToPath(new URL("./core-env.sh", import.meta.url)),
+        work + "/core-proxy",
+      ],
+      { encoding: "utf8" },
+    ),
+  ),
+);
 process.env.GOWORK = "off";
 for (const name of ["cli-default", "cli-crm", "manual-default", "manual-crm"]) {
   execFileSync("go", ["mod", "download", "github.com/2013xile/dayeye/core"], {
@@ -65,7 +72,7 @@ async function verify(name, pg) {
       [
         "--die-with-parent",
         "--ro-bind",
-        work + "/" + name + ".app",
+        work + "/" + (pg ? label : name) + ".app",
         "/app",
         "--dev",
         "/dev",
@@ -79,9 +86,9 @@ async function verify(name, pg) {
       ],
       {
         env: {
-          APP_DEMO_MODE: String(demo),
-          APP_ADDR: base.slice(7),
-          APP_ORIGIN: base,
+          DAYEYE_DEMO_MODE: String(demo),
+          DAYEYE_ADDR: base.slice(7),
+          DAYEYE_ORIGIN: base,
           DATABASE_URL: db?.href ?? "",
         },
         stdio: "inherit",
@@ -228,7 +235,27 @@ try {
     "manual-crm",
     "cli-crm",
   ]) {
-    for (const pg of [false, true]) await verify(name, pg);
+    await verify(name, false);
+    if (process.env.TEST_DATABASE_URL) {
+      // Build an opt-in PostgreSQL variant without changing the release files.
+      const dir = work + "/" + name + "-pg";
+      execFileSync("rsync", [
+        "-a",
+        "--exclude=node_modules",
+        "--exclude=bin",
+        work + "/" + name + "/",
+        dir,
+      ]);
+      execFileSync(
+        fileURLToPath(new URL("./test-drivers.sh", import.meta.url)),
+        [dir],
+      );
+      execFileSync("go", ["build", "-trimpath", "-o", dir + ".app", "."], {
+        cwd: dir,
+        env: { ...process.env, CGO_ENABLED: "0" },
+      });
+      await verify(name, true);
+    }
   }
 } finally {
   await browser.close();

@@ -54,7 +54,7 @@ func configPath() (string, error) {
 func controlURL() string {
 	path, _ := configPath()
 	raw, _ := os.ReadFile(path)
-	return strings.TrimRight(cmp.Or(os.Getenv("EYE_CLOUD"), strings.TrimSpace(string(raw)), "http://127.0.0.1:9200"), "/")
+	return strings.TrimRight(cmp.Or(os.Getenv("DAYEYE_CLOUD"), strings.TrimSpace(string(raw)), "http://127.0.0.1:9200"), "/")
 }
 func login(ctx context.Context, host string) error {
 	host = strings.TrimRight(host, "/")
@@ -188,7 +188,7 @@ func projectCloud(ctx context.Context, action, id, dest, template string) error 
 	default:
 		b, e = binding()
 		if e != nil {
-			return errors.New("use eye pull, eye deploy --new TEMPLATE or eye deploy --bind APP_ID")
+			return errors.New("use eye pull, eye deploy --new TEMPLATE or eye deploy --bind INSTANCE_ID")
 		}
 	}
 	if host != b.Control || !appID.MatchString(b.ID) {

@@ -3,8 +3,10 @@ set -euo pipefail
 export GOWORK=off CGO_ENABLED=0
 proxy=$(mktemp -d)
 scripts/local-core-proxy.sh "$proxy"
-export GOPROXY="file://$proxy,${GOPROXY:-https://proxy.golang.org,direct}" GONOSUMDB=github.com/2013xile/dayeye/core
+source scripts/core-env.sh
+use_core_proxy "$proxy"
 
+root=$PWD
 src=$(realpath "${1:-templates/default}")
 dir=$(mktemp -d)
 echo "Independent test at $dir"
@@ -16,8 +18,17 @@ pnpm install --frozen-lockfile
 go vet ./...
 pnpm typecheck
 pnpm build
-for url in "" "${TEST_DATABASE_URL:?set PostgreSQL test DSN}"; do
- export TEST_DATABASE_URL="$url"
- go test -count=1 -v ./...
- pnpm test:e2e
-done
+go test -count=1 -v ./...
+pnpm test:e2e
+go list -deps -test ./... > deps.txt
+if grep -E 'github.com/(go-sql-driver/mysql|jackc/pgx)' deps.txt go.mod; then exit 1; fi
+
+"$root/scripts/test-drivers.sh" "$dir"
+TEST_DATABASE_URL= go test -count=1 ./database/migrations
+if [[ -n ${TEST_DATABASE_URL:-} ]]; then
+  go test -count=1 -v ./...
+  pnpm test:e2e --postgres
+fi
+if [[ -n ${TEST_MYSQL_URL:-} ]]; then
+  TEST_DATABASE_URL="$TEST_MYSQL_URL" go test -count=1 -v ./...
+fi

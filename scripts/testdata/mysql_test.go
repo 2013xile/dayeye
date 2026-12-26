@@ -48,7 +48,13 @@ func TestMySQLBlueprints(t *testing.T) {
 		}
 	}
 	ddl := c.sql.String()
-	for _, want := range []string{"create table `settings`", "singleton = 1", "`id` varchar(64)", "`email` varchar(254)", "`provider` varchar(384)", "`subject` varchar(255)", "(`provider`, `subject`)", "`token` varchar(128)", "`data` blob", "sessions_expiry", "utf8mb4_bin", "customer_queue", "history", "`created_at` varchar(40)", "`owner_id` varchar(64)", "`next_follow_up_on` varchar(10)", "`demo_marker`", "`audit_events`"} {
+	wantDDL := []string{"create table `settings`", "singleton = 1", "`id` varchar(64)", "`email` varchar(254)", "`provider` varchar(384)", "`subject` varchar(255)", "(`provider`, `subject`)", "`token` varchar(128)", "`data` blob", "sessions_expiry", "utf8mb4_bin"}
+	for _, m := range All {
+		if m.Name == "002_crm" {
+			wantDDL = append(wantDDL, "customer_queue", "history", "`created_at` varchar(40)", "`owner_id` varchar(64)", "`next_follow_up_on` varchar(10)", "`demo_marker`", "`audit_events`")
+		}
+	}
+	for _, want := range wantDDL {
 		if !strings.Contains(ddl, want) {
 			t.Errorf("missing %q in %s", want, ddl)
 		}

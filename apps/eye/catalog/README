@@ -1,1 +1,1 @@
-Run scripts/build-eye.sh from the repository root to bundle local templates.
+Only cloud-openapi.json is embedded in Eye. Build template archives with scripts/build-eye-release.sh.

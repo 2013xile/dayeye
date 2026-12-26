@@ -13,11 +13,12 @@ import (
 )
 
 func TestSQLite(t *testing.T)   { testStore(t, "sqlite:"+t.TempDir()+"/session.db") }
+func TestMySQL(t *testing.T)    { testStore(t, testdb.MySQL(t)) }
 func TestPostgres(t *testing.T) { testStore(t, testdb.Postgres(t)) }
 func testStore(t *testing.T, dsn string) {
 	ctx := t.Context()
 	open := func() (*scs.SessionManager, *SQLStore) {
-		d, err := db.Open(dsn)
+		d, err := db.Open(dsn, testdb.Drivers...)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -8,11 +8,13 @@ import (
 
 	"github.com/2013xile/dayeye/core/internal/testdb"
 	"go.laravel.com/db"
+	"go.laravel.com/db/mysql"
+	"go.laravel.com/db/sqlite"
 )
 
 func migrated(t *testing.T, dsn string) *db.DB {
 	t.Helper()
-	d, err := Open(dsn, WithMaxConnections(3))
+	d, err := Open(dsn, testdb.Drivers...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,8 +33,15 @@ func migrated(t *testing.T, dsn string) *db.DB {
 	}
 	return d
 }
-func TestPostgres(t *testing.T) {
-	d := migrated(t, testdb.Postgres(t))
+func TestExplicitDrivers(t *testing.T) {
+	if _, err := Open("mysql://localhost/test", sqlite.Driver); err == nil {
+		t.Fatal("unrequested driver available")
+	}
+}
+func TestPostgres(t *testing.T) { testMigration(t, testdb.Postgres(t)) }
+func TestMySQL(t *testing.T)    { testMigration(t, testdb.MySQL(t)) }
+func testMigration(t *testing.T, dsn string) {
+	d := migrated(t, dsn)
 	if n, err := d.SelectOne[int](t.Context(), "SELECT n FROM probe"); n != 42 || err != nil {
 		t.Fatal(n, err)
 	}
@@ -61,7 +70,7 @@ func TestSnapshot(t *testing.T) {
 	if _, err = d.Exec(ctx, "DELETE FROM probe"); err != nil {
 		t.Fatal(err)
 	}
-	other, err := Open("sqlite:" + dst)
+	other, err := Open("sqlite:"+dst, sqlite.Driver)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,7 +81,7 @@ func TestSnapshot(t *testing.T) {
 }
 
 func TestMySQLRegistration(t *testing.T) {
-	d, err := Open("mysql://localhost/test")
+	d, err := Open("mysql://localhost/test", mysql.Driver)
 	if err != nil {
 		t.Fatal(err)
 	}

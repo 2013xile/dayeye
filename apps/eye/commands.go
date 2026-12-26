@@ -35,7 +35,7 @@ func command(ctx context.Context, args []string) error {
 
 func newRoot() (*cobra.Command, error) {
 	root := &cobra.Command{Use: "eye", Short: "Create, develop and deploy Dayeye applications", SilenceErrors: true, SilenceUsage: true, Args: cobra.NoArgs}
-	showVersion := root.Flags().BoolP("version", "v", false, "Print Eye and template versions")
+	showVersion := root.Flags().BoolP("version", "v", false, "Print Eye version and platform")
 	root.RunE = func(cmd *cobra.Command, args []string) error {
 		if *showVersion {
 			return printVersion(cmd, args)
@@ -43,7 +43,7 @@ func newRoot() (*cobra.Command, error) {
 		return cmd.Help()
 	}
 	root.AddCommand(newProjectCommand(), buildCommand(),
-		&cobra.Command{Use: "version", Short: "Print Eye and template versions", Args: cobra.NoArgs, RunE: printVersion},
+		&cobra.Command{Use: "version", Short: "Print Eye version and platform", Args: cobra.NoArgs, RunE: printVersion},
 		&cobra.Command{Use: "dev", Short: "Start the frontend and watch Go sources", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error { return dev(cmd.Context()) }},
 		&cobra.Command{Use: "login [control-url]", Short: "Authorize this device in the browser", Args: cobra.MaximumNArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 			host := controlURL()
@@ -80,14 +80,15 @@ func newRoot() (*cobra.Command, error) {
 }
 
 func newProjectCommand() *cobra.Command {
-	create := &cobra.Command{Use: "new <name>", Short: "Create a project from an embedded template", Args: cobra.ExactArgs(1)}
+	create := &cobra.Command{Use: "new <name>", Short: "Create a project from a release or local template", Args: cobra.ExactArgs(1)}
+	from := create.Flags().String("from", "", "Use a trusted local template ZIP")
 	tpl := create.Flags().String("template", "default", "Project template (default | crm)")
 	create.RunE = func(cmd *cobra.Command, args []string) error {
 		name := args[0]
 		if !validName.MatchString(name) {
 			return errors.New("expected name matching [a-z][a-z0-9-]*")
 		}
-		b, err := source(*tpl)
+		b, err := source(cmd.Context(), *tpl, *from)
 		if err != nil {
 			return err
 		}
@@ -129,22 +130,11 @@ func deployCommand() *cobra.Command {
 }
 
 func printVersion(cmd *cobra.Command, _ []string) error {
-	fmt.Fprintf(cmd.OutOrStdout(), "eye %s %s %s\n", version, runtime.GOOS, runtime.GOARCH)
-	for _, name := range []string{"default", "crm"} {
-		b, err := source(name)
-		if err != nil {
-			return err
-		}
-		fmt.Fprintf(cmd.OutOrStdout(), "%s %s sha256:%x\n", name, version, sha256.Sum256(b))
-	}
-	return nil
+	_, err := fmt.Fprintf(cmd.OutOrStdout(), "eye %s %s/%s\n", version, runtime.GOOS, runtime.GOARCH)
+	return err
 }
 
 func cloudTree() (*cobra.Command, error) {
-	spec, err := catalog.ReadFile("catalog/cloud-openapi.json")
-	if err != nil {
-		return nil, err
-	}
 	cloud := &cobra.Command{Use: "cloud", Short: "Call the Dayeye Cloud API"}
 	token := cloud.PersistentFlags().String("token", "", "Override the bearer token (use - to read from stdin)")
 	auth := func(req *http.Request) error {
@@ -173,7 +163,7 @@ func cloudTree() (*cobra.Command, error) {
 		}
 		return nil
 	}
-	err = cli.MountOpenAPI(cloud, spec, cli.Options{BaseURL: controlURL(), BaseURLFlag: "control", Client: httpClient, AuthProvider: auth})
+	err := cli.MountOpenAPI(cloud, cloudSpec, cli.Options{BaseURL: controlURL(), BaseURLFlag: "control", Client: httpClient, AuthProvider: auth})
 	for _, group := range cloud.Commands() {
 		switch group.Name() {
 		case "apps":

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
 const tmp = mkdtempSync(tmpdir() + "/dayeye-");
 const bin = tmp + "/app";
-const pg = process.env.TEST_DATABASE_URL;
+const pg = process.argv.includes("--postgres") && process.env.TEST_DATABASE_URL;
 const out = "test-results/" + (pg ? "pg" : "sqlite");
 mkdirSync(out, { recursive: true });
 execFileSync("go", ["build", "-tags=e2e", "-o", bin, "."], {
@@ -61,17 +61,17 @@ async function scenario(width, test, demo = false) {
     child = spawn(bin, [], {
       env: {
         ...process.env,
-        APP_GITHUB_CLIENT_ID: sso ? "test-client" : "",
-        APP_GITHUB_CLIENT_SECRET: sso ? crypto.randomUUID() : "",
-        APP_GOOGLE_CLIENT_ID: sso ? "test-client" : "",
-        APP_GOOGLE_CLIENT_SECRET: sso ? crypto.randomUUID() : "",
-        APP_OIDC_ISSUER: "",
-        APP_DEMO_MODE: String(demo),
-        APP_CLOUD_ID: cloud ? "app_e2e01" : "",
-        APP_CLOUD_URL: cloud ? "https://console.example.org" : "",
-        APP_ADDR: addr,
-        APP_ORIGIN: url,
-        APP_DATA_DIR: tmp + "/" + schema,
+        GITHUB_CLIENT_ID: sso ? "test-client" : "",
+        GITHUB_CLIENT_SECRET: sso ? crypto.randomUUID() : "",
+        GOOGLE_CLIENT_ID: sso ? "test-client" : "",
+        GOOGLE_CLIENT_SECRET: sso ? crypto.randomUUID() : "",
+        OIDC_ISSUER: "",
+        DAYEYE_DEMO_MODE: String(demo),
+        DAYEYE_CLOUD_ID: cloud ? "app_e2e01" : "",
+        DAYEYE_CLOUD_URL: cloud ? "https://console.example.org" : "",
+        DAYEYE_ADDR: addr,
+        DAYEYE_ORIGIN: url,
+        DAYEYE_DATA_DIR: tmp + "/" + schema,
         DATABASE_URL: db,
       },
       stdio: "inherit",

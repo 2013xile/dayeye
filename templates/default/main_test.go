@@ -13,7 +13,7 @@ import (
 )
 
 func TestCommand(t *testing.T) {
-	if os.Getenv("TEST_APP_COMMAND") == "1" {
+	if os.Getenv("TEST_DAYEYE_COMMAND") == "1" {
 		if err := run(t.Context(), os.Args[2:]); err != nil {
 			t.Fatal(err)
 		}
@@ -27,7 +27,7 @@ func TestCommand(t *testing.T) {
 	invoke := func(args ...string) []byte {
 		t.Helper()
 		cmd := exec.CommandContext(t.Context(), exe, append([]string{"-test.run=^TestCommand$"}, args...)...)
-		cmd.Env = append(os.Environ(), "TEST_APP_COMMAND=1")
+		cmd.Env = append(os.Environ(), "TEST_DAYEYE_COMMAND=1")
 		data, err := cmd.CombinedOutput()
 		if err != nil {
 			t.Fatal(string(data), err)
@@ -52,7 +52,7 @@ func TestCommand(t *testing.T) {
 	}
 	ts := httptest.NewServer(h)
 	defer ts.Close()
-	t.Setenv("APP_API_URL", ts.URL)
+	t.Setenv("DAYEYE_API_URL", ts.URL)
 	if !strings.Contains(string(invoke("cli", "system", "health", "--json")), `"ready": true`) {
 		t.Fatal("health CLI")
 	}

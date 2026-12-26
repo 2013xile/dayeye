@@ -2,9 +2,11 @@
 set -euo pipefail
 root=$PWD
 export CGO_ENABLED=0 GOWORK=off
-proxy=$(mktemp -d)
-scripts/local-core-proxy.sh "$proxy"
-export GOPROXY="file://$proxy,${GOPROXY:-https://proxy.golang.org,direct}" GONOSUMDB=github.com/2013xile/dayeye/core
+scripts/build-eye-release.sh
+proxy="$root/bin/eye-release/core-proxy"
+export DAYEYE_TEMPLATE_URL="file://$root/bin/eye-release"
+source scripts/core-env.sh
+use_core_proxy "$proxy"
 
 work=$(mktemp -d)
 echo "Release at $work"
@@ -18,7 +20,7 @@ for tpl in default crm;do
  if [ "$mode" = manual ];then
  git archive "HEAD:$src" | (mkdir "$work/$id" && cd "$work/$id" && tar -xf -)
  else
- (cd "$work" && "$root/bin/eye" new "$id" --template "$tpl")
+ (cd "$work" && XDG_CACHE_HOME="$work/cache" "$root/bin/eye" new "$id" --template "$tpl")
  fi
  cd "$work/$id"
  cmp "$root/LICENSE" LICENSE

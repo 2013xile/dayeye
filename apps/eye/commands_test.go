@@ -24,8 +24,8 @@ func sandbox(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("HOME", dir)
 	t.Setenv("AppData", dir)
-	t.Setenv("EYE_TOKEN", "")
-	t.Setenv("EYE_CLOUD", "")
+	t.Setenv("DAYEYE_TOKEN", "")
+	t.Setenv("DAYEYE_CLOUD", "")
 	keyring.MockInit()
 	t.Cleanup(keyring.MockRestore)
 }
@@ -124,8 +124,8 @@ func TestCloudHTTP(t *testing.T) {
 	if err != nil || out != "{\n  \"id\": \"app_x\"\n}\n" {
 		t.Fatal(out, err)
 	}
-	t.Setenv("EYE_CLOUD", server.URL+"/")
-	t.Setenv("EYE_TOKEN", "env-value")
+	t.Setenv("DAYEYE_CLOUD", server.URL+"/")
+	t.Setenv("DAYEYE_TOKEN", "env-value")
 	for args, want := range map[string]string{
 		"apps list":                              "demo",
 		"apps create --template crm --slug demo": "app_x",
@@ -141,7 +141,7 @@ func TestCloudHTTP(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "403") || !strings.Contains(err.Error(), "admin session required") {
 		t.Fatal(err)
 	}
-	t.Setenv("EYE_CLOUD", "http://127.0.0.1:1")
+	t.Setenv("DAYEYE_CLOUD", "http://127.0.0.1:1")
 	if _, err = eye(t, "cloud", "--control", server.URL, "--token", "-", "apps", "wake", "app_x"); err != nil {
 		t.Fatal(err)
 	}
@@ -176,9 +176,9 @@ func TestCredentials(t *testing.T) {
 		t.Fatal(err)
 	}
 	check("keychain")
-	t.Setenv("EYE_TOKEN", "env")
+	t.Setenv("DAYEYE_TOKEN", "env")
 	check("env")
-	t.Setenv("EYE_TOKEN", "")
+	t.Setenv("DAYEYE_TOKEN", "")
 	if err = saveToken(host, "updated"); err != nil {
 		t.Fatal(err)
 	}
@@ -197,19 +197,10 @@ func TestCredentials(t *testing.T) {
 	}
 }
 
-func TestEmbeddedTemplates(t *testing.T) {
+func TestVersion(t *testing.T) {
 	sandbox(t)
-	t.Chdir(t.TempDir())
-	if _, err := source("crm"); err != nil {
-		t.Skip("run scripts/build-eye.sh to bundle templates")
-	}
-	for _, args := range []string{"new --template crm first", "new second --template crm"} {
-		if _, err := eye(t, strings.Fields(args)...); err != nil {
-			t.Fatal(err)
-		}
-	}
 	v, err := eye(t, "version")
-	if err != nil || !strings.HasPrefix(v, fmt.Sprintf("eye %s %s %s\ndefault %s sha256:", version, runtime.GOOS, runtime.GOARCH, version)) {
+	if err != nil || v != fmt.Sprintf("eye %s %s/%s\n", version, runtime.GOOS, runtime.GOARCH) {
 		t.Fatal(v, err)
 	}
 	if short, err := eye(t, "-v"); err != nil || short != v {

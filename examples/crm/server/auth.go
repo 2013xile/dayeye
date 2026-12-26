@@ -43,7 +43,7 @@ func (a *app) status(ctx context.Context, _ *empty) (*response[SetupStatus], err
 	if e != nil && !db.IsNotFound(e) {
 		return nil, failure(500)
 	}
-	return ok(SetupStatus{a.sso.providers, a.demo, e != nil, name, os.Getenv("APP_CLOUD_URL"), os.Getenv("APP_CLOUD_ID")})
+	return ok(SetupStatus{a.sso.providers, a.demo, e != nil, name, os.Getenv("DAYEYE_CLOUD_URL"), os.Getenv("DAYEYE_CLOUD_ID")})
 }
 
 type setupInput struct{ Body Credentials }

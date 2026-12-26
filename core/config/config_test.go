@@ -20,7 +20,7 @@ func (s *settings) Validate() error {
 }
 func TestLoad(t *testing.T) {
 	t.Chdir(t.TempDir())
-	opts := Options{File: "config.toml", EnvFile: ".env", Prefix: "TEST_APP_"}
+	opts := Options{File: "config.toml", EnvFile: ".env", Prefix: "TEST_DAYEYE_"}
 	var defaults settings
 	defaults.DB.Port = 1
 	check := func(port int) {
@@ -41,21 +41,21 @@ func TestLoad(t *testing.T) {
 	opts.File = "config.yml"
 	write(opts.File, "debug: true\ndb:\n  port: 2")
 	check(2)
-	write(opts.EnvFile, "TEST_APP_DB_PORT=3\nTEST_APP_DATA_DIR=tmp")
+	write(opts.EnvFile, "TEST_DAYEYE_DB_PORT=3\nTEST_DAYEYE_DATA_DIR=tmp")
 	check(3)
-	t.Setenv("TEST_APP_DB_PORT", "4")
+	t.Setenv("TEST_DAYEYE_DB_PORT", "4")
 	check(4)
 	got, err := Load(defaults, opts)
 	if err != nil || got.DataDir != "tmp" {
 		t.Fatal(got, err)
 	}
 	for _, v := range []string{"0", "invalid"} {
-		t.Setenv("TEST_APP_DB_PORT", v)
+		t.Setenv("TEST_DAYEYE_DB_PORT", v)
 		if _, err := Load(defaults, opts); err == nil {
 			t.Fatal(v)
 		}
 	}
-	t.Setenv("TEST_APP_DB_PORT", "5")
+	t.Setenv("TEST_DAYEYE_DB_PORT", "5")
 	write(opts.File, "db: [")
 	if _, err := Load(defaults, opts); err == nil {
 		t.Fatal("invalid YAML")

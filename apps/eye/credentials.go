@@ -12,7 +12,7 @@ import (
 	"github.com/zalando/go-keyring"
 )
 
-var errNoToken = errors.New("run eye login first or set EYE_TOKEN")
+var errNoToken = errors.New("run eye login first or set DAYEYE_TOKEN")
 
 // Keep the existing macOS service and account names.
 func service(control string) string { return fmt.Sprintf("dayeye-%x", sha256.Sum256([]byte(control))) }
@@ -45,7 +45,7 @@ func credentials() (string, map[string]string, error) {
 }
 
 func loadToken(control string) (string, error) {
-	if token := os.Getenv("EYE_TOKEN"); token != "" {
+	if token := os.Getenv("DAYEYE_TOKEN"); token != "" {
 		return token, nil
 	}
 	if token, err := keyring.Get(service(control), "eye"); err == nil && token != "" {

@@ -16,7 +16,7 @@ if(db){sql("create schema "+schema);db.searchParams.set("search_path",schema)}
 const go="server/routes.go",ui="client/pages/auth.tsx"
 const read=f=>readFileSync(f,"utf8")
 const src=read(go),page=read(ui)
-const dev=spawn(process.env.EYE,["dev"],{env:{...process.env,APP_DEMO_MODE:"true",DATABASE_URL:db?.href||""},stdio:["ignore","pipe","pipe"]})
+const dev=spawn(process.env.EYE,["dev"],{env:{...process.env,DAYEYE_DEMO_MODE:"true",DATABASE_URL:db?.href||""},stdio:["ignore","pipe","pipe"]})
 const done=once(dev,"exit")
 let log=""
 for(const s of [dev.stdout,dev.stderr])s.on("data",b=>{log+=b;process.stdout.write(b)})

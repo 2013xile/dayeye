@@ -73,8 +73,8 @@ func watchTree(w *fsnotify.Watcher, root string) (bool, error) {
 }
 
 func dev(ctx context.Context) error {
-	if b, e := binding(); e == nil && b.Demo && os.Getenv("APP_DEMO_MODE") == "" {
-		os.Setenv("APP_DEMO_MODE", "true")
+	if b, e := binding(); e == nil && b.Demo && os.Getenv("DAYEYE_DEMO_MODE") == "" {
+		os.Setenv("DAYEYE_DEMO_MODE", "true")
 	}
 	if _, e := project(); e != nil {
 		return e
@@ -98,7 +98,7 @@ func dev(ctx context.Context) error {
 	if os.Getenv("DATABASE_URL") != "" {
 		fmt.Println("Using external database")
 	} else {
-		data := os.Getenv("APP_DATA_DIR")
+		data := os.Getenv("DAYEYE_DATA_DIR")
 		if data == "" {
 			data = "./data"
 		}
@@ -157,7 +157,7 @@ func dev(ctx context.Context) error {
 				return nil
 			}
 			backend.stop()
-			backend, e = start([]string{"APP_ADDR=127.0.0.1:8080", "APP_ORIGIN=http://127.0.0.1:5173"}, file)
+			backend, e = start([]string{"DAYEYE_ADDR=127.0.0.1:8080", "DAYEYE_ORIGIN=http://127.0.0.1:5173"}, file)
 			if e != nil {
 				return e
 			}
