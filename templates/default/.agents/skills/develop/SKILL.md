@@ -9,6 +9,10 @@ Use Dayeye Core v0.1.0 without workspace replacements. Register typed Huma opera
 
 Append a named migration in database/migrations. Inside Run, get the transaction with `d := db.From(ctx)`. Use `d.Schema().Create(ctx, name, func(t *db.Blueprint) { ... })` or `d.Schema().Alter` for schema changes. Bound every indexed string with `t.String("id").Length(64)`, match foreign key types and collations, and use `?` parameters with d.Exec. Avoid dialect-specific DDL. Run the SQLite tests before and after changing drivers.
 
+## Starter home and development guide
+
+Replace `client/pages/home.tsx` with the business dashboard and update its assertions in `tests/e2e.mjs`. The authenticated shell loads `client/dev/guide.tsx` only in development. Keep prompts in `client/dev/playbook.ts` and guide styles in `client/dev/guide.css`. Check the right-edge handle on another page, then confirm the production assets contain no guide strings.
+
 ## On-Demand Extensions
 
 Use the release proxy in README.md for unpublished modules. Install only the extensions the application needs. Keep credentials in the deployment environment, register exact HTTPS callbacks and run `go mod tidy` after adding imports.

@@ -1,11 +1,28 @@
+import { createServer as createViteServer } from "vite";
 import { chromium } from "playwright";
 import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, rmSync, mkdirSync } from "node:fs";
+import {
+  mkdtempSync,
+  rmSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { createServer } from "node:net";
 import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
+for (const file of readdirSync("web/dist/assets")) {
+  if (/\.(js|css)$/.test(file)) {
+    assert.doesNotMatch(
+      readFileSync("web/dist/assets/" + file, "utf8"),
+      /Dayeye Guide|dayeye:open-guide|Start Building|开始构建|edge-dock|guide-card|Read AGENTS\.md and|阅读 AGENTS\.md 与/,
+      "Development guide leaked into " + file,
+    );
+  }
+}
+
 const tmp = mkdtempSync(tmpdir() + "/dayeye-");
 const bin = tmp + "/app";
 const pg = process.argv.includes("--postgres") && process.env.TEST_DATABASE_URL;
@@ -15,12 +32,14 @@ execFileSync("go", ["build", "-o", bin, "."], {
   env: { ...process.env, CGO_ENABLED: "0", GOWORK: "off" },
 });
 const browser = await chromium.launch();
-async function scenario(width, test, demo = false) {
+async function scenario(width, test) {
   const probe = createServer().listen(0, "127.0.0.1");
   await once(probe, "listening");
   const addr = "127.0.0.1:" + probe.address().port;
   probe.close();
-  const url = "http://" + addr;
+  const backend = "http://" + addr;
+  let url = backend;
+  let vite;
   const schema = "dayeye_" + crypto.randomUUID().replaceAll("-", "");
   const u = pg ? new URL(pg) : null;
   const sql = (query) =>
@@ -47,7 +66,7 @@ async function scenario(width, test, demo = false) {
     viewport: { width, height: width === 390 ? 844 : 960 },
     locale: test === auth && width === 390 ? "en-US" : "zh-CN",
   });
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(test === guide ? 12000 : 6000);
   page.on("pageerror", console.error);
   let child;
   async function stop() {
@@ -56,14 +75,11 @@ async function scenario(width, test, demo = false) {
       await once(child, "exit");
     }
   }
-  async function restart(cloud = false) {
+  async function restart() {
     await stop();
     child = spawn(bin, [], {
       env: {
         ...process.env,
-        DAYEYE_DEMO_MODE: String(demo),
-        DAYEYE_CLOUD_ID: cloud ? "app_e2e01" : "",
-        DAYEYE_CLOUD_URL: cloud ? "https://console.example.org" : "",
         DAYEYE_ADDR: addr,
         DAYEYE_ORIGIN: url,
         DAYEYE_DATA_DIR: tmp + "/" + schema,
@@ -73,7 +89,7 @@ async function scenario(width, test, demo = false) {
     });
     for (let i = 0; i < 100; i++) {
       if (
-        await fetch(url + "/api/health")
+        await fetch(backend + "/api/health")
           .then((r) => r.ok)
           .catch(() => false)
       )
@@ -86,11 +102,20 @@ async function scenario(width, test, demo = false) {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({
       path: out + "/" + name + width + ".png",
-      fullPage: true,
+      fullPage: !(await page.locator("dialog[open]").isVisible()),
+      animations: "disabled",
     });
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   };
   try {
+    if (test === guide) {
+      vite = await createViteServer({
+        server: { port: 15173, strictPort: false, proxy: { "/api": backend } },
+        logLevel: "error",
+      });
+      await vite.listen();
+      url = "http://127.0.0.1:" + vite.httpServer.address().port;
+    }
     await restart();
     await page.goto(url);
     await test(page, shot, restart);
@@ -100,6 +125,7 @@ async function scenario(width, test, demo = false) {
     throw e;
   } finally {
     await page.close();
+    await vite?.close();
     await stop();
     if (pg) sql("drop schema " + schema + " cascade");
   }
@@ -114,99 +140,169 @@ async function sidebarLink(p, name) {
   await p.getByRole("link", { name, exact: true }).click();
 }
 
-async function quickStart(p, shot, cloud = false) {
-  const panel = p.getByRole("tabpanel");
-  const tabs = p.getByRole("tablist");
-  const copy = tabs.locator("..").getByRole("button");
+const slogan = "The right start for vibe coding business apps";
+const home = (p) => p.getByRole("heading", { name: slogan, exact: true });
+
+async function productionHome(p, en = false) {
+  await home(p).waitFor();
+  assert.deepEqual(
+    await p.locator(".bento-cell h2").allTextContents(),
+    en
+      ? [
+          "Full-Stack Single Binary",
+          "Modular Packages",
+          "Agent-Callable by Default",
+          "Multi-Database Ready",
+          "Admin Foundation",
+          "Agent-Ready Conventions",
+        ]
+      : [
+          "单文件全栈架构",
+          "按需装配的能力生态",
+          "原生支持 Agent 调用",
+          "多数据库支持",
+          "企业级后台底座",
+          "面向 Agent 的工程规范",
+        ],
+  );
+  const visuals = await p
+    .locator(".bento-visual")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()),
+    );
+  const tops = visuals.map((box) => box.top);
+  assert(visuals.every((box) => box.width === visuals[0].width));
+  assert.equal(tops.length, 6);
+  for (let i = 0; i < tops.length; i += 2) {
+    if (p.viewportSize().width === 390) assert(tops[i] < tops[i + 1]);
+    else assert.equal(tops[i], tops[i + 1]);
+  }
+  assert.equal(await p.locator(".edge-dock, dialog, .hero-start").count(), 0);
+  assert.equal(
+    await p
+      .getByRole("button", { name: /开始构建|Start Building|指南|GUIDE/ })
+      .count(),
+    0,
+  );
+  assert.equal(await p.locator("header button").count(), 1);
+}
+
+async function guide(p, shot) {
+  const mobile = p.viewportSize().width === 390;
+  const dock = p.locator(".edge-dock");
+  const drawer = p.getByRole("dialog", { name: "Dayeye Guide" });
+  const nav = drawer.getByRole("navigation");
+  const toc = drawer.locator(".drawer-mobile-toc");
+  const article = drawer.getByRole("article");
+  const search = drawer.getByRole("searchbox");
+  const hidden = { state: "hidden" };
+  await p.getByLabel("Language").waitFor();
+  assert.equal(await dock.count(), 0);
+  const data = {
+    displayName: "Ada",
+    email: "ada@example.org",
+    password: crypto.randomUUID(),
+  };
+  for (const path of ["setup", "session"]) {
+    const r = await p.request.post(new URL("/api/" + path, p.url()).href, {
+      data,
+      headers: { Origin: new URL(p.url()).origin },
+    });
+    assert(r.ok(), String(r.status()));
+  }
+  await p.reload();
+  await home(p).waitFor();
+  await dock.getByText("指南").waitFor();
+  assert.equal(await p.locator("header button").count(), 1);
+  assert(
+    await dock.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return (
+        style.backgroundColor ===
+          getComputedStyle(document.querySelector("main")).backgroundColor &&
+        style.color !== style.backgroundColor &&
+        style.borderLeftWidth === "1px" &&
+        style.borderRightWidth === "0px"
+      );
+    }),
+  );
+  assert.equal(await dock.locator("kbd").isVisible(), !mobile);
+  const box = await dock.boundingBox();
+  assert.equal(box.x + box.width, p.viewportSize().width);
+  if (mobile) assert.equal(box.y + box.height, p.viewportSize().height - 20);
+  else assert.equal(box.y + box.height / 2, p.viewportSize().height / 2);
+  await shot("dev");
+  await p.getByRole("button", { name: "开始构建" }).click();
+  await article.getByRole("heading", { name: "起步" }).waitFor();
   await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-  async function copied(button) {
+  await shot("start");
+  assert.equal((await drawer.boundingBox()).width, mobile ? 390 : 700);
+  await search.fill("no-such-chapter");
+  await article.getByText("无匹配项。").waitFor();
+  await search.press("?");
+  await drawer.waitFor();
+  await search.fill("PostgreSQL");
+  await article.getByRole("heading", { name: "数据库" }).waitFor();
+  assert.equal(await drawer.locator("nav button").count(), 1);
+  await search.fill("");
+  if (mobile) {
+    await nav.waitFor(hidden);
+    const before = await article.boundingBox();
+    await toc.click();
+    await nav.waitFor();
+    assert.equal((await article.boundingBox()).y, before.y);
+    assert((await nav.boundingBox()).y < before.y + 5);
+    await shot("chapters");
+    await drawer.locator(".drawer-head").click();
+    await nav.waitFor(hidden);
+    await search.fill("skills");
+    await nav.waitFor();
+    assert((await nav.getByRole("button").count()) > 1);
+  } else {
+    assert.equal((await nav.boundingBox()).width, 185);
+    assert.equal(await toc.isVisible(), false);
+  }
+  await nav.getByRole("button", { name: "认证与接入" }).click();
+  if (mobile) await nav.waitFor(hidden);
+  await article.getByRole("heading", { name: "认证与接入" }).waitFor();
+  await shot("guide");
+  assert(await article.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  for (const card of await article.locator(".guide-card").all()) {
+    const button = card.getByRole("button");
     await button.click();
     await button.getByText("已复制").waitFor();
-    return p.evaluate(() => navigator.clipboard.readText());
-  }
-  async function checkTab(name) {
-    const tab = p.getByRole("tab", { name, selected: true });
-    await tab.waitFor();
-    const bottom = (el) => el.getBoundingClientRect().bottom;
     assert.equal(
-      await tab.evaluate(bottom),
-      await tabs.locator("..").evaluate(bottom),
+      await p.evaluate(() => navigator.clipboard.readText()),
+      await card.locator("pre").textContent(),
     );
   }
-  await checkTab("Agent Prompt");
-  assert.equal(await p.locator(".mini-mod .bg-emerald-500").count(), 4);
-  const steps = await panel.locator("ol li").allTextContents();
-  assert.equal(steps.length, 4);
-  assert((await panel.locator("li code").count()) >= 4);
-  const prompt = await copied(copy);
+  await search.press("Escape");
+  await drawer.waitFor(hidden);
+  await dock.click();
+  await drawer.getByRole("button", { name: "关闭" }).click();
+  await drawer.waitFor(hidden);
+  await p.goto(new URL("/settings", p.url()).href);
+  await chooseLanguage(p, "English");
+  await dock.getByText("GUIDE").waitFor();
+  await p.keyboard.press("?");
+  await drawer.getByText("Dev only · stripped on build").waitFor();
+  if (mobile) await toc.click();
+  await nav.getByRole("button", { name: "Build & Ship" }).click();
+  await p.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
+  });
+  await article.getByRole("button", { name: "Copy" }).first().click();
+  await article.getByText("Copied").waitFor();
   assert.equal(
-    prompt,
-    (await panel.locator("p").textContent()) +
-      "\n\n" +
-      steps.map((s, i) => i + 1 + ". " + s).join("\n"),
+    await p.evaluate(() => navigator.clipboard.readText()),
+    "eye dev\ngo run . cli --help\neye build",
   );
-  assert(!prompt.includes("`"));
-  const commands = cloud
-    ? [
-        'command -v eye >/dev/null || ( mkdir -p "$HOME/.local/bin" && install -m 755 "$HOME/Downloads/eye" "$HOME/.local/bin/eye" )',
-        'export PATH="$HOME/.local/bin:$PATH" && eye version',
-        "eye login https://console.example.org",
-        "eye pull app_e2e01 ./my-app && cd my-app && eye dev",
-        "eye deploy && eye logs",
-        "eye build",
-      ]
-    : ["pnpm install --frozen-lockfile", "CGO_ENABLED=0 go run .", "pnpm dev"];
-  if (cloud) {
-    assert.match(prompt, /安装 Eye CLI.*SHA-256.*~\/Downloads\/eye.*PATH/);
-    assert.equal(
-      await panel.getByRole("link").getAttribute("href"),
-      "https://console.example.org",
-    );
-    assert(prompt.includes(commands[2]));
-    assert(prompt.includes("eye pull app_e2e01 ./my-app"));
-  } else {
-    assert(!prompt.includes("eye pull"));
-    assert(prompt.includes(commands[0]));
-  }
-  await p.getByRole("tab", { name: "CLI" }).click();
-  await checkTab("CLI");
-  const comments = await panel.locator("p").allTextContents();
-  assert.equal(comments.length, commands.length);
-  if (cloud) {
-    assert.match(
-      comments[0],
-      /安装 Eye CLI.*https:\/\/console.example.org.*SHA-256/,
-    );
-    assert.equal(
-      await panel.getByRole("link").getAttribute("href"),
-      "https://console.example.org",
-    );
-  }
-  assert.equal(await panel.getByRole("button").count(), commands.length);
-  for (const [i, cmd] of commands.entries()) {
-    assert(comments[i].startsWith("# " + (i + 1) + ". "));
-    const bar = panel.locator("code").nth(i);
-    assert.equal(await bar.textContent(), "$" + cmd);
-    assert.equal(await copied(panel.getByRole("button").nth(i)), cmd);
-  }
-  assert.equal(
-    await copied(copy),
-    commands.map((cmd, i) => comments[i] + "\n" + cmd).join("\n\n"),
-  );
-  if (cloud && p.viewportSize().width === 390)
-    assert(
-      await panel
-        .locator("code")
-        .nth(1)
-        .evaluate(
-          (el) =>
-            el.scrollWidth > el.clientWidth &&
-            getComputedStyle(el).overflowX === "auto",
-        ),
-    );
-  await shot(cloud ? "cloud-cli" : "cli");
-  await p.getByRole("tab", { name: "Agent Prompt" }).click();
-  await checkTab("Agent Prompt");
+  if (mobile) await p.keyboard.press("Escape");
+  else await p.mouse.click(50, 50);
+  await drawer.waitFor(hidden);
+  await sidebarLink(p, "Back to app");
+  await p.getByRole("button", { name: "Start Building" }).click();
+  await drawer.waitFor();
 }
 
 async function chooseLanguage(p, name) {
@@ -287,6 +383,8 @@ async function settings(p, shot) {
   assert.equal(await language.innerText(), "English");
   await sidebarLink(p, "Back to app");
   await p.locator("header").getByText("Home", { exact: true }).waitFor();
+  await productionHome(p, true);
+  await shot("english");
   await openSidebar(p);
   await account.click();
   await menu.getByRole("menuitem", { name: "Settings" }).click();
@@ -335,7 +433,7 @@ async function settings(p, shot) {
   await sidebarLink(p, "通用");
   await language.waitFor();
   await sidebarLink(p, "返回应用");
-  await p.getByText("Agent Prompt").waitFor();
+  await home(p).waitFor();
 }
 
 async function auth(p, shot, restart) {
@@ -372,37 +470,47 @@ async function auth(p, shot, restart) {
     await field("email").fill("ada@example.org");
     await field("password").fill(pass);
     await key("Enter");
-    await p.getByText("Agent Prompt").waitFor();
+    await home(p).waitFor();
   };
   await signIn();
   await p.reload();
-  await p.getByText("Agent Prompt").waitFor();
+  await home(p).waitFor();
   assert.equal(
     (await (await p.request.get(new URL("/api/me", p.url()).href)).json())
       .displayName,
     "Ada",
   );
   await shot("home");
-  await quickStart(p, shot);
+  await productionHome(p);
   await settings(p, shot);
   await openSidebar(p);
   await p.locator("#account").press("Enter");
   await key("ArrowDown");
   await key("Enter");
   await login.waitFor();
-  assert.equal(await p.getByRole("button", { name: /GitHub|Google/ }).count(), 0);
-  await restart(true);
+  assert.equal(
+    await p.getByRole("button", { name: /GitHub|Google/ }).count(),
+    0,
+  );
+  await restart();
   await p.reload();
   await login.waitFor();
-  assert.equal(await p.getByRole("button", { name: /GitHub|Google/ }).count(), 0);
+  assert.equal(
+    await p.getByRole("button", { name: /GitHub|Google/ }).count(),
+    0,
+  );
   const setup = await p.request.get(new URL("/api/setup", p.url()).href);
-  assert.equal("providers" in (await setup.json()), false);
+  assert.deepEqual(await setup.json(), {
+    needsSetup: false,
+    appName: "Ada Workspace",
+  });
   await signIn();
-  await quickStart(p, shot, true);
+  await productionHome(p);
 }
 try {
   for (const width of [1440, 390]) {
     await scenario(width, auth);
+    await scenario(width, guide);
   }
 } finally {
   await browser.close();

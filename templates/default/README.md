@@ -6,6 +6,8 @@ This standalone application uses Go, React and TypeScript. Use Go 1.27.5, Node.j
 
 Install dependencies with `pnpm install --frozen-lockfile`. In separate terminals at the project root, run `CGO_ENABLED=0 go run .` and `pnpm dev`. Open [the application](http://127.0.0.1:5173) and create your first administrator. Press Ctrl+C in both terminals to stop.
 
+After signing in, explore the six examples on Home. During development, click **Start Building**, use the **GUIDE** handle on any signed-in page or press `?` to search Dayeye Guide. Copy a prompt for your coding agent and press Esc to close the guide. Replace `client/pages/home.tsx` with your own dashboard whenever you're ready. The guide stays in the app shell until you build with `pnpm build` or `eye build`, which excludes it from the executable.
+
 If the default ports are busy, update `DAYEYE_ADDR` and the port and proxy in `vite.config.ts`. Set `DAYEYE_ORIGIN` to the origin the browser uses.
 
 ## Build a standalone executable
@@ -50,7 +52,7 @@ CGO_ENABLED=0 go vet ./...
 pnpm typecheck && pnpm build && pnpm test:e2e
 ```
 
-Tests use temporary SQLite storage. Screenshots go to `test-results/`.
+Browser tests cover the built executable and the Vite development server at desktop and mobile widths. Tests use temporary SQLite storage. Screenshots go to `test-results/`.
 
 ## License
 

@@ -8,8 +8,6 @@ import { api, ApiError, useLocale } from "../lib";
 export type Setup = {
   needsSetup: boolean;
   appName: string;
-  cloudURL: string;
-  appID: string;
 };
 type Data = {
   appName: string;

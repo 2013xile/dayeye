@@ -1,7 +1,9 @@
 package server
 
 import (
+	"encoding/json"
 	"go.laravel.com/db"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -39,8 +41,10 @@ func testServer(t *testing.T, url string) (*db.DB, http.Handler) {
 func TestPasswordOnly(t *testing.T) {
 	_, h := testServer(t, testURL(t))
 	status := expect(t, h, "GET", "setup", "", nil, 200)
-	if strings.Contains(status.Body.String(), "providers") {
-		t.Fatal("unexpected providers")
+	var fields map[string]any
+	check(t, json.Unmarshal(status.Body.Bytes(), &fields))
+	if !maps.Equal(fields, map[string]any{"needsSetup": true, "appName": ""}) {
+		t.Fatalf("unexpected setup response: %v", fields)
 	}
 	for _, path := range []string{"/oauth/github/start", "/oauth/google/callback", "/oauth/oidc/start"} {
 		w := httptest.NewRecorder()

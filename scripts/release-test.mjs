@@ -157,7 +157,13 @@ async function verify(name, pg) {
         await p.locator("[name=password]").fill(pass);
         await p.getByRole("button", { name: "登录", exact: true }).click();
       }
-      await p.getByText("Agent Prompt").waitFor();
+      await p
+        .getByRole("heading", {
+          name: "The right start for vibe coding business apps",
+          exact: true,
+        })
+        .waitFor();
+      assert.equal(await p.locator(".bento-cell").count(), 6);
       await p.goto(base + "/unknown");
       await p.getByText(/页面不存在/).waitFor();
     }

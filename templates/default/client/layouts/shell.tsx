@@ -9,10 +9,12 @@ import {
   LogOut,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useState, useRef, type ReactNode } from "react";
+import { lazy, Suspense, useState, useRef, type ReactNode } from "react";
 import { Button } from "../components/ui/button";
 import { api, type User, useLocale } from "../lib";
 import logo from "../dayeye-logo.svg?raw";
+const Guide = import.meta.env.DEV ? lazy(() => import("../dev/guide")) : null;
+
 export function Brand({ name }: { name: string }) {
   return (
     <a href="/" className="brand-lockup text-base min-w-0">
@@ -252,7 +254,14 @@ export function Shell({
           </Button>
           <span className="border-l pl-3 mr-auto">{title}</span>
         </header>
-        {children}
+        {Guide ? (
+          <Suspense fallback={null}>
+            {children}
+            <Guide />
+          </Suspense>
+        ) : (
+          children
+        )}
       </main>
     </div>
   );

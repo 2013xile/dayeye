@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist-mono";
+@source not "./dev";
 
 :root {
   --background: oklch(1 0 0);
@@ -159,53 +160,6 @@ body {
 .kpi-card.is-active {
   border-color: var(--foreground) !important;
 }
-/* Vercel / Linear unified hairline Bento Grid (square Mono corners) */
-.bento-frame {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--border);
-  gap: 1px;
-}
-@media (max-width: 768px) {
-  .bento-frame {
-    grid-template-columns: 1fr;
-  }
-}
-.bento-cell {
-  background: var(--card);
-  padding: 22px 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
-  transition: background-color 0.15s ease;
-}
-.bento-cell:hover {
-  background: color-mix(in oklab, var(--muted) 32%, var(--card));
-}
-.bento-visual {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: color-mix(in oklab, var(--muted) 42%, var(--background));
-  padding: 12px;
-  font-size: 12px;
-}
-.mini-mod {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border: 1px solid var(--border);
-  background: var(--background);
-  border-radius: var(--radius);
-  padding: 7px 10px;
-  font-size: 11.5px;
-  font-weight: 500;
-}
-/* Pure monochrome Meta/Polymarket-style brand lockup (no heavy box!) */
 .brand-lockup {
   display: inline-flex;
   align-items: center;
@@ -216,13 +170,6 @@ body {
 .brand-wordmark {
   font-weight: 600;
   letter-spacing: -0.025em;
-}
-.landing-hero-glow {
-  background: radial-gradient(
-    60% 55% at 50% 0%,
-    color-mix(in oklab, var(--foreground) 3%, transparent) 0%,
-    transparent 100%
-  );
 }
 @layer base {
   * {
@@ -258,14 +205,153 @@ body {
     font-size: 12px;
   }
 }
-@media (max-width: 640px) {
+
+.starter-home {
+  --emerald: #059669;
+  --muted: oklch(0.968 0 0);
+  --muted-foreground: oklch(0.52 0 0);
+  --border: oklch(0.915 0 0);
+  padding: 48px 36px 60px;
+  background: radial-gradient(
+    60% 45% at 50% 0%,
+    color-mix(in oklab, var(--foreground) 3%, transparent),
+    transparent
+  );
+}
+.dark .starter-home {
+  --emerald: #34d399;
+  --card: oklch(0.195 0 0);
+  --muted: oklch(0.255 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --border: oklch(1 0 0 / 11%);
+}
+.hero-pillars span:nth-child(even) {
+  color: var(--muted-foreground);
+  opacity: 0.45;
+}
+.bento-frame {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--border);
+  background: var(--border);
+  gap: 1px;
+}
+.bento-cell {
+  min-width: 0;
+  background: var(--card);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 16px;
+  transition: background-color 0.15s ease;
+}
+.bento-cell:hover {
+  background: color-mix(in oklab, var(--muted) 30%, var(--card));
+}
+.cell-head {
+  min-height: 44px;
+}
+.bento-visual {
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--muted) 42%, var(--background));
+  padding: 12px;
+  font-size: 11.5px;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.bento-visual .ok-text {
+  color: var(--emerald);
+}
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.mini-box,
+.mini-mod,
+.mini-row {
+  border: 1px solid var(--border);
+  background: var(--background);
+  padding: 7px 9px;
+  font-size: 11px;
+}
+.mini-box {
+  line-height: 1.4;
+}
+.mini-box small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted-foreground);
+}
+.mini-mod,
+.mini-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mini-row {
+  padding: 6px 10px;
+}
+.mini-mod {
+  font-weight: 500;
+}
+.mini-mod.dashed {
+  border-style: dashed;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.bento-visual > .mini-mod {
+  font-size: 10.5px;
+}
+.bento-visual > .mini-mod,
+.grid-cols-2 > .mini-mod {
+  padding-block: 6px;
+}
+.bento-visual > .dashed,
+.grid-cols-2 > .dashed {
+  background: color-mix(in oklab, var(--background) 80%, transparent);
+}
+.mini-mod .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald);
+  flex-shrink: 0;
+}
+.dashed .dot {
+  background: transparent;
+  border: 1px solid currentColor;
+}
+@layer components {
+  .wireframe .bar {
+    height: 6px;
+    background: color-mix(in oklab, var(--foreground) 14%, transparent);
+  }
+}
+@media (width > 920px) {
+  /* Keep paired headings aligned when either subtitle wraps. */
   .bento-cell {
-    padding: 16px;
+    display: grid;
+    grid-row: span 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    align-items: start;
   }
-  .mini-mod {
-    padding: 6px;
+}
+@media (max-width: 920px) {
+  .starter-home {
+    padding: 28px 16px 40px;
   }
-  .bento-visual {
-    padding: 8px;
+  .bento-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .mini-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
