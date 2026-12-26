@@ -3,13 +3,14 @@ package server
 import (
 	"context"
 	"crypto/rand"
-	"example.com/dayeye-app/database/migrations"
 	"fmt"
-	database "github.com/2013xile/dayeye/core/db"
-	"go.laravel.com/db"
 	"net/url"
 	"os"
 	"testing"
+
+	"example.com/dayeye-app/database/migrations"
+	database "github.com/2013xile/dayeye/core/db"
+	"go.laravel.com/db"
 )
 
 func check(t *testing.T, err error) {
@@ -30,11 +31,19 @@ func testURL(t *testing.T) string {
 	name := fmt.Sprintf("test_%x", []byte(rand.Text()))
 	_, e = d.Exec(t.Context(), "CREATE SCHEMA "+name)
 	check(t, e)
+	drop := "DROP SCHEMA " + name
+	if d.Dialect() == db.Postgres {
+		drop += " CASCADE"
+	}
 	t.Cleanup(func() {
 		defer d.Close()
-		_, e := d.Exec(context.Background(), "DROP SCHEMA "+name+" CASCADE")
+		_, e := d.Exec(context.Background(), drop)
 		check(t, e)
 	})
+	if d.Dialect() == db.MySQL {
+		u.Path = "/" + name
+		return u.String()
+	}
 	q := u.Query()
 	q.Set("search_path", name)
 	u.RawQuery = q.Encode()
@@ -53,6 +62,8 @@ func TestDrivers(t *testing.T) {
 	q := "select sqlite_version()"
 	if d.Dialect() == db.Postgres {
 		q = "show server_version"
+	} else if d.Dialect() == db.MySQL {
+		q = "SELECT VERSION()"
 	}
 	v, e := d.SelectOne[string](ctx, q)
 	check(t, e)

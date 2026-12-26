@@ -58,7 +58,7 @@ CGO_ENABLED=0 go vet ./...
 pnpm typecheck && pnpm build && pnpm test:e2e
 ```
 
-Tests use temporary SQLite storage by default. Set `TEST_DATABASE_URL` to a PostgreSQL test database with permission to create schemas and rerun the Go and browser tests. The PostgreSQL browser tests require `psql`. Screenshots go to `test-results/`.
+Tests use temporary SQLite storage by default. Set `TEST_DATABASE_URL` to a PostgreSQL test database with permission to create schemas and rerun the Go and browser tests. The PostgreSQL browser tests require `psql`. For MySQL 8, set `TEST_DATABASE_URL` to a dedicated `mysql://` test account with permission to create and drop test databases and run the Go tests. Clear the variable before running browser tests. Screenshots go to `test-results/`.
 
 ## License
 

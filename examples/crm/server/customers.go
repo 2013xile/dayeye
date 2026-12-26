@@ -95,7 +95,7 @@ func (a *app) customers(ctx context.Context, in *listInput) (*response[customerP
 	default:
 		return nil, failure(422, "due")
 	}
-	items, e := a.d.Select[Customer](ctx, projection+where+" ORDER BY next_follow_up_on ASC NULLS LAST,id LIMIT ? OFFSET ?", append(args, limit+1, offset)...)
+	items, e := a.d.Select[Customer](ctx, projection+where+" ORDER BY next_follow_up_on IS NULL,next_follow_up_on,id LIMIT ? OFFSET ?", append(args, limit+1, offset)...)
 	if e != nil {
 		return nil, failure(500)
 	}
