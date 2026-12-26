@@ -110,11 +110,12 @@ eye cloud apps info INSTANCE_ID --json
 eye cloud apps check-slug --slug my-app
 eye cloud apps secrets INSTANCE_ID
 eye cloud apps set-secret INSTANCE_ID --body-file -
+eye cloud apps import-secrets INSTANCE_ID --body-file -
 eye cloud apps delete-secret INSTANCE_ID API_KEY
 eye cloud admin overview --help
 ```
 
-If the service requires email verification, verify a new email account before creating an instance. Check `expiresAt` in the app details and pull before the preview expires (seven days by default). Setting or deleting a secret restarts a running instance. Supply a JSON object with `key` and `value` on standard input to the command above, ending with EOF. Secret listings contain names and update times only.
+If the service requires email verification, verify a new email account before creating an instance. Check `expiresAt` in the app details and pull before the preview expires (seven days by default). Setting or deleting a secret restarts a running instance. Supply a JSON object with `key` and `value` to `set-secret` on standard input, ending with EOF. For `import-secrets`, wrap an array of those objects in a `variables` field. A batch is saved in a single transaction and restarts a running instance once. Secret listings contain names and update times only.
 
 Use `--control URL` to override the control address for one command. Eye checks `DAYEYE_TOKEN` first, then the system keyring and finally `dayeye/credentials.json` in the user configuration directory. When the keyring is unavailable, login saves a plaintext fallback with mode 0600. After upgrading from Linux keyctl, run `eye login` again. Prefer `DAYEYE_TOKEN` for CI or `--token -` to read a one-off override from stdin. Literal flag values can appear in shell history and process listings. Use `--body-file` for sensitive JSON fields. The device token does not confer administrator privileges or replace endpoints' cookie requirements.
 
