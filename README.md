@@ -59,8 +59,10 @@ Both applications start with email and password sign-in and SQLite. To add [GitH
 go get github.com/2013xile/dayeye/packages/sso@v0.1.0
 go get github.com/2013xile/dayeye/packages/mail@v0.1.0
 go get github.com/2013xile/dayeye/packages/verify@v0.1.0
-go get github.com/2013xile/dayeye/packages/mfa@v0.1.0
+go get github.com/2013xile/dayeye/packages/mfa/totp@v0.1.0
 ```
+
+The MFA module includes `packages/mfa` for encryption, recovery codes and the shared schema, and `packages/mfa/totp` for authenticator enrollment and verification.
 
 See the [starter guide](templates/default/.agents/skills/develop/SKILL.md#on-demand-extensions) for wiring and database drivers. The proxy includes Core and all four extensions, each with its own license and notices.
 

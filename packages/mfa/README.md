@@ -1,11 +1,16 @@
 # Dayeye MFA
 
-Optional TOTP and recovery codes for Go 1.27.5 with `go.laravel.com/db`. Use the matching release proxy and run `go get github.com/2013xile/dayeye/packages/mfa@v0.1.0`. Append `mfa.Migration()` or create `mfa_factors` using `mfa.FactorsTable` in your migration.
+Use Go 1.27.5 with `go.laravel.com/db` and the matching Eye release proxy. Run `go get github.com/2013xile/dayeye/packages/mfa/totp@v0.1.0` for authenticator apps. Both packages ship in the same module.
+
+- Import `github.com/2013xile/dayeye/packages/mfa` for encryption, recovery codes, `mfa.ErrInvalid` and the shared schema.
+- Import `github.com/2013xile/dayeye/packages/mfa/totp` for TOTP verification, QR codes and `totp.Store`.
+
+Append `mfa.Migration()` or create `mfa_factors` using `mfa.FactorsTable` in your migration. The primary key is `(subject_id, kind)`. The store manages only rows with `kind = 'totp'`. If you already applied the earlier single-column schema, migrate its primary key before using the new store. The migration name is unchanged.
 
 ```go
 aead, err := mfa.NewAEAD(key)
 if err != nil { return err }
-store, err := mfa.NewStore(d, aead, "Example")
+store, err := totp.NewStore(d, aead, "Example")
 if err != nil { return err }
 setup, err := store.BeginSetup(ctx, "admin:"+id, email)
 if err != nil { return err }
@@ -14,11 +19,11 @@ if err != nil { return err }
 codes, err := store.ConfirmSetup(ctx, "admin:"+id, code)
 ```
 
-Keep the random 32-byte AES key outside the database and back it up separately. Use stable, namespaced subject IDs of up to 128 characters. Setup replaces only pending factors. Protect setup and disable with authenticated sessions. Require fresh credentials and a valid second factor before calling `Disable`. Never log setup data or codes.
+Keep the random 32-byte AES key outside the database and back it up separately. Use stable, namespaced subject IDs of up to 128 characters. Setup replaces only pending TOTP secrets. Protect setup and disable with authenticated sessions. Require fresh credentials and a valid second factor before calling `Disable`. Never log setup data or codes.
 
-Use `Status` to decide whether to issue a short-lived challenge after password login. Rate limit attempts and call `method, ok, err := store.Verify(ctx, subjectID, code)`. Issue a full session only on success. The method is `totp` or `recovery`. Pass a transaction context from the same pool to commit verification and challenge consumption together.
+Use `store.Status` to decide whether to issue a short-lived challenge after password login. Rate limit attempts and call `method, ok, err := store.Verify(ctx, subjectID, code)`. Issue a full session only on success. The method is `totp` or `recovery`. Pass a transaction context from the same pool to commit verification and challenge consumption together.
 
-The primitives work independently. `GenerateSecret`, `URI` and `QRSvg` support offline provisioning. `VerifyTOTP` implements RFC 6238 with SHA-1, six digits, a 30-second period and one step of skew in either direction. Keep codes as strings. Persist the accepted step atomically. `GenerateRecoveryCodes(0)` returns eight plaintext codes and salted SHA-256 hashes. Store only the hashes and atomically replace them with the remaining list after `ConsumeRecoveryCode` succeeds.
+The primitives work independently. `totp.GenerateSecret`, `totp.URI` and `totp.QRSvg` support offline provisioning. `totp.Verify` implements RFC 6238 with SHA-1, six digits, a 30-second period and one step of skew in either direction. Keep codes as strings. Persist the accepted step atomically. `mfa.GenerateRecoveryCodes(0)` returns eight plaintext codes and salted SHA-256 hashes. Store only the hashes and atomically replace them with the remaining list after `mfa.ConsumeRecoveryCode` succeeds.
 
 ## Test and redistribute
 

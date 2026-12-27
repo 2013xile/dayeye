@@ -9,7 +9,7 @@ import (
 func FactorsTable(t *db.Blueprint) {
 	t.Charset("utf8mb4")
 	t.Collation("utf8mb4_bin")
-	t.String("subject_id").Length(128).Primary()
+	t.String("subject_id").Length(128)
 	t.String("kind").Length(32).Default("totp")
 	t.Binary("secret_ciphertext")
 	t.Integer("enabled").Default(0)
@@ -17,6 +17,7 @@ func FactorsTable(t *db.Blueprint) {
 	t.Text("recovery_hashes").Nullable()
 	t.BigInteger("created_at")
 	t.BigInteger("updated_at")
+	t.Primary("subject_id", "kind")
 }
 
 func Migration() db.Migration {
