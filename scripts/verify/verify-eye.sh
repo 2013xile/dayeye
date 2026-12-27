@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")/../.."
 root=$(pwd)
 export CGO_ENABLED=0 GOWORK=off EYE="$root/bin/eye"
 scripts/build-eye-release.sh
@@ -61,7 +62,7 @@ if "$EYE" build >log 2>&1;then exit 1;fi
 grep 'missing web/dist/index.html' log
 sha256sum -c previous
 cd ../trade
-cp "$root/scripts/cli-dev.mjs" .
+cp "$root/scripts/verify/cli-dev.mjs" .
 TEST_DATABASE_URL= node cli-dev.mjs
 
 arch=amd64
@@ -69,7 +70,7 @@ if [ "$(go env GOARCH)" = amd64 ];then arch=arm64;fi
 "$EYE" build --os linux --arch "$arch"
 go version -m bin/trade | grep "GOARCH=$arch"
 if [[ -n ${TEST_DATABASE_URL:-} ]]; then
-  "$root/scripts/test-drivers.sh" "$PWD"
+  "$root/scripts/verify/test-drivers.sh" "$PWD"
   node cli-dev.mjs
 fi
 echo "E01–E04 OK"

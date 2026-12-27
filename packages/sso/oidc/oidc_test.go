@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/2013xile/dayeye/packages/sso"
+	"github.com/coreos/go-oidc/v3/oidc"
 	"github.com/go-jose/go-jose/v4"
 	"golang.org/x/oauth2"
 )
@@ -118,5 +119,31 @@ func TestDiscoveryAndFlow(t *testing.T) {
 				t.Fatal("replayed")
 			}
 		})
+	}
+}
+
+func TestNewStatic(t *testing.T) {
+	const issuer = "https://id.example.org"
+	metadata := oidc.ProviderConfig{
+		IssuerURL: issuer,
+		AuthURL:   issuer + "/authorize",
+		TokenURL:  issuer + "/token",
+		JWKSURL:   issuer + "/keys",
+	}
+	cfg := Config{ClientID: "client"}
+	p, err := NewStatic(metadata, cfg, oauth2.AuthStyleInHeader)
+	if err != nil || p.client.Config.Endpoint.AuthStyle != oauth2.AuthStyleInHeader {
+		t.Fatal("static metadata without UserInfo", err)
+	}
+	if _, err := NewStatic(metadata, Config{}, oauth2.AuthStyleAutoDetect); !errors.Is(err, sso.ErrIdentity) {
+		t.Fatal("empty client ID", err)
+	}
+	for _, field := range []*string{&metadata.IssuerURL, &metadata.AuthURL, &metadata.TokenURL, &metadata.JWKSURL, &metadata.UserInfoURL} {
+		original := *field
+		*field = "http://id.example.org"
+		if _, err := NewStatic(metadata, cfg, oauth2.AuthStyleAutoDetect); !errors.Is(err, sso.ErrIdentity) {
+			t.Errorf("accepted insecure endpoint in %+v", metadata)
+		}
+		*field = original
 	}
 }

@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 const work = process.cwd();
 if (!existsSync(work + "/core-proxy")) {
   execFileSync(
-    fileURLToPath(new URL("./local-core-proxy.sh", import.meta.url)),
+    fileURLToPath(new URL("../local-core-proxy.sh", import.meta.url)),
     [work + "/core-proxy"],
   );
 }
@@ -19,7 +19,7 @@ Object.assign(
     execFileSync(
       "bash",
       [
-        fileURLToPath(new URL("./core-env.sh", import.meta.url)),
+        fileURLToPath(new URL("../core-env.sh", import.meta.url)),
         work + "/core-proxy",
       ],
       { encoding: "utf8" },

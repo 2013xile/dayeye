@@ -135,14 +135,14 @@ for module in core packages/sso packages/mail packages/verify apps; do
     GOWORK=off CGO_ENABLED=0 go test -count=1 ./... &&
     GOWORK=off CGO_ENABLED=1 go test -race -count=1 ./...)
 done
-scripts/verify.sh templates/default
-scripts/verify.sh examples/crm
-scripts/verify-eye.sh
+scripts/verify/verify.sh templates/default
+scripts/verify/verify.sh examples/crm
+scripts/verify/verify-eye.sh
 ```
 
 The application checks run SQLite first. They add optional drivers to disposable copies for MySQL grammar checks and, with the test URLs set, full Go tests on both engines and PostgreSQL browser checks. The CLI tests need ports 5173, 8080 and 19082.
 
-To test standalone delivery, run `scripts/release.sh` from a clean checkout. From the release directory printed by the script, run `node /path/to/dayeye/scripts/release-test.mjs`. This requires GNU time, gzip, Bubblewrap, sqlite3, psql, pg_dump, Playwright Chromium and local port 19085.
+To test standalone delivery, run `scripts/verify/release.sh` from a clean checkout. From the release directory printed by the script, run `node /path/to/dayeye/scripts/verify/release-test.mjs`. This requires GNU time, gzip, Bubblewrap, sqlite3, psql, pg_dump, Playwright Chromium and local port 19085.
 
 ## License
 

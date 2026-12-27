@@ -8,19 +8,19 @@ Register an exact callback URL for each provider. Load client IDs and secrets fr
 
 ```go
 githubCfg := github.Config{ClientID: githubID, ClientSecret: githubSecret, RedirectURL: origin + "/oauth/github/callback"}
-googleCfg := oidc.Config{ClientID: googleID, ClientSecret: googleSecret, RedirectURL: origin + "/oauth/google/callback"}
+googleCfg := sso.OAuthConfig{ClientID: googleID, ClientSecret: googleSecret, RedirectURL: origin + "/oauth/google/callback"}
 manager := &sso.Manager{
     Secure: true,
     Providers: map[string]sso.Provider{
         "github": github.New(githubCfg),
-        "google": oidc.NewGoogle(googleCfg),
+        "google": google.New(googleCfg),
     },
 }
 ```
 
-Import `github.com/2013xile/dayeye/packages/sso/github` for GitHub and `github.com/2013xile/dayeye/packages/sso/oidc` for OIDC. Both configs accept an optional HTTPClient and Scopes. GitHub defaults to `read:user user:email` and requires a verified primary address. OIDC defaults to `openid email` and always includes `openid`. Custom scopes replace the defaults.
+Import `github.com/2013xile/dayeye/packages/sso/github` for GitHub and `github.com/2013xile/dayeye/packages/sso/google` for Google. Register Google only when the client ID is configured. Both configs accept an optional HTTPClient and Scopes. GitHub defaults to `read:user user:email` and requires a verified primary address. OIDC defaults to `openid email` and always includes `openid`. Custom scopes replace the defaults.
 
-For discovery, use `provider, err := oidc.New(ctx, issuer, cfg)` and handle startup errors before registering the provider. Use `oidc.GoogleIssuer` for Google discovery. The static Google helper skips discovery and uses the same verifier. The discovery context may be canceled after construction. Keep the HTTP client available for key rotation. Configure issuers such as Okta, Keycloak, tenant-specific Microsoft Entra or Feishu to provide a signed ID token with a nonce and a verified email in the token or matching UserInfo response. Check the issuer's claim and scope support before enabling it.
+For other OpenID Connect providers, import `github.com/2013xile/dayeye/packages/sso/oidc`. For discovery, use `provider, err := oidc.New(ctx, issuer, cfg)` and handle startup errors before registering the provider. For trusted static metadata, pass a `ProviderConfig` from `github.com/coreos/go-oidc/v3/oidc` to `oidc.NewStatic(metadata, cfg, authStyle)`. Supply the issuer, authorization, token and JWKS URLs. UserInfo is optional. Both constructors verify ID tokens. `google.New` uses static metadata. Use `google.Issuer` for Google discovery. The discovery context may be canceled after construction. Keep the HTTP client available for key rotation. Configure issuers such as Okta, Keycloak, tenant-specific Microsoft Entra or Feishu to provide a signed ID token with a nonce and a verified email in the token or matching UserInfo response. Check the issuer's claim and scope support before enabling it.
 
 ## Handle sign-in
 

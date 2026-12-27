@@ -14,8 +14,6 @@ import (
 	"golang.org/x/oauth2"
 )
 
-const GoogleIssuer = "https://accounts.google.com"
-
 type Config = sso.OAuthConfig
 
 type Provider struct {
@@ -30,9 +28,18 @@ func secureEndpoint(raw string) bool {
 	return err == nil && u.Hostname() != "" && u.User == nil && u.Fragment == "" && (u.Scheme == "https" || u.Scheme == "http" && net.ParseIP(u.Hostname()).IsLoopback())
 }
 
+func validIssuer(issuer string) bool {
+	return secureEndpoint(issuer) && !strings.Contains(issuer, "?")
+}
+
+func validEndpoints(m oidc.ProviderConfig) bool {
+	return secureEndpoint(m.AuthURL) && secureEndpoint(m.TokenURL) &&
+		secureEndpoint(m.JWKSURL) && (m.UserInfoURL == "" || secureEndpoint(m.UserInfoURL))
+}
+
 // New discovers a trusted issuer once at startup. HTTP is limited to loopback.
 func New(ctx context.Context, issuer string, c Config) (*Provider, error) {
-	if !secureEndpoint(issuer) || strings.Contains(issuer, "?") || c.ClientID == "" {
+	if !validIssuer(issuer) || c.ClientID == "" {
 		return nil, sso.ErrIdentity
 	}
 	client := oauth.New(c, "openid", "email")
@@ -41,26 +48,22 @@ func New(ctx context.Context, issuer string, c Config) (*Provider, error) {
 		return nil, err
 	}
 	var metadata oidc.ProviderConfig
-	if d.Claims(&metadata) != nil || !secureEndpoint(metadata.JWKSURL) || !secureEndpoint(metadata.AuthURL) || !secureEndpoint(metadata.TokenURL) || metadata.UserInfoURL != "" && !secureEndpoint(metadata.UserInfoURL) {
+	if d.Claims(&metadata) != nil || !validEndpoints(metadata) {
 		return nil, sso.ErrIdentity
 	}
 	return newProvider(issuer, client, d), nil
 }
 
-// NewGoogle uses static metadata to avoid network discovery at startup.
-func NewGoogle(c Config) *Provider {
-	metadata := oidc.ProviderConfig{
-		IssuerURL:   GoogleIssuer,
-		AuthURL:     GoogleIssuer + "/o/oauth2/v2/auth",
-		TokenURL:    "https://oauth2.googleapis.com/token",
-		UserInfoURL: "https://openidconnect.googleapis.com/v1/userinfo",
-		JWKSURL:     "https://www.googleapis.com/oauth2/v3/certs",
+// NewStatic uses trusted provider metadata without performing discovery.
+func NewStatic(metadata oidc.ProviderConfig, c Config, authStyle oauth2.AuthStyle) (*Provider, error) {
+	if c.ClientID == "" || !validIssuer(metadata.IssuerURL) || !validEndpoints(metadata) {
+		return nil, sso.ErrIdentity
 	}
 	client := oauth.New(c, "openid", "email")
 	d := metadata.NewProvider(oidc.ClientContext(context.Background(), client.HTTP))
-	p := newProvider(GoogleIssuer, client, d)
-	client.Config.Endpoint.AuthStyle = oauth2.AuthStyleInParams
-	return p
+	p := newProvider(metadata.IssuerURL, client, d)
+	client.Config.Endpoint.AuthStyle = authStyle
+	return p, nil
 }
 
 func newProvider(issuer string, client *oauth.Client, d *oidc.Provider) *Provider {

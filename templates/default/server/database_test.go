@@ -1,6 +1,7 @@
 package server
 
 import (
+	"slices"
 	"testing"
 
 	"example.com/dayeye-app/database/migrations"
@@ -56,10 +57,17 @@ func TestMigrations(t *testing.T) {
 	for range 2 {
 		check(t, database.Migrate(ctx, d, migrations.All))
 	}
-	n, err := d.SelectOne[int](ctx, "SELECT count(*) FROM migrations")
+	names, err := d.Select[string](ctx, "SELECT migration FROM migrations ORDER BY id")
 	check(t, err)
-	if n != len(migrations.All) {
-		t.Fatal(n)
+	if want := []string{"001_init"}; !slices.Equal(names, want) {
+		t.Fatalf("migrations = %v, want %v", names, want)
+	}
+	for _, table := range []string{"settings", "users", "sessions"} {
+		exists, err := d.Schema().HasTable(ctx, table)
+		check(t, err)
+		if !exists {
+			t.Errorf("missing table %s", table)
+		}
 	}
 	if _, err = d.Exec(ctx, "INSERT INTO settings VALUES(2,'invalid')"); err == nil {
 		t.Fatal("singleton constraint missing")

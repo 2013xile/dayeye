@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")/../.."
 root=$PWD
 export CGO_ENABLED=0 GOWORK=off
 scripts/build-eye-release.sh
