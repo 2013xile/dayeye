@@ -102,7 +102,7 @@ async function scenario(width, test) {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({
       path: out + "/" + name + width + ".png",
-      fullPage: !(await page.locator("dialog[open]").isVisible()),
+      fullPage: !name.startsWith("menu") && !(await page.locator("dialog[open]").isVisible()),
       animations: "disabled",
     });
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
@@ -196,7 +196,7 @@ async function guide(p, shot) {
   const article = drawer.getByRole("article");
   const search = drawer.getByRole("searchbox");
   const hidden = { state: "hidden" };
-  await p.getByLabel("Language").waitFor();
+  await p.getByRole("combobox").waitFor();
   assert.equal(await dock.count(), 0);
   const data = {
     displayName: "Ada",
@@ -313,46 +313,143 @@ async function chooseLanguage(p, name) {
   await popup.waitFor({ state: "hidden" });
 }
 
-async function settings(p, shot) {
-  const mobile = p.viewportSize().width === 390;
-  const toggle = p.getByLabel("Toggle Sidebar");
+async function checkAuth(p) {
+  const theme = p.getByRole("button", { name: /切换主题|Switch theme/ });
+  await theme.and(p.locator("[data-theme=system]")).waitFor();
+  for (const mode of ["light", "dark", "system"]) {
+    await theme.click();
+    await theme.and(p.locator('[data-theme="' + mode + '"]')).waitFor();
+    assert.equal(await p.locator("html.dark").count(), Number(mode === "dark"));
+  }
+  assert.equal(await p.locator("select").count(), 0);
+  assert.equal(
+    await p.getByRole("combobox").getAttribute("data-slot"),
+    "select-trigger",
+  );
+  assert(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+}
+
+async function checkWidth(p, width) {
+  await p.waitForFunction(
+    (width) =>
+      document.querySelector("aside")?.getBoundingClientRect().width ===
+        width &&
+      document.querySelector("main").getBoundingClientRect().x ===
+        (innerWidth < 768 ? 0 : width),
+    width,
+  );
+  assert(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+}
+
+async function checkRail(p) {
+  await checkWidth(p, 56);
   const sidebar = p.locator("aside");
-  const account = p.locator("#account");
+  await sidebar.evaluate(async (el) => {
+    await Promise.all(
+      el.getAnimations({ subtree: true }).map((a) => a.finished),
+    );
+  });
+  const links = sidebar.locator("a, button:not([aria-haspopup])");
+  assert((await links.count()) >= 3);
+  for (const link of await links.all()) {
+    const label = await link.getAttribute("aria-label");
+    assert(label);
+    assert.equal(await link.getAttribute("title"), label);
+    assert.equal(await link.innerText(), "");
+    const icon = await link.locator("svg").boundingBox();
+    assert(icon.width >= 16);
+    assert.equal(icon.x + icon.width / 2, 28);
+  }
+  const avatar = sidebar
+    .locator('footer button[aria-haspopup="menu"] > span')
+    .first();
+  const box = await avatar.boundingBox();
+  assert.deepEqual([box.width, box.height, box.x], [32, 32, 12]);
+  assert.equal(await sidebar.innerText(), await avatar.innerText());
+}
+
+async function checkMenu(p, shot, key) {
+  const email = "ada@example.org";
+  const mobile = p.viewportSize().width === 390;
+  const sidebar = p.locator("aside");
+  const account = sidebar.getByRole("button", { name: email });
+  const settings = sidebar.getByRole("link", { name: "设置", exact: true });
+  const link = await settings.boundingBox();
+  const trigger = await account.boundingBox();
+  assert.equal(link.y + link.height, trigger.y);
+  assert.equal((await settings.locator("svg").boundingBox()).width, 16);
+  await account.press(key);
   const menu = p.getByRole("menu");
-  assert.equal(await p.getByLabel("Language").count(), 0);
-  const box = await toggle.boundingBox();
-  assert.deepEqual([box.width, box.height], [28, 28]);
-  assert.equal((await toggle.locator("svg").boundingBox()).width, 16);
-  await openSidebar(p);
-  await account.press("Enter");
-  await menu.getByText("ada@example.org").waitFor();
+  await menu.getByText(email, { exact: true }).waitFor();
+  assert.deepEqual(await menu.getByRole("menuitem").allTextContents(), [
+    "退出登录",
+  ]);
+  assert.equal(await menu.getByRole("separator").count(), 1);
   await menu.getByText("Ada", { exact: true }).waitFor();
   assert.equal(
     (await menu.getByText("A", { exact: true }).boundingBox()).width,
     32,
   );
-  assert.deepEqual(await menu.getByRole("menuitem").allTextContents(), [
-    "设置",
-    "退出登录",
-  ]);
-  for (const item of await menu.getByRole("menuitem").all()) {
-    const icon = await item.locator("svg").boundingBox();
-    assert.equal(icon.x - (await item.boundingBox()).x, 8);
-    assert.equal(icon.width, 15);
-  }
-  if (!mobile) {
-    const aside = await sidebar.boundingBox(),
-      popup = await menu.boundingBox(),
-      trigger = await account.boundingBox();
-    assert.equal(popup.x - aside.x - aside.width, 8);
+  const item = menu.getByRole("menuitem");
+  const icon = await item.locator("svg").boundingBox();
+  assert.equal(icon.x - (await item.boundingBox()).x, 8);
+  assert.equal(icon.width, 15);
+  await shot("menu" + (key === "Space" ? "-rail" : ""));
+  const popup = await menu.boundingBox();
+  if (mobile) {
+    assert.equal(trigger.y - popup.y - popup.height, 4);
+    assert.equal(popup.x + popup.width, trigger.x + trigger.width);
+  } else {
+    assert.equal(popup.x - (await sidebar.boundingBox()).width, 4);
     assert.equal(popup.y + popup.height, trigger.y + trigger.height);
   }
-  await shot("menu");
+  assert(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
   await p.keyboard.press("Escape");
-  assert(await account.evaluate((el) => document.activeElement === el));
-  await account.click();
-  await menu.getByRole("menuitem", { name: "设置" }).click();
+  await menu.waitFor({ state: "hidden" });
+  await account.and(p.locator(":focus")).waitFor();
+}
+
+async function settings(p, shot) {
+  const mobile = p.viewportSize().width === 390;
+  const toggle = p.getByLabel("Toggle Sidebar");
+  const sidebar = p.locator("aside");
+  assert.equal(await p.getByLabel("Language").count(), 0);
+  const box = await toggle.boundingBox();
+  assert.deepEqual([box.width, box.height], [28, 28]);
+  assert.equal((await toggle.locator("svg").boundingBox()).width, 16);
+  if (mobile) {
+    assert.equal(await sidebar.count(), 0);
+    await toggle.click();
+    await checkWidth(p, 256);
+    await p.mouse.click(360, 200);
+    await sidebar.waitFor({ state: "hidden" });
+  }
+  await openSidebar(p);
+  await checkWidth(p, 256);
+  await sidebar.getByText("工作区").waitFor();
+  await sidebar.getByText("ada@example.org").waitFor();
+  await checkMenu(p, shot, "Enter");
+  if (!mobile) {
+    await toggle.click();
+    await checkRail(p);
+    await checkMenu(p, shot, "Space");
+  }
+  await sidebarLink(p, "设置");
   await p.waitForURL("**/settings");
+  if (mobile) await sidebar.waitFor({ state: "hidden" });
+  else {
+    await sidebar.getByRole("link", { name: "外观" }).waitFor();
+    await checkRail(p);
+    assert.equal(await sidebar.locator("footer a").count(), 0);
+    await toggle.click();
+    await checkWidth(p, 256);
+  }
   const language = p.getByRole("combobox");
   await p.getByText("Ada Workspace", { exact: true }).waitFor();
   await shot("general");
@@ -385,9 +482,7 @@ async function settings(p, shot) {
   await p.locator("header").getByText("Home", { exact: true }).waitFor();
   await productionHome(p, true);
   await shot("english");
-  await openSidebar(p);
-  await account.click();
-  await menu.getByRole("menuitem", { name: "Settings" }).click();
+  await sidebarLink(p, "Settings");
   await chooseLanguage(p, "简体中文");
   await p.getByRole("heading", { name: "通用" }).waitFor();
   await chooseLanguage(p, /自动检测/);
@@ -439,14 +534,17 @@ async function settings(p, shot) {
 async function auth(p, shot, restart) {
   const key = (k) => p.keyboard.press(k),
     field = (k) => p.locator("[name=" + k + "]");
-  const language = p.getByLabel("Language");
-  await language.waitFor();
-  if (p.viewportSize().width === 390) {
+  await checkAuth(p);
+  if (p.viewportSize().width === 390)
     await p
       .getByRole("heading", { name: "Create your admin account" })
       .waitFor();
-    await language.click();
-  }
+  await chooseLanguage(p, "English");
+  await p.getByRole("heading", { name: "Create your admin account" }).waitFor();
+  await chooseLanguage(p, /Auto-detect/);
+  assert.equal(await p.evaluate(() => localStorage.lang), "auto");
+  await chooseLanguage(p, "简体中文");
+  await p.getByRole("heading", { name: "设置管理员账号" }).waitFor();
   await field("appName").fill("Ada Workspace");
   await field("displayName").focus();
   await key("Enter");
@@ -460,9 +558,10 @@ async function auth(p, shot, restart) {
   await key("Enter");
   const login = p.getByRole("heading", { name: "登录" });
   await login.waitFor();
-  await language.click();
+  await checkAuth(p);
+  await chooseLanguage(p, "English");
   await p.getByRole("heading", { name: "Sign in" }).waitFor();
-  await language.click();
+  await chooseLanguage(p, "简体中文");
   await field("password").fill("wrong");
   await key("Enter");
   await p.getByText(/邮箱或密码/).waitFor();
@@ -484,7 +583,8 @@ async function auth(p, shot, restart) {
   await productionHome(p);
   await settings(p, shot);
   await openSidebar(p);
-  await p.locator("#account").press("Enter");
+  await p.locator("#account").click();
+  await p.getByRole("menuitem", { name: "退出登录" }).waitFor();
   await key("ArrowDown");
   await key("Enter");
   await login.waitFor();

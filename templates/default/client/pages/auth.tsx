@@ -3,7 +3,9 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
-import { Brand, Language } from "../layouts/shell";
+import { Brand } from "../layouts/shell";
+import { Monitor, Sun, Moon } from "lucide-react";
+import { Language } from "./settings";
 import { api, ApiError, useLocale } from "../lib";
 export type Setup = {
   needsSetup: boolean;
@@ -16,7 +18,8 @@ type Data = {
   password: string;
 };
 export function Auth({ setup }: { setup: Setup }) {
-  const { t } = useLocale();
+  const { t, theme, setTheme } = useLocale();
+  const Icon = { system: Monitor, light: Sun, dark: Moon }[theme];
   const [first, start] = useState(setup.needsSetup),
     [name, rename] = useState(setup.appName || "Dayeye"),
     [msg, error] = useState(0);
@@ -77,9 +80,26 @@ export function Auth({ setup }: { setup: Setup }) {
     }
   });
   return (
-    <main className="min-h-dvh bg-muted/40 flex flex-col items-center justify-center gap-6 p-6">
-      <div className="absolute right-4 top-4">
-        <Language />
+    <main className="min-h-dvh bg-muted/40 flex flex-col items-center justify-center gap-6 px-5 py-20">
+      <div className="absolute top-4 right-5 flex gap-2 items-center">
+        <Button
+          aria-label={t("切换主题", "Switch theme")}
+          data-theme={theme}
+          size="icon-sm"
+          variant="ghost"
+          onClick={() =>
+            setTheme(
+              theme === "system"
+                ? "light"
+                : theme === "light"
+                  ? "dark"
+                  : "system",
+            )
+          }
+        >
+          <Icon size={16} />
+        </Button>
+        <Language compact />
       </div>
       <Brand name={name} />
       <section className="bg-card border p-6 w-full max-w-sm">

@@ -1,5 +1,7 @@
+import { Dialog } from "@base-ui/react/dialog";
+import { Menu } from "@base-ui/react/menu";
 import {
-  Globe,
+  type LucideIcon,
   Settings,
   ArrowLeft,
   Sun,
@@ -9,34 +11,31 @@ import {
   EllipsisVertical,
   LogOut,
 } from "lucide-react";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useState, useRef, type ReactNode } from "react";
+import { Link, useLocation } from "@tanstack/react-router";
+import { useState, useEffect, type ReactNode } from "react";
 import { Button } from "../components/ui/button";
 import { api, type User, useLocale } from "../lib";
 import logo from "../dayeye-logo.svg?raw";
-export function Brand({ name }: { name: string }) {
+export function Brand({
+  name,
+  rail = false,
+}: {
+  name: string;
+  rail?: boolean;
+}) {
   return (
-    <a href="/" className="brand-lockup text-base min-w-0">
+    <a
+      href="/"
+      aria-label={name}
+      title={name}
+      className="brand-lockup text-base min-w-0"
+    >
       <span
         className="[&>svg]:size-7"
         dangerouslySetInnerHTML={{ __html: logo }}
       />
-      <span className="brand-wordmark truncate">{name}</span>
+      {!rail && <span className="brand-wordmark truncate">{name}</span>}
     </a>
-  );
-}
-export function Language() {
-  const { en, setLanguage } = useLocale();
-  return (
-    <Button
-      variant="ghost"
-      aria-label="Language"
-      type="button"
-      onClick={() => setLanguage(en ? "zh" : "en")}
-    >
-      <Globe size={14} />
-      {en ? "中文" : "English"}
-    </Button>
   );
 }
 declare module "@tanstack/react-router" {
@@ -45,7 +44,15 @@ declare module "@tanstack/react-router" {
   }
 }
 
-function Identity({ user, inMenu = false }: { user: User; inMenu?: boolean }) {
+function Identity({
+  user,
+  rail,
+  inMenu = false,
+}: {
+  user: User;
+  rail?: boolean;
+  inMenu?: boolean;
+}) {
   return (
     <>
       <span
@@ -53,20 +60,76 @@ function Identity({ user, inMenu = false }: { user: User; inMenu?: boolean }) {
       >
         {Array.from(user.displayName)[0]}
       </span>
-      <span className="grid min-w-0 text-xs text-left leading-tight">
-        <span className="truncate font-medium">{user.displayName}</span>
-        <span className="truncate text-[11px] text-muted-foreground">
-          {user.email}
+      {!rail && (
+        <span className="grid min-w-0 text-xs text-left leading-tight">
+          <span className="truncate font-medium">{user.displayName}</span>
+          <span className="truncate text-[11px] text-muted-foreground">
+            {user.email}
+          </span>
         </span>
-      </span>
+      )}
     </>
   );
 }
 
-const menuItem =
-  "w-full flex items-center justify-start gap-2 px-2 py-1.5 text-xs text-left hover:bg-accent focus-visible:bg-accent";
-const navItem =
-  "flex items-center gap-2 p-2 hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent";
+function NavUser({
+  user,
+  desktop,
+  rail,
+}: {
+  user: User;
+  desktop: boolean;
+  rail: boolean;
+}) {
+  const { t } = useLocale();
+  return (
+    <Menu.Root>
+      <Menu.Trigger
+        id="account"
+        aria-label={user.email}
+        title={user.email}
+        className={
+          "w-full flex gap-2 items-center py-2 hover:bg-accent data-popup-open:bg-accent text-xs " +
+          (rail ? "justify-center px-0" : "px-5")
+        }
+      >
+        <Identity user={user} rail={rail} />
+        {!rail && (
+          <EllipsisVertical
+            size={16}
+            className="ml-auto shrink-0 text-muted-foreground"
+          />
+        )}
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner
+          className="z-50"
+          side={desktop ? "right" : "top"}
+          align="end"
+          sideOffset={4}
+        >
+          <Menu.Popup className="border shadow-md bg-popover text-popover-foreground w-56 p-1 text-xs">
+            <div className="flex gap-2 items-center p-2">
+              <Identity user={user} inMenu />
+            </div>
+            <Menu.Separator className="border-t my-1 -mx-1" />
+            <Menu.Item
+              className="flex w-full items-center gap-2 px-2 py-1.5 outline-none cursor-pointer data-highlighted:bg-accent"
+              onClick={async () => {
+                await api("session", undefined, "DELETE");
+                window.location.assign("/");
+              }}
+            >
+              <LogOut size={15} />
+              {t("退出登录", "Log out")}
+            </Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
 export function Shell({
   name,
   user,
@@ -76,13 +139,24 @@ export function Shell({
   user: User;
   children: ReactNode;
 }) {
-  const { t } = useLocale(),
-    [nav, show] = useState(innerWidth >= 768),
-    [menu, open] = useState(false);
+  const { t } = useLocale();
+  const [collapsed, setCollapsed] = useState(false);
+  const [desktop, setDesktop] = useState(
+    () => matchMedia("(min-width: 768px)").matches,
+  );
+  const [drawer, setDrawer] = useState(false);
+  const rail = desktop && collapsed;
+  useEffect(() => {
+    const media = matchMedia("(min-width: 768px)");
+    function resize() {
+      setDesktop(media.matches);
+      setDrawer(false);
+    }
+    media.addEventListener("change", resize);
+    return () => media.removeEventListener("change", resize);
+  }, []);
   const location = useLocation();
   const crm = location.pathname === "/customers";
-  const navigate = useNavigate();
-  const trigger = useRef<HTMLButtonElement>(null);
   const appearance = location.pathname === "/settings/appearance";
   const settings = appearance || location.pathname === "/settings";
   const backToApp = settings
@@ -95,166 +169,123 @@ export function Shell({
       : crm
         ? t("客户跟进", "Customers")
         : t("首页", "Home");
-  function closeMobile() {
-    if (innerWidth < 768) show(false);
-  }
-  return (
-    <div
-      className="md:p-2"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          if (menu) {
-            open(false);
-            trigger.current?.focus();
-          } else show(false);
-        }
-      }}
-    >
-      {nav && (
+  const navItem =
+    "flex items-center gap-2 h-9 hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium " +
+    (rail ? "justify-center px-0" : "px-2");
+  function link(label: string, Icon: LucideIcon) {
+    return {
+      className: navItem,
+      title: label,
+      "aria-label": label,
+      onClick: () => setDrawer(false),
+      children: (
         <>
-          <button
-            aria-label="Close"
-            onClick={() => show(false)}
-            className="fixed inset-0 bg-black/40 z-20 md:hidden"
-          />
-          <aside className="fixed inset-y-0 left-0 w-64 z-30 bg-sidebar p-3 flex flex-col">
-            <nav
-              key={settings ? "settings" : "app"}
-              className="sidebar-navigation"
-            >
-              {settings ? (
-                <>
-                  <Link
-                    {...backToApp}
-                    onClick={closeMobile}
-                    className="flex h-11 items-center gap-2 px-2 font-medium hover:bg-sidebar-accent"
-                  >
-                    <ArrowLeft size={16} /> {t("返回应用", "Back to app")}
-                  </Link>
-                  <p className="px-2 mt-6 mb-2 text-muted-foreground text-xs">
-                    {t("应用", "App")}
-                  </p>
-                  <Link
-                    to="/settings"
-                    activeOptions={{ exact: true }}
-                    state={{ backToApp }}
-                    onClick={closeMobile}
-                    className={navItem}
-                  >
-                    <Settings size={16} /> {t("通用", "General")}
-                  </Link>
-                  <Link
-                    to="/settings/appearance"
-                    state={{ backToApp }}
-                    onClick={closeMobile}
-                    className={navItem}
-                  >
-                    <Sun size={16} /> {t("外观", "Appearance")}
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <div className="px-2 flex h-11 items-center">
-                    <Brand name={name} />
-                  </div>
-                  <p className="px-2 mt-6 mb-2 text-muted-foreground text-xs">
-                    {t("工作区", "Workspace")}
-                  </p>
-                  <a
-                    className={navItem}
-                    aria-current={!crm ? "page" : undefined}
-                    href="/"
-                  >
-                    <House size={16} />
-                    {t("首页", "Home")}
-                  </a>
-                  <a
-                    href="/customers"
-                    aria-current={crm ? "page" : undefined}
-                    className={navItem}
-                  >
-                    <Users size={16} />
-                    {t("客户跟进", "Customers")}
-                  </a>
-                </>
-              )}
-            </nav>
-            <div
-              className="relative mt-auto -mx-3 px-3"
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget)) open(false);
-              }}
-            >
-              <button
-                id="account"
-                ref={trigger}
-                aria-haspopup="menu"
-                aria-controls={menu ? "user-menu" : undefined}
-                aria-expanded={menu}
-                className="flex gap-2.5 p-2 w-full items-center hover:bg-muted"
-                onClick={() => open(!menu)}
-              >
-                <Identity user={user} />
-                <EllipsisVertical
-                  size={16}
-                  className="ml-auto shrink-0 text-muted-foreground"
-                />
-              </button>
-              {menu && (
-                <div
-                  role="menu"
-                  id="user-menu"
-                  aria-labelledby="account"
-                  className="absolute bottom-full left-3 mb-2 md:bottom-0 md:mb-0 md:left-full md:ml-2 border bg-popover p-1 w-56 shadow-md"
-                  onKeyDown={(e) => {
-                    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                      e.preventDefault();
-                      const items = e.currentTarget.querySelectorAll("button");
-                      (e.target === items[0] ? items[1] : items[0]).focus();
-                    }
-                  }}
-                >
-                  <div className="flex items-center gap-2.5 px-2 py-1.5">
-                    <Identity user={user} inMenu />
-                  </div>
-                  <hr className="-mx-1 my-1" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    autoFocus
-                    className={menuItem}
-                    onClick={() => {
-                      open(false);
-                      closeMobile();
-                      void navigate({ to: "/settings", state: { backToApp } });
-                    }}
-                  >
-                    <Settings size={15} />
-                    {t("设置", "Settings")}
-                  </button>
-                  <hr className="-mx-1 my-1" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={menuItem}
-                    onClick={async () => {
-                      await api("session", undefined, "DELETE");
-                      window.location.assign("/");
-                    }}
-                  >
-                    <LogOut size={15} />
-                    {t("退出登录", "Log out")}
-                  </button>
-                </div>
-              )}
-            </div>
-          </aside>
+          <Icon size={16} />
+          {!rail && label}
         </>
+      ),
+    };
+  }
+  const sidebar = (
+    <div className="flex flex-col h-full overflow-y-auto overflow-x-hidden py-3 bg-sidebar">
+      <nav
+        key={settings ? "settings" : "app"}
+        className={"sidebar-navigation grid gap-1 " + (rail ? "px-1" : "px-3")}
+      >
+        {settings ? (
+          <>
+            <Link
+              {...backToApp}
+              {...link(t("返回应用", "Back to app"), ArrowLeft)}
+            />
+            {!rail && (
+              <p className="px-2 mt-6 mb-2 text-muted-foreground text-xs">
+                {t("应用", "App")}
+              </p>
+            )}
+            <Link
+              to="/settings"
+              activeOptions={{ exact: true }}
+              state={{ backToApp }}
+              {...link(t("通用", "General"), Settings)}
+            />
+            <Link
+              to="/settings/appearance"
+              state={{ backToApp }}
+              {...link(t("外观", "Appearance"), Sun)}
+            />
+          </>
+        ) : (
+          <>
+            <div
+              className={
+                "flex h-11 min-w-0 items-center " +
+                (rail ? "justify-center" : "px-2")
+              }
+            >
+              <Brand name={name} rail={rail} />
+            </div>
+            {!rail && (
+              <p className="px-2 mt-6 mb-2 text-muted-foreground text-xs">
+                {t("工作区", "Workspace")}
+              </p>
+            )}
+            <a
+              href="/"
+              aria-current={!crm ? "page" : undefined}
+              {...link(t("首页", "Home"), House)}
+            />
+            <a
+              href="/customers"
+              aria-current={crm ? "page" : undefined}
+              {...link(t("客户跟进", "Customers"), Users)}
+            />
+          </>
+        )}
+      </nav>
+      <footer className="mt-auto pt-3">
+        {!settings && (
+          <div className={rail ? "px-1" : "px-3"}>
+            <Link
+              to="/settings"
+              state={{ backToApp }}
+              {...link(t("设置", "Settings"), Settings)}
+            />
+          </div>
+        )}
+        <NavUser user={user} desktop={desktop} rail={rail} />
+      </footer>
+    </div>
+  );
+  return (
+    <div className="md:py-2 md:pr-2">
+      {desktop ? (
+        <aside
+          className={
+            "fixed inset-y-0 left-0 z-20 motion-safe:transition-[width] " +
+            (rail ? "w-14" : "w-64")
+          }
+        >
+          {sidebar}
+        </aside>
+      ) : (
+        <Dialog.Root open={drawer} onOpenChange={setDrawer}>
+          <Dialog.Portal>
+            <Dialog.Backdrop className="fixed inset-0 bg-black/40 z-20" />
+            <Dialog.Popup
+              render={<aside />}
+              className="fixed z-30 inset-y-0 left-0 w-64"
+            >
+              <Dialog.Title className="sr-only">{name}</Dialog.Title>
+              {sidebar}
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
       )}
       <main
         className={
-          "bg-background md:border min-h-[calc(100dvh-16px)] " +
-          (nav ? "md:ml-62" : "")
+          "bg-background md:border min-h-dvh md:min-h-[calc(100dvh-16px)] motion-safe:transition-[margin-left] " +
+          (rail ? "md:ml-14" : "md:ml-64")
         }
       >
         <header className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b h-12 flex items-center px-3 gap-3">
@@ -262,7 +293,10 @@ export function Shell({
             variant="ghost"
             size="icon-sm"
             aria-label="Toggle Sidebar"
-            onClick={() => show(!nav)}
+            aria-expanded={desktop ? !rail : drawer}
+            onClick={() =>
+              desktop ? setCollapsed(!collapsed) : setDrawer(true)
+            }
           >
             <PanelLeft size={16} />
           </Button>

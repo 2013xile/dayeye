@@ -1,3 +1,4 @@
+import { Globe } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import {
@@ -38,13 +39,50 @@ function Panel({
 }
 
 const row = "py-5 flex items-center justify-between gap-6 flex-wrap";
-export function General() {
+export function Language({ compact = false }: { compact?: boolean }) {
   const { t, language, detected, setLanguage } = useLocale();
   const languages = {
     auto: `${t("自动检测", "Auto-detect")} (${detected === "zh" ? "中文" : "EN"})`,
     zh: "简体中文",
     en: "English",
   };
+  return (
+    <Select<typeof language>
+      items={languages}
+      value={language}
+      onValueChange={(value) => {
+        if (value) setLanguage(value);
+      }}
+    >
+      <SelectTrigger
+        id="language"
+        className={
+          compact
+            ? "w-auto border-transparent! bg-transparent! hover:bg-muted!"
+            : "w-48"
+        }
+      >
+        {compact ? (
+          <>
+            <Globe size={15} />
+            {t("中文", "EN")}
+          </>
+        ) : (
+          <SelectValue />
+        )}
+      </SelectTrigger>
+      <SelectContent>
+        {Object.entries(languages).map(([value, label]) => (
+          <SelectItem key={value} value={value}>
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+export function General() {
+  const { t } = useLocale();
   const setup = useQueryClient().getQueryData<Setup>(["setup"]);
   return (
     <Panel
@@ -67,24 +105,7 @@ export function General() {
             )}
           </p>
         </div>
-        <Select<typeof language>
-          items={languages}
-          value={language}
-          onValueChange={(value) => {
-            if (value) setLanguage(value);
-          }}
-        >
-          <SelectTrigger id="language" className="w-48">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.entries(languages).map(([value, label]) => (
-              <SelectItem key={value} value={value}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Language />
       </div>
       <div className={row}>
         <div className="grid gap-1">
