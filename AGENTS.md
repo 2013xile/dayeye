@@ -33,3 +33,5 @@
 ## Commits and documentation
 
 Use English for commit subjects and bodies, README files and code comments. Preserve localized UI text and test fixtures. Check the Git author and committer before committing. Use the contributor's own identity and never substitute a bot account.
+
+Keep packages/mfa optional. Test it independently and include it in the release proxy alongside packages/verify. Keep both out of the starter dependency graph.

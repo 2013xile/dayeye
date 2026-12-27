@@ -39,7 +39,7 @@ SQLite stores data in `data/app.sqlite` by default. The default build includes o
 
 Set `APP_NAME` (default `FarSail CRM`) and optional `APP_LOGO` in the environment or `.env`, then restart the server. For a file, set `CONFIG=config.toml` and use `app_name` and `app_logo`. Environment values override `.env` and the file. Use a public image URL, a served path such as `/assets/logo-v1.svg` (place it in `public/assets/` before building and change the filename when updating it), or an SVG string. An empty logo uses the built-in Dayeye mark.
 
-The browser title and sign-in and sidebar branding come from `GET /api/setup`. First-time setup asks only for the administrator’s display name, email and password. Existing databases keep any legacy settings table unused. Set the name explicitly to retain a previous custom name.
+The browser title and sign-in and sidebar branding come from `GET /api/setup`. First-time setup asks only for the administrator’s display name, email and password.
 
 ## Runtime and logging
 

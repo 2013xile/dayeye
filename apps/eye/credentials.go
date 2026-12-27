@@ -14,7 +14,6 @@ import (
 
 var errNoToken = errors.New("run eye login first or set DAYEYE_TOKEN")
 
-// Keep the existing macOS service and account names.
 func service(control string) string { return fmt.Sprintf("dayeye-%x", sha256.Sum256([]byte(control))) }
 
 func credentials() (string, map[string]string, error) {

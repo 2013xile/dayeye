@@ -5,6 +5,7 @@ use (
 	./core
 	./examples/crm
 	./packages/mail
+	./packages/mfa
 	./packages/sso
 	./packages/verify
 	./templates/default
