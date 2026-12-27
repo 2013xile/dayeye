@@ -96,7 +96,7 @@ func TestCloudHTTP(t *testing.T) {
 				t.Error(string(body))
 			}
 			io.WriteString(w, `{"id":"user"}`)
-		case "GET /api/admin/overview":
+		case "GET /admin/api/overview":
 			w.WriteHeader(403)
 			io.WriteString(w, `{"error":"admin session required"}`)
 		default:
