@@ -2,7 +2,6 @@ package server
 
 import (
 	"context"
-	"crypto/rand"
 	"github.com/2013xile/dayeye/core/auth"
 	"github.com/danielgtaylor/huma/v2"
 	"go.laravel.com/db"
@@ -16,7 +15,6 @@ type Credentials struct {
 	DisplayName string `json:"displayName,omitempty"`
 	Email       string `json:"email"`
 	Password    string `json:"password" writeOnly:"true"`
-	AppName     string `json:"appName,omitempty"`
 }
 type User struct {
 	ID          string `json:"id"`
@@ -31,14 +29,25 @@ const userFields = "id,display_name,email,role,team_id"
 type SetupStatus struct {
 	NeedsSetup bool   `json:"needsSetup"`
 	AppName    string `json:"appName"`
+	AppLogo    string `json:"appLogo,omitempty"`
+}
+
+func needsSetup(ctx context.Context, d *db.DB) (bool, error) {
+	_, err := d.SelectOne[int](ctx, "SELECT 1 FROM users LIMIT 1")
+	if db.IsNotFound(err) {
+		return true, nil
+	}
+	return false, err
 }
 
 func (a *app) status(ctx context.Context, _ *empty) (*response[SetupStatus], error) {
-	name, e := a.d.SelectOne[string](ctx, "SELECT app_name FROM settings")
-	if e != nil && !db.IsNotFound(e) {
+	needed, e := needsSetup(ctx, a.d)
+	if e != nil {
 		return nil, failure(500)
 	}
-	return ok(SetupStatus{NeedsSetup: e != nil, AppName: name})
+	return ok(SetupStatus{
+		NeedsSetup: needed, AppName: a.brand.Name, AppLogo: a.brand.Logo,
+	})
 }
 
 type setupInput struct{ Body Credentials }
@@ -47,10 +56,6 @@ func (a *app) setup(ctx context.Context, in *setupInput) (*response[map[string]b
 	p := in.Body
 	p.Email = strings.ToLower(strings.TrimSpace(p.Email))
 	p.DisplayName = strings.TrimSpace(p.DisplayName)
-	p.AppName = strings.TrimSpace(p.AppName)
-	if p.AppName == "" {
-		p.AppName = "Dayeye"
-	}
 	address, e := mail.ParseAddress(p.Email)
 	if e != nil || address.Address != p.Email || len(p.Email) > 254 {
 		return nil, failure(422, "email")
@@ -58,30 +63,28 @@ func (a *app) setup(ctx context.Context, in *setupInput) (*response[map[string]b
 	if p.DisplayName == "" || utf8.RuneCountInString(p.DisplayName) > 80 {
 		return nil, failure(422, "displayName")
 	}
-	if utf8.RuneCountInString(p.AppName) > 80 {
-		return nil, failure(422, "appName")
-	}
 	if utf8.RuneCountInString(p.Password) < 8 || len(p.Password) > 72 {
 		return nil, failure(422, "password")
+	}
+	needed, e := needsSetup(ctx, a.d)
+	if e != nil {
+		return nil, failure(500)
+	}
+	if !needed {
+		return nil, failure(409)
 	}
 	hash, e := auth.HashPassword(p.Password)
 	if e != nil {
 		return nil, failure(500)
 	}
-	tx, e := a.d.Begin(ctx)
-	if e != nil {
-		return nil, failure(500)
-	}
-	defer tx.Rollback(ctx)
-	// The singleton is the setup claim. Only the winner can add a user.
-	_, e = tx.Exec(ctx, "INSERT INTO settings VALUES(1,?)", p.AppName)
+	// Existing users close setup. The fixed primary key also arbitrates concurrent
+	// first requests with different emails, even across server processes.
+	_, e = a.d.Exec(ctx, `INSERT INTO users(id,display_name,email,password_hash,role)
+ VALUES('first-admin',?,?,?,'admin')`, p.DisplayName, p.Email, hash)
 	if db.IsUniqueViolation(e) {
 		return nil, failure(409)
 	}
-	if e == nil {
-		_, e = tx.Exec(ctx, "INSERT INTO users(id,display_name,email,password_hash,role) VALUES(?,?,?,?,'admin')", rand.Text(), p.DisplayName, p.Email, hash)
-	}
-	if e != nil || tx.Commit(ctx) != nil {
+	if e != nil {
 		return nil, failure(500)
 	}
 	return ok(map[string]bool{"needsSetup": false})

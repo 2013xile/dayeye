@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"crypto/rand"
+	"errors"
 	"fmt"
 
 	"go.laravel.com/db"
@@ -47,8 +48,12 @@ func (a *app) seed(ctx context.Context) error {
 		return e
 	}
 	// Never grant demo access on an initialized non-demo database.
-	if _, e = tx.Exec(ctx, "INSERT INTO settings VALUES(1,'远帆贸易')"); e != nil {
+	empty, e := needsSetup(ctx, tx)
+	if e != nil {
 		return e
+	}
+	if !empty {
+		return errors.New("demo mode requires an empty or demo database")
 	}
 	if _, e = tx.Exec(ctx, "INSERT INTO demo_marker VALUES(1)"); e != nil {
 		return e

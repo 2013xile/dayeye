@@ -23,6 +23,12 @@ Open [the built application](http://127.0.0.1:8080). Restrict access during init
 
 SQLite stores data in `data/app.sqlite` by default. The default build includes only the SQLite driver. To use PostgreSQL or MySQL, [add the driver](.agents/skills/develop/SKILL.md#database-drivers), rebuild and set `DATABASE_URL` to a `postgres://` or `mysql://` URL for an empty database. Migrations run at startup. Pause writes and take a backup before migrating. Sessions persist in the database across restarts. Protect backups as session data.
 
+## Application branding
+
+Set `APP_NAME` (default `Dayeye`) and optional `APP_LOGO` in the environment or `.env`, then restart the server. For a file, set `CONFIG=config.toml` and use `app_name` and `app_logo`. Environment values override `.env` and the file. Use a public image URL, a served path such as `/assets/logo-v1.svg` (place it in `public/assets/` before building and change the filename when updating it), or an SVG string. An empty logo uses the built-in Dayeye mark.
+
+The browser title and sign-in and sidebar branding come from `GET /api/setup`. First-time setup asks only for the administrator’s display name, email and password. Existing databases keep any legacy settings table unused. Set the name explicitly to retain a previous custom name.
+
 ## Runtime and logging
 
 Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. Export `CONFIG` for a TOML or YAML file. An optional `SOCKET` takes precedence over TCP.

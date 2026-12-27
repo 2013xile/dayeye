@@ -1,6 +1,7 @@
 import "./style.css";
 import { Preferences } from "./preferences";
 import { General, Appearance } from "./pages/settings";
+import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   createRootRoute,
@@ -27,6 +28,10 @@ function App() {
     queryKey: ["setup"],
     queryFn: () => api<Setup>("setup"),
   });
+  const name = setup.data?.appName;
+  useEffect(() => {
+    if (name) document.title = name;
+  }, [name]);
   const me = useQuery({ queryKey: ["me"], queryFn: () => api<User>("me") });
   if (setup.isPending || me.isPending)
     return <p className="p-8">{t("加载中…", "Loading…")}</p>;
@@ -41,7 +46,7 @@ function App() {
     );
   if (!me.data) return <Auth setup={setup.data} />;
   return (
-    <Shell name={setup.data.appName} user={me.data}>
+    <Shell name={setup.data.appName} logo={setup.data.appLogo} user={me.data}>
       <Outlet />
     </Shell>
   );

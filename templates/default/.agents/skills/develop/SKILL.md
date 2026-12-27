@@ -13,6 +13,10 @@ Put each new migration in a numbered file under `database/migrations/` and appen
 
 Replace `client/pages/home.tsx` with the business dashboard and update its assertions in `tests/e2e.mjs`. The authenticated shell loads `client/dev/guide.tsx` only in development. Keep prompts in `client/dev/playbook.ts` and guide styles in `client/dev/guide.css`. Check the right-edge handle on another page, then confirm the production assets contain no guide strings.
 
+## Application branding
+
+Keep branding in `app_name` and `app_logo` or the unprefixed `APP_NAME` and `APP_LOGO` overrides. These values are public via `GET /api/setup`. Render custom SVG as an image, never as HTML. Check the browser title, sign-in page and collapsed sidebar in `tests/e2e.mjs`. Only an empty users table permits administrator setup with `displayName`, `email` and `password`. Preserve the concurrent setup test in `server/auth_test.go`.
+
 ## Runtime and logging
 
 Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. Export `CONFIG` for a TOML or YAML file. An optional `SOCKET` takes precedence over TCP.

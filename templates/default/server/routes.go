@@ -20,7 +20,13 @@ import (
 	"go.laravel.com/db"
 )
 
+type Brand struct {
+	Name string `koanf:"app_name"`
+	Logo string `koanf:"app_logo"`
+}
+
 type app struct {
+	brand    Brand
 	d        *db.DB
 	sessions *scs.SessionManager
 	limit    *auth.Limiter
@@ -52,10 +58,10 @@ func fail(w http.ResponseWriter, status int) {
 }
 
 func New(d *db.DB, origin string, web fs.FS, now func() time.Time) (http.Handler, error) {
-	return Start(context.Background(), d, origin, web, now)
+	return Start(context.Background(), d, origin, web, Brand{}, now)
 }
 
-func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, now func() time.Time) (http.Handler, error) {
+func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, brand Brand, now func() time.Time) (http.Handler, error) {
 	if err := database.Migrate(ctx, d, migrations.All); err != nil {
 		return nil, err
 	}
@@ -67,7 +73,12 @@ func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, now func() t
 	s.HashTokenInStore = true
 	s.Cookie.Secure = strings.HasPrefix(origin, "https://")
 	s.Store = store
-	a := &app{d: d, sessions: s, limit: auth.NewLimiter(12, time.Minute), now: now}
+	brand.Name = strings.TrimSpace(brand.Name)
+	if brand.Name == "" {
+		brand.Name = "Dayeye"
+	}
+	brand.Logo = strings.TrimSpace(brand.Logo)
+	a := &app{brand: brand, d: d, sessions: s, limit: auth.NewLimiter(12, time.Minute), now: now}
 	origins := []string{origin}
 	if origin == "http://127.0.0.1:8080" {
 		origins = append(origins, "http://127.0.0.1:5173")

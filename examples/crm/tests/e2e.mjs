@@ -14,6 +14,8 @@ mkdirSync(out, { recursive: true });
 execFileSync("go", ["build", "-tags=e2e", "-o", bin, "."], {
   env: { ...process.env, CGO_ENABLED: "0", GOWORK: "off" },
 });
+const logo =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10"/></svg>';
 const browser = await chromium.launch();
 async function scenario(width, test, demo = false) {
   const probe = createServer().listen(0, "127.0.0.1");
@@ -64,6 +66,8 @@ async function scenario(width, test, demo = false) {
         DEMO_MODE: String(demo),
         INSTANCE_ID: cloud ? "app_e2e01" : "",
         CONSOLE_URL: cloud ? "https://console.example.org" : "",
+        APP_NAME: test === auth ? "Ada Workspace" : "",
+        APP_LOGO: test === auth && width !== 390 ? logo : "",
         ADDR: addr,
         ORIGIN: url,
         DATA_DIR: tmp + "/" + schema,
@@ -92,6 +96,19 @@ async function scenario(width, test, demo = false) {
   };
   try {
     await restart();
+    if (!pg) {
+      assert.equal(
+        execFileSync(
+          "sqlite3",
+          [
+            tmp + "/" + schema + "/app.sqlite",
+            "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='settings'",
+          ],
+          { encoding: "utf8" },
+        ).trim(),
+        "0",
+      );
+    }
     await page.goto(url);
     await test(page, shot, restart, () =>
       pg
@@ -226,7 +243,25 @@ async function chooseLanguage(p, name) {
   await popup.waitFor({ state: "hidden" });
 }
 
+async function checkBrand(p, rail = false) {
+  const brand = p.getByRole("link", { name: "Ada Workspace", exact: true });
+  await brand.waitFor();
+  assert.equal(await p.title(), "Ada Workspace");
+  assert.equal(await brand.innerText(), rail ? "" : "Ada Workspace");
+  if (p.viewportSize().width === 390) {
+    await brand.locator("svg").waitFor();
+  } else {
+    const img = brand.locator("img");
+    assert.equal(
+      await img.getAttribute("src"),
+      "data:image/svg+xml," + encodeURIComponent(logo),
+    );
+    await img.evaluate((node) => node.decode());
+  }
+}
+
 async function checkAuth(p) {
+  await checkBrand(p);
   const theme = p.getByRole("button", { name: /切换主题|Switch theme/ });
   await theme.and(p.locator("[data-theme=system]")).waitFor();
   for (const mode of ["light", "dark", "system"]) {
@@ -273,7 +308,7 @@ async function checkRail(p) {
     assert(label);
     assert.equal(await link.getAttribute("title"), label);
     assert.equal(await link.innerText(), "");
-    const icon = await link.locator("svg").boundingBox();
+    const icon = await link.locator("svg, img").boundingBox();
     assert(icon.width >= 16);
     assert.equal(icon.x + icon.width / 2, 28);
   }
@@ -347,10 +382,12 @@ async function settings(p, shot) {
   await checkWidth(p, 256);
   await sidebar.getByText("工作区").waitFor();
   await sidebar.getByText("ada@example.org").waitFor();
+  await checkBrand(p);
   await checkMenu(p, shot, "Enter");
   if (!mobile) {
     await toggle.click();
     await checkRail(p);
+    await checkBrand(p, true);
     await checkMenu(p, shot, "Space");
   }
   await sidebarLink(p, "设置");
@@ -456,7 +493,7 @@ async function auth(p, shot, restart) {
   assert.equal(await p.evaluate(() => localStorage.lang), "auto");
   await chooseLanguage(p, "简体中文");
   await p.getByRole("heading", { name: "设置管理员账号" }).waitFor();
-  await field("appName").fill("Ada Workspace");
+  assert.equal(await field("appName").count(), 0);
   await field("displayName").focus();
   await key("Enter");
   await p.getByRole("alert").first().waitFor();
@@ -466,7 +503,15 @@ async function auth(p, shot, restart) {
   await key("Tab");
   const pass = crypto.randomUUID();
   await p.keyboard.type(pass);
+  const submitted = p.waitForRequest(
+    (r) => r.url().endsWith("/api/setup") && r.method() === "POST",
+  );
   await key("Enter");
+  assert.deepEqual((await submitted).postDataJSON(), {
+    displayName: "Ada",
+    email: "ada@example.org",
+    password: pass,
+  });
   const login = p.getByRole("heading", { name: "登录" });
   await login.waitFor();
   await checkAuth(p);
@@ -499,11 +544,17 @@ async function auth(p, shot, restart) {
   await key("ArrowDown");
   await key("Enter");
   await login.waitFor();
-  assert.equal(await p.getByRole("button", { name: /GitHub|Google/ }).count(), 0);
+  assert.equal(
+    await p.getByRole("button", { name: /GitHub|Google/ }).count(),
+    0,
+  );
   await restart(true);
   await p.reload();
   await login.waitFor();
-  assert.equal(await p.getByRole("button", { name: /GitHub|Google/ }).count(), 0);
+  assert.equal(
+    await p.getByRole("button", { name: /GitHub|Google/ }).count(),
+    0,
+  );
   const setup = await p.request.get(new URL("/api/setup", p.url()).href);
   assert.equal("providers" in (await setup.json()), false);
   await signIn();

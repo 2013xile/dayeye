@@ -20,7 +20,13 @@ import (
 	"go.laravel.com/db"
 )
 
+type Brand struct {
+	Name string `koanf:"app_name"`
+	Logo string `koanf:"app_logo"`
+}
+
 type app struct {
+	brand    Brand
 	demo     bool
 	d        *db.DB
 	sessions *scs.SessionManager
@@ -53,10 +59,10 @@ func fail(w http.ResponseWriter, status int) {
 }
 
 func New(d *db.DB, origin string, web fs.FS, now func() time.Time, demo ...bool) (http.Handler, error) {
-	return Start(context.Background(), d, origin, web, now, demo...)
+	return Start(context.Background(), d, origin, web, Brand{}, now, demo...)
 }
 
-func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, now func() time.Time, demo ...bool) (http.Handler, error) {
+func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, brand Brand, now func() time.Time, demo ...bool) (http.Handler, error) {
 	if err := database.Migrate(ctx, d, migrations.All); err != nil {
 		return nil, err
 	}
@@ -68,7 +74,12 @@ func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, now func() t
 	s.HashTokenInStore = true
 	s.Cookie.Secure = strings.HasPrefix(origin, "https://")
 	s.Store = store
-	a := &app{d: d, sessions: s, limit: auth.NewLimiter(12, time.Minute), now: now}
+	brand.Name = strings.TrimSpace(brand.Name)
+	if brand.Name == "" {
+		brand.Name = "FarSail CRM"
+	}
+	brand.Logo = strings.TrimSpace(brand.Logo)
+	a := &app{brand: brand, d: d, sessions: s, limit: auth.NewLimiter(12, time.Minute), now: now}
 	if len(demo) > 0 && demo[0] {
 		if err := a.seed(ctx); err != nil {
 			return nil, err

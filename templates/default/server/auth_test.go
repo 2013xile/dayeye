@@ -43,7 +43,7 @@ func TestPasswordOnly(t *testing.T) {
 	status := expect(t, h, "GET", "setup", "", nil, 200)
 	var fields map[string]any
 	check(t, json.Unmarshal(status.Body.Bytes(), &fields))
-	if !maps.Equal(fields, map[string]any{"needsSetup": true, "appName": ""}) {
+	if !maps.Equal(fields, map[string]any{"needsSetup": true, "appName": "Dayeye"}) {
 		t.Fatalf("unexpected setup response: %v", fields)
 	}
 	for _, path := range []string{"/oauth/github/start", "/oauth/google/callback", "/oauth/oidc/start"} {
@@ -55,21 +55,46 @@ func TestPasswordOnly(t *testing.T) {
 	}
 }
 
+func TestExistingUsers(t *testing.T) {
+	d, _ := testServer(t, testURL(t))
+	_, err := d.Exec(t.Context(), "INSERT INTO users(id,display_name,email,password_hash,role) VALUES('legacy','Ada','ada@example.org','!','admin')")
+	check(t, err)
+	h, err := Start(t.Context(), d, origin, nil, Brand{Name: "Example", Logo: "/icon.svg"}, time.Now)
+	check(t, err)
+	var status SetupStatus
+	check(t, json.Unmarshal(expect(t, h, "GET", "setup", "", nil, 200).Body.Bytes(), &status))
+	if status.NeedsSetup || status.AppName != "Example" || status.AppLogo != "/icon.svg" {
+		t.Fatal(status)
+	}
+	expect(t, h, "POST", "setup", `{"displayName":"New","email":"new@example.org","password":"test-only-123"}`, nil, 409)
+}
+
 func TestAuth(t *testing.T) {
 	u := testURL(t)
 	d, h := testServer(t, u)
-	const account = `{"displayName":"Ada","email":"ada@example.org","password":"test-only-123"}`
+	account := `{"displayName":"Ada","email":"ada@example.org","password":"test-only-123"}`
 	expect(t, h, "POST", "setup", "{}", nil, 422)
 	for _, source := range []string{"", "null", "https://invalid.example"} {
 		if call(h, "POST", "setup", account, nil, source).Code != 403 {
 			t.Fatal(source)
 		}
 	}
-	codes := make(chan int, 2)
-	for range 2 {
-		go func() { codes <- call(h, "POST", "setup", account, nil, origin).Code }()
+	type attempt struct {
+		body string
+		code int
 	}
-	pair := []int{<-codes, <-codes}
+	results := make(chan attempt, 2)
+	for _, body := range []string{account, strings.Replace(account, "ada@", "other@", 1)} {
+		go func() { results <- attempt{body, call(h, "POST", "setup", body, nil, origin).Code} }()
+	}
+	var pair []int
+	for range 2 {
+		result := <-results
+		pair = append(pair, result.code)
+		if result.code == 201 {
+			account = result.body
+		}
+	}
 	slices.Sort(pair)
 	if !slices.Equal(pair, []int{201, 409}) {
 		t.Fatal(pair)

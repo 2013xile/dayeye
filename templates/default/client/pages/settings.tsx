@@ -112,8 +112,8 @@ export function General() {
           <h3 className="text-sm font-medium">{t("应用名称", "App name")}</h3>
           <p className="text-xs text-muted-foreground">
             {t(
-              "首次设置时配置的工作区名称",
-              "Workspace name configured during initial setup",
+              "在服务器上设置 APP_NAME 和 APP_LOGO 后重启应用",
+              "Set APP_NAME and APP_LOGO on the server and restart the app.",
             )}
           </p>
         </div>

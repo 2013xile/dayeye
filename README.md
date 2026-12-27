@@ -27,6 +27,8 @@ eye dev
 
 Open [the development server](http://127.0.0.1:5173) and create the first administrator. Press Ctrl+C to stop both servers. Development and builds need the dependencies or a populated package cache.
 
+To customize either application, set `APP_NAME` and `APP_LOGO` in its `.env` and restart the server. The starter defaults to Dayeye and the CRM to FarSail CRM. The [branding guide](templates/default/README.md#application-branding) covers file configuration and logo formats.
+
 ### Template downloads and offline use
 
 `scripts/build-eye.sh` builds just the CLI and copies its notices. Only the Cloud API snapshot is embedded. By default, `eye new` downloads `SHA256SUMS` and the selected ZIP from `https://github.com/2013xile/dayeye/releases/download/v<version>`. Use `DAYEYE_TEMPLATE_URL` for a trusted HTTPS mirror, local HTTP server or absolute `file://` directory. The quick start uses a local release.

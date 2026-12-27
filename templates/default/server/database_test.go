@@ -62,15 +62,15 @@ func TestMigrations(t *testing.T) {
 	if want := []string{"001_init"}; !slices.Equal(names, want) {
 		t.Fatalf("migrations = %v, want %v", names, want)
 	}
-	for _, table := range []string{"settings", "users", "sessions"} {
+	for _, table := range []string{"users", "sessions"} {
 		exists, err := d.Schema().HasTable(ctx, table)
 		check(t, err)
 		if !exists {
 			t.Errorf("missing table %s", table)
 		}
 	}
-	if _, err = d.Exec(ctx, "INSERT INTO settings VALUES(2,'invalid')"); err == nil {
-		t.Fatal("singleton constraint missing")
+	if exists, err := d.Schema().HasTable(ctx, "settings"); err != nil || exists {
+		t.Fatal("unexpected settings table", err)
 	}
 	if exists, err := d.Schema().HasTable(ctx, "user_identities"); err != nil || exists {
 		t.Fatal("unexpected identity table", err)

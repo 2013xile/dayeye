@@ -11,11 +11,11 @@ export type Setup = {
   needsSetup: boolean;
   demo: boolean;
   appName: string;
+  appLogo?: string;
   cloudURL: string;
   appID: string;
 };
 type Data = {
-  appName: string;
   displayName: string;
   email: string;
   password: string;
@@ -24,7 +24,6 @@ export function Auth({ setup }: { setup: Setup }) {
   const { t, theme, setTheme } = useLocale();
   const Icon = { system: Monitor, light: Sun, dark: Moon }[theme];
   const [first, start] = useState(setup.needsSetup),
-    [name, rename] = useState(setup.appName || "Dayeye"),
     [msg, error] = useState(0);
   const {
     register,
@@ -32,9 +31,8 @@ export function Auth({ setup }: { setup: Setup }) {
     formState: { isSubmitting, errors },
     setError,
     reset,
-  } = useForm<Data>({ defaultValues: { appName: name } });
+  } = useForm<Data>();
   const fields = {
-    appName: t("应用名称", "App name"),
     displayName: t("你的名字", "Your name"),
     email: t("邮箱", "Email"),
     password: t("密码", "Password"),
@@ -44,7 +42,6 @@ export function Auth({ setup }: { setup: Setup }) {
     if (first) {
       const result = z
         .object({
-          appName: z.string().trim().min(1).max(80),
           displayName: z.string().trim().min(1).max(80),
           email: z.email(),
           password: z
@@ -67,7 +64,6 @@ export function Auth({ setup }: { setup: Setup }) {
     try {
       await api(first ? "setup" : "session", data);
       if (first) {
-        rename(data.appName);
         reset({ email: data.email, password: "" });
         start(false);
       } else location.reload();
@@ -104,7 +100,7 @@ export function Auth({ setup }: { setup: Setup }) {
         </Button>
         <Language compact />
       </div>
-      <Brand name={name} />
+      <Brand name={setup.appName} logo={setup.appLogo} />
       <section className="bg-card border p-6 w-full max-w-sm">
         <h1 className="text-lg font-semibold">
           {first
@@ -124,7 +120,7 @@ export function Auth({ setup }: { setup: Setup }) {
         </p>
         <form className="grid gap-4" noValidate onSubmit={submit}>
           {(Object.keys(fields) as (keyof Data)[])
-            .slice(first ? 0 : 2)
+            .filter((k) => first || k !== "displayName")
             .map((k) => (
               <label key={k}>
                 {fields[k]}

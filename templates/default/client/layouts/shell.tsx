@@ -14,14 +14,16 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { lazy, Suspense, useState, useEffect, type ReactNode } from "react";
 import { Button } from "../components/ui/button";
 import { api, type User, useLocale } from "../lib";
-import logo from "../dayeye-logo.svg?raw";
+import mark from "../dayeye-logo.svg?raw";
 const Guide = import.meta.env.DEV ? lazy(() => import("../dev/guide")) : null;
 
 export function Brand({
   name,
+  logo,
   rail = false,
 }: {
   name: string;
+  logo?: string;
   rail?: boolean;
 }) {
   return (
@@ -31,10 +33,23 @@ export function Brand({
       title={name}
       className="brand-lockup text-base min-w-0"
     >
-      <span
-        className="[&>svg]:size-7"
-        dangerouslySetInnerHTML={{ __html: logo }}
-      />
+      {logo ? (
+        <img
+          className="size-7 shrink-0 object-contain"
+          alt=""
+          src={
+            logo.startsWith("<svg")
+              ? "data:image/svg+xml," + encodeURIComponent(logo)
+              : logo
+          }
+        />
+      ) : (
+        <span
+          aria-hidden
+          className="shrink-0 [&>svg]:size-7"
+          dangerouslySetInnerHTML={{ __html: mark }}
+        />
+      )}
       {!rail && <span className="brand-wordmark truncate">{name}</span>}
     </a>
   );
@@ -133,10 +148,12 @@ function NavUser({
 
 export function Shell({
   name,
+  logo,
   user,
   children,
 }: {
   name: string;
+  logo?: string;
   user: User;
   children: ReactNode;
 }) {
@@ -221,7 +238,7 @@ export function Shell({
                 (rail ? "justify-center" : "px-2")
               }
             >
-              <Brand name={name} rail={rail} />
+              <Brand name={name} logo={logo} rail={rail} />
             </div>
             {!rail && (
               <p className="px-2 mt-6 mb-2 text-muted-foreground text-xs">

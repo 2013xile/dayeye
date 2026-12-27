@@ -15,13 +15,6 @@ func identifiers(t *db.Blueprint) {
 
 func createInit(ctx context.Context) error {
 	d := db.From(ctx)
-	if err := d.Schema().Create(ctx, "settings", func(t *db.Blueprint) {
-		t.Integer("singleton").Primary()
-		t.Check("settings_singleton", "singleton = 1")
-		t.Text("app_name")
-	}); err != nil {
-		return err
-	}
 	if err := d.Schema().Create(ctx, "users", func(t *db.Blueprint) {
 		identifiers(t)
 		t.String("id").Length(64).Primary()

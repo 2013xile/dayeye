@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"example.com/dayeye-crm/server"
+	"github.com/2013xile/dayeye/core/config"
 )
 
 func TestCommand(t *testing.T) {
@@ -74,4 +75,29 @@ func TestCommand(t *testing.T) {
 	if err := json.Unmarshal(data, &page); err != nil || len(page.Items) != 2 || page.Counts.All != 18 {
 		t.Fatal(string(data), err)
 	}
+}
+
+func TestBrandConfig(t *testing.T) {
+	path := t.TempDir() + "/config.toml"
+	if err := os.WriteFile(path, []byte(`app_name = "File name"
+app_logo = "/assets/mark.svg"`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"APP_NAME", "APP_LOGO"} {
+		t.Setenv(key, "")
+		if err := os.Unsetenv(key); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(name, logo string) {
+		t.Helper()
+		cfg, err := config.Load(settings{}, config.Options{File: path})
+		if err != nil || cfg.Name != name || cfg.Logo != logo {
+			t.Fatal(cfg.Brand, err)
+		}
+	}
+	check("File name", "/assets/mark.svg")
+	t.Setenv("APP_NAME", "Environment name")
+	t.Setenv("APP_LOGO", "")
+	check("Environment name", "")
 }

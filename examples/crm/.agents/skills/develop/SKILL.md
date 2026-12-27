@@ -9,6 +9,10 @@ Use Dayeye Core v0.1.0 without workspace replacements. Register typed Huma opera
 
 Put each new migration in a numbered file under `database/migrations/` and append it to the registry in `all.go`. Keep applied migrations unchanged. Inside Run, get the transaction with `d := db.From(ctx)`. Use `d.Schema().Create(ctx, name, func(t *db.Blueprint) { ... })` or `d.Schema().Alter` for schema changes. Bound every indexed string with `t.String("id").Length(64)`, match foreign key types and collations, and use `?` parameters with d.Exec. Avoid dialect-specific DDL. Run the SQLite tests before and after changing drivers.
 
+## Application branding
+
+Keep branding in `app_name` and `app_logo` or the unprefixed `APP_NAME` and `APP_LOGO` overrides. These values are public via `GET /api/setup`. Render custom SVG as an image, never as HTML. Check the browser title, sign-in page and collapsed sidebar in `tests/e2e.mjs`. Only an empty users table permits administrator setup with `displayName`, `email` and `password`. Preserve the concurrent setup test in `server/auth_test.go`.
+
 ## Runtime and logging
 
 Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. Export `CONFIG` for a TOML or YAML file. An optional `SOCKET` takes precedence over TCP. Use `DEMO_MODE=true` only with synthetic data.
