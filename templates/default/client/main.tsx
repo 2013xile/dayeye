@@ -51,7 +51,7 @@ function App() {
     );
   if (!me.data) return <Auth setup={setup.data} />;
   return (
-    <Shell name={setup.data.appName} logo={setup.data.appLogo} user={me.data}>
+    <Shell setup={setup.data} user={me.data}>
       <Outlet />
     </Shell>
   );

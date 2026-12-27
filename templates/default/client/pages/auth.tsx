@@ -9,6 +9,7 @@ import { Language } from "./settings";
 import { api, ApiError, useLocale } from "../lib";
 export type Setup = {
   needsSetup: boolean;
+  demoMode: boolean;
   appName: string;
   appLogo?: string;
 };

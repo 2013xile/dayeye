@@ -24,17 +24,17 @@ import (
 var files embed.FS
 
 type settings struct {
-	server.Brand `koanf:",squash"`
-	LogLevel     string `koanf:"log_level"`
-	LogFormat    string `koanf:"log_format"`
-	Addr         string `koanf:"addr"`
-	Socket       string `koanf:"socket"`
-	Origin       string `koanf:"origin"`
-	DataDir      string `koanf:"data_dir"`
-	Timezone     string `koanf:"timezone"`
-	DatabaseURL  string `koanf:"database_url"`
-	APIURL       string `koanf:"api_url"`
-	Session      string `koanf:"session"`
+	server.PublicConfig `koanf:",squash"`
+	LogLevel            string `koanf:"log_level"`
+	LogFormat           string `koanf:"log_format"`
+	Addr                string `koanf:"addr"`
+	Socket              string `koanf:"socket"`
+	Origin              string `koanf:"origin"`
+	DataDir             string `koanf:"data_dir"`
+	Timezone            string `koanf:"timezone"`
+	DatabaseURL         string `koanf:"database_url"`
+	APIURL              string `koanf:"api_url"`
+	Session             string `koanf:"session"`
 }
 
 func main() {
@@ -105,7 +105,7 @@ func run(ctx context.Context, args []string) error {
 	defer d.Close()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	h, err := server.Start(ctx, d, cfg.Origin, web, cfg.Brand, func() time.Time { return time.Now().In(zone) })
+	h, err := server.Start(ctx, d, cfg.Origin, web, cfg.PublicConfig, func() time.Time { return time.Now().In(zone) })
 	if err != nil {
 		return fmt.Errorf("database migration/startup failed (%T), check database permissions and version", err)
 	}

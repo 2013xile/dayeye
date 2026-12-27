@@ -11,7 +11,7 @@ Put each new migration in a numbered file under `database/migrations/` and appen
 
 ## Starter home and development guide
 
-Replace `client/pages/home.tsx` with the business dashboard and update its assertions in `tests/e2e.mjs`. The authenticated shell loads `client/dev/guide.tsx` only in development. Keep prompts in `client/dev/playbook.ts` and guide styles in `client/dev/guide.css`. Check the right-edge handle on another page, then confirm the production assets contain no guide strings.
+Replace `client/pages/home.tsx` with the business dashboard and update its assertions in `tests/e2e.mjs`. The authenticated shell loads `client/dev/guide.tsx` in development and demo previews. Keep guide content in `client/dev/guide.json` and styles in `client/dev/guide.css`. Check the right-edge handle on another page and verify that the production browser never requests guide assets with `DEMO_MODE=false`.
 
 ## Application branding
 

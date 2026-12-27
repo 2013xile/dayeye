@@ -75,7 +75,7 @@ app_logo = "/assets/mark.svg"`), 0600); err != nil {
 		t.Helper()
 		cfg, err := config.Load(settings{}, config.Options{File: path})
 		if err != nil || cfg.Name != name || cfg.Logo != logo {
-			t.Fatal(cfg.Brand, err)
+			t.Fatal(cfg.PublicConfig, err)
 		}
 	}
 	check("File name", "/assets/mark.svg")

@@ -15,7 +15,9 @@ import { lazy, Suspense, useState, useEffect, type ReactNode } from "react";
 import { Button } from "../components/ui/button";
 import { api, type User, useLocale } from "../lib";
 import mark from "../dayeye-logo.svg?raw";
-const Guide = import.meta.env.DEV ? lazy(() => import("../dev/guide")) : null;
+import type { Setup } from "../pages/auth";
+
+const Guide = lazy(() => import("../dev/guide"));
 
 export function Brand({
   name,
@@ -147,17 +149,16 @@ function NavUser({
 }
 
 export function Shell({
-  name,
-  logo,
+  setup,
   user,
   children,
 }: {
-  name: string;
-  logo?: string;
+  setup: Setup;
   user: User;
   children: ReactNode;
 }) {
   const { t } = useLocale();
+  const { appName: name, appLogo: logo } = setup;
   const [collapsed, setCollapsed] = useState(false);
   const [desktop, setDesktop] = useState(
     () => matchMedia("(min-width: 768px)").matches,
@@ -308,13 +309,11 @@ export function Shell({
           </Button>
           <span className="border-l pl-3 mr-auto">{title}</span>
         </header>
-        {Guide ? (
+        {children}
+        {(import.meta.env.DEV || Boolean(setup?.demoMode)) && (
           <Suspense fallback={null}>
-            {children}
             <Guide />
           </Suspense>
-        ) : (
-          children
         )}
       </main>
     </div>

@@ -13,7 +13,12 @@ import { tmpdir } from "node:os";
 import { createServer } from "node:net";
 import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
-for (const file of readdirSync("web/dist/assets")) {
+const assets = readdirSync("web/dist/assets");
+const guideFiles = assets.filter((file) => /^guide-.*\.(js|css)$/.test(file));
+assert.equal(guideFiles.filter((file) => file.endsWith(".js")).length, 1);
+const { chapters } = JSON.parse(readFileSync("client/dev/guide.json"));
+for (const file of assets) {
+  if (guideFiles.includes(file)) continue;
   if (/\.(js|css)$/.test(file)) {
     assert.doesNotMatch(
       readFileSync("web/dist/assets/" + file, "utf8"),
@@ -34,7 +39,7 @@ execFileSync("go", ["build", "-o", bin, "."], {
 const logo =
   '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10"/></svg>';
 const browser = await chromium.launch();
-async function scenario(width, test) {
+async function scenario(width, test, demo = false) {
   const probe = createServer().listen(0, "127.0.0.1");
   await once(probe, "listening");
   const addr = "127.0.0.1:" + probe.address().port;
@@ -69,6 +74,11 @@ async function scenario(width, test) {
     locale: test === auth && width === 390 ? "en-US" : "zh-CN",
   });
   page.setDefaultTimeout(test === guide ? 12000 : 6000);
+  const requests = [];
+  page.on("request", (r) => {
+    if (guideFiles.some((file) => r.url().endsWith("/" + file)))
+      requests.push(r.url());
+  });
   page.on("pageerror", console.error);
   let child;
   async function stop() {
@@ -84,6 +94,7 @@ async function scenario(width, test) {
         ...process.env,
         APP_NAME: test === auth ? "Ada Workspace" : "",
         APP_LOGO: test === auth && width !== 390 ? logo : "",
+        DEMO_MODE: String(demo),
         ADDR: addr,
         ORIGIN: url,
         DATA_DIR: tmp + "/" + schema,
@@ -114,7 +125,7 @@ async function scenario(width, test) {
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   };
   try {
-    if (test === guide) {
+    if (test === guide && !demo) {
       vite = await createViteServer({
         server: { port: 15173, strictPort: false, proxy: { "/api": backend } },
         logLevel: "error",
@@ -137,8 +148,14 @@ async function scenario(width, test) {
       );
     }
     await page.goto(url);
-    await test(page, shot, restart);
-    console.log(out, width, test.name, "OK");
+    await test(page, shot, restart, demo);
+    if (!vite)
+      assert.equal(
+        requests.some((url) => url.endsWith(".js")),
+        demo,
+      );
+    if (test === auth) assert.deepEqual(requests, []);
+    console.log(out, width, test.name, demo ? "demo" : "", "OK");
   } catch (e) {
     await page.screenshot({ path: out + "/error.png" });
     throw e;
@@ -206,7 +223,7 @@ async function productionHome(p, en = false) {
   assert.equal(await p.locator("header button").count(), 1);
 }
 
-async function guide(p, shot) {
+async function guide(p, shot, _restart, demo) {
   const mobile = p.viewportSize().width === 390;
   const dock = p.locator(".edge-dock");
   const drawer = p.getByRole("dialog", { name: "Dayeye Guide" });
@@ -250,9 +267,10 @@ async function guide(p, shot) {
   assert.equal(box.x + box.width, p.viewportSize().width);
   if (mobile) assert.equal(box.y + box.height, p.viewportSize().height - 20);
   else assert.equal(box.y + box.height / 2, p.viewportSize().height / 2);
-  await shot("dev");
-  await p.getByRole("button", { name: "开始构建" }).click();
-  await article.getByRole("heading", { name: "起步" }).waitFor();
+  await shot(demo ? "demo" : "dev");
+  if (demo) await dock.click();
+  else await p.getByRole("button", { name: "开始构建" }).click();
+  await article.getByRole("heading", { name: "快速开始" }).waitFor();
   await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await shot("start");
   assert.equal((await drawer.boundingBox()).width, mobile ? 390 : 700);
@@ -281,9 +299,11 @@ async function guide(p, shot) {
     assert.equal((await nav.boundingBox()).width, 185);
     assert.equal(await toc.isVisible(), false);
   }
-  await nav.getByRole("button", { name: "认证与接入" }).click();
+  await nav.getByRole("button", { name: "认证、SSO 与双重验证" }).click();
   if (mobile) await nav.waitFor(hidden);
-  await article.getByRole("heading", { name: "认证与接入" }).waitFor();
+  await article
+    .getByRole("heading", { name: "认证、SSO 与双重验证" })
+    .waitFor();
   await shot("guide");
   assert(await article.evaluate((el) => el.scrollWidth <= el.clientWidth));
   for (const card of await article.locator(".guide-card").all()) {
@@ -304,9 +324,9 @@ async function guide(p, shot) {
   await chooseLanguage(p, "English");
   await dock.getByText("GUIDE").waitFor();
   await p.keyboard.press("?");
-  await drawer.getByText("Dev only · stripped on build").waitFor();
+  await drawer.getByText(demo ? "DEMO" : "DEV", { exact: true }).waitFor();
   if (mobile) await toc.click();
-  await nav.getByRole("button", { name: "Build & Ship" }).click();
+  await nav.getByRole("button", { name: "Agent CLI & Deploy" }).click();
   await p.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
   });
@@ -314,13 +334,14 @@ async function guide(p, shot) {
   await article.getByText("Copied").waitFor();
   assert.equal(
     await p.evaluate(() => navigator.clipboard.readText()),
-    "eye dev\ngo run . cli --help\neye build",
+    chapters.find((ch) => ch.slug === "agent-cli").en.prompts[0].prompt,
   );
   if (mobile) await p.keyboard.press("Escape");
   else await p.mouse.click(50, 50);
   await drawer.waitFor(hidden);
   await sidebarLink(p, "Back to app");
-  await p.getByRole("button", { name: "Start Building" }).click();
+  if (demo) await dock.click();
+  else await p.getByRole("button", { name: "Start Building" }).click();
   await drawer.waitFor();
 }
 
@@ -649,6 +670,7 @@ async function auth(p, shot, restart) {
   const setup = await p.request.get(new URL("/api/setup", p.url()).href);
   assert.deepEqual(await setup.json(), {
     needsSetup: false,
+    demoMode: false,
     appName: "Ada Workspace",
     ...(p.viewportSize().width === 390 ? {} : { appLogo: logo }),
   });
@@ -659,6 +681,7 @@ try {
   for (const width of [1440, 390]) {
     await scenario(width, auth);
     await scenario(width, guide);
+    await scenario(width, guide, true);
   }
 } finally {
   await browser.close();

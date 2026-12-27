@@ -133,6 +133,8 @@ The Cloud service lives in a separate private repository. Maintainers can run `s
 
 ## Verify changes
 
+Edit the shared chapters and prompts in `docs/guide.json`. Run `node scripts/sync-guide.mjs` to refresh the standalone starter and `node scripts/sync-guide.mjs --check` to verify it. The release build rejects drift.
+
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` for PostgreSQL 16 and `TEST_MYSQL_URL` for MySQL 8.0.46. Use dedicated accounts that can create and drop disposable schemas. Run the checks from the repository root.
 
 ```sh

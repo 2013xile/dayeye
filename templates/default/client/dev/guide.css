@@ -391,3 +391,21 @@ html:has(.guide-drawer[open]) {
     display: none;
   }
 }
+
+.guide-section {
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.guide-section h3 {
+  font-weight: 600;
+}
+.guide-section p {
+  margin-top: 4px;
+}
+.guide-section pre {
+  margin-top: 8px;
+  background: var(--muted);
+  padding: 10px;
+  white-space: pre-wrap;
+}

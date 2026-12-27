@@ -8,10 +8,17 @@ import "./guide.css";
 
 function search(chapters: Chapter[], query: string) {
   const term = query.trim().toLowerCase();
-  return chapters.filter(({ title, desc, cards }) =>
-    [title, desc, ...cards.flatMap((card) => [card.title, card.prompt])].some(
-      (text) => text.toLowerCase().includes(term),
-    ),
+  return chapters.filter(({ title, summary, prompts, sections }) =>
+    [
+      title,
+      summary,
+      ...sections.flatMap((s) => [
+        s.heading,
+        ...s.paragraphs,
+        s.code?.content ?? "",
+      ]),
+      ...prompts.flatMap((card) => [card.title, card.prompt]),
+    ].some((text) => text.toLowerCase().includes(term)),
   );
 }
 
@@ -149,12 +156,11 @@ export default function Guide() {
             <h2 id="guide-title" className="drawer-title">
               Dayeye Guide
             </h2>
-            <span className="dev-chip">DEV</span>
+            <span className="dev-chip">
+              {import.meta.env.DEV ? "DEV" : "DEMO"}
+            </span>
             <span className="drawer-sub">
-              {t(
-                "仅开发态可见 · 构建时自动移除",
-                "Dev only · stripped on build",
-              )}
+              {t("开发与演示环境", "Development and demo previews")}
             </span>
           </div>
           <Button
@@ -227,9 +233,22 @@ export default function Guide() {
               <>
                 <div className="article-head">
                   <h2>{active.title}</h2>
-                  <p>{active.desc}</p>
+                  <p>{active.summary}</p>
                 </div>
-                {active.cards.map((card) => (
+                {active.sections.map(({ heading, paragraphs, code }) => (
+                  <section className="guide-section" key={heading}>
+                    <h3>{heading}</h3>
+                    {paragraphs.map((text) => (
+                      <p key={text}>{text}</p>
+                    ))}
+                    {code && (
+                      <pre>
+                        <code lang={code.lang}>{code.content}</code>
+                      </pre>
+                    )}
+                  </section>
+                ))}
+                {active.prompts.map((card) => (
                   <Card key={card.title} card={card} />
                 ))}
               </>
