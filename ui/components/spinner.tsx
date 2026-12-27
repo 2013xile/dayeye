@@ -1,7 +1,10 @@
 import type { ComponentProps } from "react";
 import { Loader2Icon } from "lucide-react";
 
-export function Spinner({ className = "size-4", ...props }: ComponentProps<"svg">) {
+export function Spinner({
+  className = "size-4",
+  ...props
+}: ComponentProps<"svg">) {
   return (
     <Loader2Icon
       role="status"

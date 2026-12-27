@@ -66,7 +66,9 @@ Try `./bin/app cli customers list --limit 5 --json` with a sales session. Demo s
 
 ## UI conventions
 
-Keep controls in `client/components/ui/`. Follow the shadcn/ui Base UI implementation with the square-cornered Lyra style (`base-lyra`). Reuse [Select](client/components/ui/select.tsx) for language selection. Check the active option, keyboard navigation and focus restoration in a real browser.
+The project owns its editable React source. Reuse the layouts and panels in `client/ui/blocks/` and the Tailwind v4 tokens in `client/ui/theme.css`. Customize the light and dark browser icon in `public/favicon.svg` and rebuild.
+
+Keep controls in `client/ui/components/`. Follow the shadcn/ui Base UI implementation with the square-cornered Lyra style (`base-lyra`). Reuse [Select](client/ui/components/select.tsx) for language selection. Check the active option, keyboard navigation and focus restoration in a real browser.
 
 ## Test
 

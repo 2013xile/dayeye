@@ -1,7 +1,8 @@
+import { Button as BaseButton } from "@base-ui/react/button";
 import { Layers, Box as Boxes, LayoutGrid, Sparkles, Copy } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Button } from "../components/ui/button";
+import { Button } from "../ui/components/button";
 import { useLocale } from "../lib";
 import type { Setup } from "./auth";
 export function Home() {
@@ -453,7 +454,7 @@ function QuickStart() {
       <div className="px-5 flex justify-between gap-2 border-b">
         <div className="flex gap-6" role="tablist">
           {["Agent Prompt", "CLI"].map((label, i) => (
-            <button
+            <BaseButton
               type="button"
               role="tab"
               id={`quick-tab-${i}`}
@@ -472,7 +473,7 @@ function QuickStart() {
               }}
             >
               {label}
-            </button>
+            </BaseButton>
           ))}
         </div>
         <CopyButton key={text} text={text} />

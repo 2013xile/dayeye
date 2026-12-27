@@ -131,6 +131,12 @@ The Cloud service lives in a separate private repository. Maintainers can run `s
 
 [Dayeye Core](core/README.md) is a separate Go module. Only the internal `apps/go.mod` uses a local replacement for the unreleased module. The repository workspace uses live source for both applications. Each exported application requires Core v0.1.0 and contains no workspace or local replacements. Until publication, use the proxy settings above for standalone builds. The release includes all six v0.1.0 modules under `core-proxy/`. The helper sets `GONOSUMDB="github.com/2013xile/dayeye/*"` and isolates each candidate in a separate module cache. Go caches modules by version, so keep a given version immutable and use a fresh cache when testing a changed candidate. The application binaries support `serve`, `openapi` and `cli --help`. Their SQL sessions survive restarts. Refresh the public contract by replacing `apps/eye/catalog/cloud-openapi.json` with a reviewed snapshot, then rebuild Eye. Builds and tests require no Cloud checkout.
 
+## Maintain the shared UI
+
+Edit React primitives and business blocks in [ui/](ui/). Keep routing, requests and persistence in the consuming apps. The same directory owns the Tailwind v4 theme, the adaptive favicon and the MIT notice for the adapted primitives.
+
+Run `node scripts/sync-ui.mjs` to refresh the standalone copies, then `node scripts/sync-ui.mjs --check` to compare their bytes. The starter receives the shell, auth layout and preferences. CRM also receives the table. The script includes sibling Dayeye Cloud and site checkouts when present. Use `--cloud <repo>` or `--site <repo>` for other locations, or `--local-only` to restrict copying and verification to this repository. Commit the copies with the source changes. The Eye release checks the public copies and includes tracked files in each archive.
+
 ## Verify changes
 
 Edit the shared chapters and prompts in `docs/guide.json`. Run `node scripts/sync-guide.mjs` to refresh the standalone starter and `node scripts/sync-guide.mjs --check` to verify it. The release build rejects drift.

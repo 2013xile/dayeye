@@ -40,12 +40,14 @@ export function SelectTrigger({
 }
 
 export function SelectContent({
+  container,
   children,
   className = "",
   ...props
-}: SelectPrimitive.Popup.Props) {
+}: SelectPrimitive.Popup.Props &
+  Pick<SelectPrimitive.Portal.Props, "container">) {
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal container={container}>
       <SelectPrimitive.Positioner
         sideOffset={4}
         alignItemWithTrigger={false}

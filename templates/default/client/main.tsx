@@ -18,7 +18,7 @@ import {
 import { Shell } from "./layouts/shell";
 import { Home } from "./pages/home";
 import { Auth, type Setup } from "./pages/auth";
-import { Spinner } from "./components/ui/spinner";
+import { Spinner } from "./ui/components/spinner";
 import { api, ApiError, useLocale, type User } from "./lib";
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },

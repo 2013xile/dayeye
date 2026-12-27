@@ -94,6 +94,7 @@ func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, public Publi
 	}, s.LoadAndSave)
 	a.api(r)
 	if web != nil {
+		r.Get("/favicon.svg", http.FileServerFS(web).ServeHTTP)
 		if err := transport.MountSPA(r, web); err != nil && !os.IsNotExist(err) {
 			return nil, err
 		}

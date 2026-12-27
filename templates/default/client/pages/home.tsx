@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "../components/ui/button";
+import { Button } from "../ui/components/button";
 import { useLocale } from "../lib";
 
 function Cell({

@@ -1,3 +1,5 @@
+import { DataTable } from "../../ui/blocks/data-table";
+import { Button as BaseButton } from "@base-ui/react/button";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
@@ -12,9 +14,9 @@ import {
   type ColumnDef,
 } from "@tanstack/react-table";
 import { Plus, X } from "lucide-react";
-import { Button } from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
-import { Spinner } from "../../components/ui/spinner";
+import { Button } from "../../ui/components/button";
+import { Input } from "../../ui/components/input";
+import { Spinner } from "../../ui/components/spinner";
 import { api, ApiError, useLocale, type User } from "../../lib";
 import {
   Select,
@@ -22,7 +24,7 @@ import {
   SelectTrigger,
   SelectContent,
   SelectItem,
-} from "../../components/ui/select";
+} from "../../ui/components/select";
 import { Controller, useForm } from "react-hook-form";
 
 type Customer = {
@@ -236,7 +238,7 @@ export function Customers() {
       </div>
       <div className="grid grid-cols-3 gap-2 md:gap-4">
         {cards.map(([key, title, desc, tag]) => (
-          <button
+          <BaseButton
             key={key}
             aria-pressed={due === key}
             data-due={key}
@@ -261,134 +263,127 @@ export function Customers() {
               {data.counts[key]}
             </b>
             <span className="hidden md:block mt-2 text-xs">{desc}</span>
-          </button>
+          </BaseButton>
         ))}
       </div>
-      <div className="flex gap-2 items-center flex-wrap">
-        <Input
-          id="query"
-          className="flex-1 max-w-xs"
-          placeholder={t("搜索客户名称…", "Search customers…")}
-          value={q}
-          onChange={(e) => filter({ q: e.target.value })}
-        />
-        <Select
-          value={stage}
-          onValueChange={(value) => filter({ stage: value ?? "" })}
-        >
-          <SelectTrigger aria-label={t("筛选阶段", "Filter stage")}>
-            <SelectValue>
-              {stage ? label(stage) : t("全部阶段", "All stages")}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="">{t("全部阶段", "All stages")}</SelectItem>
-            {stages.map((s) => (
-              <SelectItem key={s} value={s}>
-                {label(s)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {(q || stage) && (
-          <Button variant="ghost" onClick={clear}>
-            {t("清空筛选", "Clear filters")}
-          </Button>
-        )}
-        <span className="hidden xl:block ml-auto text-xs text-muted-foreground">
-          {t(
-            "↑ ↓ 选择 · Enter 打开 · Esc 关闭",
-            "↑ ↓ Navigate · Enter Open · Esc Close",
-          )}
-        </span>
-      </div>
-      <div className="border min-w-0" aria-busy={list.isFetching}>
-        <table className="w-full text-left">
-          <thead>
-            <tr>
-              {table.getHeaderGroups()[0].headers.map((h) => (
-                <th data-col={h.id} key={h.id}>
-                  {String(h.column.columnDef.header)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {table
-              .getRowModel()
-              .rows.map(({ original: c, index: i, getVisibleCells }) => (
-                <tr
-                  id={"row-" + c.id}
-                  tabIndex={0}
-                  key={c.id}
-                  onClick={() => open(c, i)}
-                  onKeyDown={(e) => {
-                    const at = e.currentTarget;
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      open(c, i);
-                    }
-                    if (["ArrowDown", "ArrowUp"].includes(e.key)) {
-                      e.preventDefault();
-                      (
-                        (e.key === "ArrowDown"
-                          ? at.nextElementSibling
-                          : at.previousElementSibling) as HTMLElement
-                      )?.focus();
-                    }
-                  }}
-                >
-                  {getVisibleCells().map((cell) => (
-                    <td data-col={cell.column.id} key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-          </tbody>
-        </table>
-        {!rows.length && (
-          <div className="text-center p-8">
-            {q || stage || due !== "all" ? (
-              <>
-                {t("没有找到匹配的客户", "No matching customers")}{" "}
-                <Button variant="outline" onClick={clear}>
-                  {t("清空筛选", "Clear filters")}
-                </Button>
-              </>
-            ) : writable ? (
-              <Button onClick={() => change({ id: "new" })}>
-                {t("新增第一条", "Create your first customer")}
-              </Button>
-            ) : (
-              t("本组暂无客户", "No customers in your team")
-            )}
-          </div>
-        )}
-        <footer className="p-3 flex items-center justify-between text-xs text-muted-foreground border-t">
-          {list.isFetching
-            ? t("刷新中…", "Updating…")
-            : rows.length + " / " + data.counts.all}
-          {!!Number(cursor) && (
-            <Button
-              onClick={() =>
-                change({ cursor: String(Math.max(0, Number(cursor) - 20)) })
-              }
+      <DataTable
+        busy={list.isFetching}
+        search={{
+          id: "query",
+          value: q,
+          placeholder: t("搜索客户名称…", "Search customers…"),
+          onChange: (q) => filter({ q }),
+        }}
+        filters={
+          <>
+            {" "}
+            <Select
+              value={stage}
+              onValueChange={(value) => filter({ stage: value ?? "" })}
             >
-              {t("上一页", "Previous")}
-            </Button>
+              <SelectTrigger aria-label={t("筛选阶段", "Filter stage")}>
+                <SelectValue>
+                  {stage ? label(stage) : t("全部阶段", "All stages")}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">{t("全部阶段", "All stages")}</SelectItem>
+                {stages.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {label(s)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {(q || stage) && (
+              <Button variant="ghost" onClick={clear}>
+                {t("清空筛选", "Clear filters")}
+              </Button>
+            )}
+            <span className="hidden xl:block ml-auto text-xs text-muted-foreground">
+              {t(
+                "↑ ↓ 选择 · Enter 打开 · Esc 关闭",
+                "↑ ↓ Navigate · Enter Open · Esc Close",
+              )}
+            </span>
+          </>
+        }
+        columns={table
+          .getHeaderGroups()[0]
+          .headers.map((h) => ({
+            id: h.id,
+            label: String(h.column.columnDef.header),
+          }))}
+        rows={table
+          .getRowModel()
+          .rows.map((row) =>
+            row
+              .getVisibleCells()
+              .map((cell) =>
+                flexRender(cell.column.columnDef.cell, cell.getContext()),
+              ),
           )}
-          {data.nextCursor && (
-            <Button onClick={() => change({ cursor: data.nextCursor })}>
-              {t("下一页", "Next")}
+        rowProps={(i) => {
+          const c = table.getRowModel().rows[i].original;
+          return {
+            key: c.id,
+            id: "row-" + c.id,
+            tabIndex: 0,
+            onClick: () => open(c, i),
+            onKeyDown: (e) => {
+              const at = e.currentTarget;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                open(c, i);
+              }
+              if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+                e.preventDefault();
+                (
+                  (e.key === "ArrowDown"
+                    ? at.nextElementSibling
+                    : at.previousElementSibling) as HTMLElement
+                )?.focus();
+              }
+            },
+          };
+        }}
+        empty={
+          q || stage || due !== "all" ? (
+            <>
+              {t("没有找到匹配的客户", "No matching customers")}{" "}
+              <Button variant="outline" onClick={clear}>
+                {t("清空筛选", "Clear filters")}
+              </Button>
+            </>
+          ) : writable ? (
+            <Button onClick={() => change({ id: "new" })}>
+              {t("新增第一条", "Create your first customer")}
             </Button>
-          )}
-          <span>{t("按下次联系日升序", "Next follow-up ↑")}</span>
-        </footer>
-      </div>
+          ) : (
+            t("本组暂无客户", "No customers in your team")
+          )
+        }
+
+        pagination={{
+          summary: list.isFetching
+            ? t("刷新中…", "Updating…")
+            : rows.length + " / " + data.counts.all,
+          previous: Number(cursor)
+            ? {
+                label: t("上一页", "Previous"),
+                onClick: () =>
+                  change({ cursor: String(Math.max(0, Number(cursor) - 20)) }),
+              }
+            : undefined,
+          next: data.nextCursor
+            ? {
+                label: t("下一页", "Next"),
+                onClick: () => change({ cursor: data.nextCursor }),
+              }
+            : undefined,
+          detail: <span>{t("按下次联系日升序", "Next follow-up ↑")}</span>,
+        }}
+      />
       {id && (id !== "new" || writable) && (
         <Panel
           key={id}
@@ -767,6 +762,7 @@ function Panel({
             {err("nextFollowUpOn")}
           </label>
           <Button
+            type="submit"
             disabled={isSubmitting || uncertain || latest?.stage === "won"}
           >
             {adding

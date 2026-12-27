@@ -120,7 +120,7 @@
           {
             "heading": "Follow a request",
             "paragraphs": [
-              "client/main.tsx selects the signed-in shell or authentication page. Add pages in client/pages and reuse client/components/ui. Register typed Huma operations on chi in server/. Go embeds the Vite output from web/dist."
+              "client/main.tsx selects the signed-in shell or authentication page. Add pages in client/pages and reuse client/ui/components. Register typed Huma operations on chi in server/. Go embeds the Vite output from web/dist."
             ]
           }
         ],
@@ -152,7 +152,7 @@
           {
             "heading": "追踪请求",
             "paragraphs": [
-              "client/main.tsx 根据登录状态加载应用框架或认证页。在 client/pages 添加页面，复用 client/components/ui 控件。在 server/ 的 chi 路由上注册类型化 Huma 操作。Go 将 web/dist 中的 Vite 产物嵌入可执行文件。"
+              "client/main.tsx 根据登录状态加载应用框架或认证页。在 client/pages 添加页面，复用 client/ui/components 控件。在 server/ 的 chi 路由上注册类型化 Huma 操作。Go 将 web/dist 中的 Vite 产物嵌入可执行文件。"
             ]
           }
         ],
@@ -184,7 +184,7 @@
           {
             "heading": "リクエストの流れ",
             "paragraphs": [
-              "client/main.tsx がセッションに応じてシェルか認証画面を表示します。client/pages で client/components/ui を再利用し、server/ の chi に型付き Huma 操作を登録します。Go は web/dist の Vite 出力を埋め込みます。"
+              "client/main.tsx がセッションに応じてシェルか認証画面を表示します。client/pages で client/ui/components を再利用し、server/ の chi に型付き Huma 操作を登録します。Go は web/dist の Vite 出力を埋め込みます。"
             ]
           }
         ],

@@ -1,7 +1,8 @@
+import { Button as BaseButton } from "@base-ui/react/button";
 import { ChevronDown, Copy, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
+import { Button } from "../ui/components/button";
+import { Input } from "../ui/components/input";
 import { useLocale } from "../lib";
 import { getPlaybook, type Chapter, type PromptCard } from "./playbook";
 import "./guide.css";
@@ -116,7 +117,7 @@ export default function Guide() {
 
   return (
     <>
-      <button
+      <BaseButton
         type="button"
         className="edge-dock"
         aria-haspopup="dialog"
@@ -128,7 +129,7 @@ export default function Guide() {
         <kbd className="edge-dock-kbd" aria-hidden="true">
           ?
         </kbd>
-      </button>
+      </BaseButton>
       <dialog
         ref={dialog}
         className="guide-drawer"
@@ -190,7 +191,7 @@ export default function Guide() {
           />
         </div>
         <div className="drawer-body">
-          <button
+          <BaseButton
             type="button"
             className="drawer-mobile-toc"
             aria-controls="guide-nav"
@@ -207,14 +208,14 @@ export default function Guide() {
               </span>
             </span>
             <ChevronDown size={15} />
-          </button>
+          </BaseButton>
           <nav
             id="guide-nav"
             aria-label={t("目录", "Chapters")}
             className={expanded ? "drawer-nav mobile-open" : "drawer-nav"}
           >
             {matches.map((ch) => (
-              <button
+              <BaseButton
                 key={ch.id}
                 type="button"
                 className="drawer-nav-btn"
@@ -225,7 +226,7 @@ export default function Guide() {
                 }}
               >
                 {ch.title}
-              </button>
+              </BaseButton>
             ))}
           </nav>
           <article key={active?.id} className="drawer-article">

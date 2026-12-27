@@ -1,9 +1,13 @@
-import * as React from "react";
+import { Input as BaseInput } from "@base-ui/react/input";
 const cn = (...s: (string | undefined)[]) => s.join(" ");
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({
+  className,
+  type,
+  ...props
+}: Omit<BaseInput.Props, "className"> & { className?: string }) {
   return (
-    <input
+    <BaseInput
       type={type}
       data-slot="input"
       className={cn(

@@ -10,7 +10,7 @@ def collect(path,identity):
             content=file.read_text(errors='replace').strip()
             notices.setdefault("\n".join(s.rstrip() for s in content.splitlines()),[]).append(identity+' '+file.name)
 rows=[]
-collect(Path("client/components/ui"),"shadcn/ui")
+collect(Path("client/ui/components"),"shadcn/ui")
 rows.append('shadcn/ui | new-york-v4 · 2026-12-24 | https://ui.shadcn.com/r/styles/new-york-v4/input.json | Input 和 Button 本地适配 | MIT')
 rows.append('shadcn/ui | base-lyra · 2026-12-25 | https://ui.shadcn.com/r/styles/base-lyra/select.json | Select 本地适配（Base UI） | MIT')
 # Use the version declared by the exported project even in workspace mode.

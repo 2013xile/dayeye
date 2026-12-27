@@ -148,6 +148,18 @@ async function scenario(width, test, demo = false) {
       );
     }
     await page.goto(url);
+    assert.equal(
+      await page
+        .locator('link[rel="icon"][type="image/svg+xml"]')
+        .getAttribute("href"),
+      "/favicon.svg",
+    );
+    const icon = await fetch(backend + "/favicon.svg");
+    assert.equal(icon.status, 200);
+    assert.match(icon.headers.get("content-type"), /^image\/svg\+xml/);
+    const svg = await icon.text();
+    assert.equal(svg, readFileSync("public/favicon.svg", "utf8"));
+    assert.match(svg, /@media\(prefers-color-scheme:dark\)/);
     await test(page, shot, restart, demo);
     if (!vite)
       assert.equal(
@@ -434,6 +446,9 @@ async function checkMenu(p, shot, key) {
   const email = "ada@example.org";
   const mobile = p.viewportSize().width === 390;
   const sidebar = p.locator("aside");
+  await p.waitForFunction(
+    () => document.querySelector("aside")?.getBoundingClientRect().x === 0,
+  );
   const account = sidebar.getByRole("button", { name: email });
   const settings = sidebar.getByRole("link", { name: "设置", exact: true });
   const link = await settings.boundingBox();
