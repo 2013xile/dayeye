@@ -571,6 +571,9 @@ try {
       dialog = p.locator("dialog"),
       save = p.getByText("保存跟进"),
       note = p.locator("textarea");
+    assert.equal(await p.locator("select").count(), 0);
+    await p.getByRole("combobox", { name: "筛选阶段" }).click();
+    await p.getByRole("option", { name: "全部阶段" }).click();
     await shot("list");
     assert.deepEqual(await p.locator("[data-due] b").allTextContents(), [
       "18",
@@ -579,6 +582,10 @@ try {
     ]);
     await row.press("Enter");
     await p.getByText(/FOB/).first().waitFor();
+    assert.equal(await p.locator("select").count(), 0);
+    await dialog.getByRole("combobox", { name: "推进阶段" }).click();
+    await dialog.getByRole("option", { name: "已成交" }).click();
+    assert(await dialog.locator("input[type=date]").isDisabled());
     await shot("sheet");
     await p.reload();
     await note.waitFor();

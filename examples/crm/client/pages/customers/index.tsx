@@ -15,7 +15,14 @@ import { Plus, X } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { api, ApiError, useLocale, type User } from "../../lib";
-import { useForm } from "react-hook-form";
+import {
+  Select,
+  SelectValue,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+} from "../../components/ui/select";
+import { Controller, useForm } from "react-hook-form";
 
 type Customer = {
   id: string;
@@ -259,18 +266,24 @@ export function Customers() {
           value={q}
           onChange={(e) => filter({ q: e.target.value })}
         />
-        <select
-          aria-label={t("筛选阶段", "Filter stage")}
+        <Select
           value={stage}
-          onChange={(e) => filter({ stage: e.target.value })}
+          onValueChange={(value) => filter({ stage: value ?? "" })}
         >
-          <option value="">{t("全部阶段", "All stages")}</option>
-          {stages.map((s) => (
-            <option key={s} value={s}>
-              {label(s)}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger aria-label={t("筛选阶段", "Filter stage")}>
+            <SelectValue>
+              {stage ? label(stage) : t("全部阶段", "All stages")}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="">{t("全部阶段", "All stages")}</SelectItem>
+            {stages.map((s) => (
+              <SelectItem key={s} value={s}>
+                {label(s)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         {(q || stage) && (
           <Button variant="ghost" onClick={clear}>
             {t("清空筛选", "Clear filters")}
@@ -434,6 +447,7 @@ function Panel({
     .slice(0, 10);
   const {
     register,
+    control,
     reset,
     handleSubmit,
     watch,
@@ -658,14 +672,35 @@ function Panel({
               {user.role === "admin" && (
                 <label>
                   {t("负责人", "Owner")}
-                  <select {...register("ownerId")}>
-                    <option value="">—</option>
-                    {list.owners.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.displayName}
-                      </option>
-                    ))}
-                  </select>
+                  <Controller
+                    control={control}
+                    name="ownerId"
+                    defaultValue=""
+                    render={({ field }) => (
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger
+                          ref={field.ref}
+                          aria-label={t("负责人", "Owner")}
+                        >
+                          <SelectValue>
+                            {list.owners.find((u) => u.id === field.value)
+                              ?.displayName ?? "—"}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent container={dialog}>
+                          <SelectItem value="">—</SelectItem>
+                          {list.owners.map((u) => (
+                            <SelectItem key={u.id} value={u.id}>
+                              {u.displayName}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
                   {err("ownerId")}
                 </label>
               )}
@@ -687,17 +722,31 @@ function Panel({
               </label>
               <label>
                 {t("推进阶段", "Stage")}
-                <select {...register("stage")}>
-                  {stages.map((s, i) => (
-                    <option
-                      disabled={i < stages.indexOf((latest ?? c)!.stage)}
-                      key={s}
-                      value={s}
-                    >
-                      {label(s)}
-                    </option>
-                  ))}
-                </select>
+                <Controller
+                  control={control}
+                  name="stage"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        ref={field.ref}
+                        aria-label={t("推进阶段", "Stage")}
+                      >
+                        <SelectValue>{label(field.value)}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent container={dialog}>
+                        {stages.map((s, i) => (
+                          <SelectItem
+                            key={s}
+                            value={s}
+                            disabled={i < stages.indexOf((latest ?? c)!.stage)}
+                          >
+                            {label(s)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
                 {err("stage")}
               </label>
             </>
