@@ -4,6 +4,7 @@ use (
 	./apps
 	./core
 	./examples/crm
+	./packages/audit
 	./packages/mail
 	./packages/mfa
 	./packages/sso

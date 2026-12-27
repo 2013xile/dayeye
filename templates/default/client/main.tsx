@@ -18,6 +18,7 @@ import {
 import { Shell } from "./layouts/shell";
 import { Home } from "./pages/home";
 import { Auth, type Setup } from "./pages/auth";
+import { Spinner } from "./components/ui/spinner";
 import { api, ApiError, useLocale, type User } from "./lib";
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
@@ -34,7 +35,11 @@ function App() {
   }, [name]);
   const me = useQuery({ queryKey: ["me"], queryFn: () => api<User>("me") });
   if (setup.isPending || me.isPending)
-    return <p className="p-8">{t("加载中…", "Loading…")}</p>;
+    return (
+      <div className="min-h-dvh grid place-items-center">
+        <Spinner className="size-5 text-muted-foreground" />
+      </div>
+    );
   if (
     setup.isError ||
     (me.isError && (!(me.error instanceof ApiError) || me.error.status !== 401))

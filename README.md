@@ -53,18 +53,19 @@ For the [CRM example](examples/crm/README.md), install the locked dependencies i
 
 ## On-demand extensions
 
-Both applications start with email and password sign-in and SQLite. To add [GitHub, Google or another OIDC issuer](packages/sso/README.md), [Resend, SMTP or file delivery](packages/mail/README.md), [one-time links and codes](packages/verify/README.md) or [authenticator apps and recovery codes](packages/mfa/README.md), use the matching release proxy and install the modules you need.
+Both applications start with email and password sign-in and SQLite. To add [GitHub, Google or another OIDC issuer](packages/sso/README.md), [Resend, SMTP or file delivery](packages/mail/README.md), [one-time links and codes](packages/verify/README.md), [authenticator apps and recovery codes](packages/mfa/README.md) or [structured audit logs](packages/audit/README.md), use the matching release proxy and install the modules you need.
 
 ```sh
 go get github.com/2013xile/dayeye/packages/sso@v0.1.0
 go get github.com/2013xile/dayeye/packages/mail@v0.1.0
 go get github.com/2013xile/dayeye/packages/verify@v0.1.0
 go get github.com/2013xile/dayeye/packages/mfa/totp@v0.1.0
+go get github.com/2013xile/dayeye/packages/audit@v0.1.0
 ```
 
 The MFA module includes `packages/mfa` for encryption, recovery codes and the shared schema, and `packages/mfa/totp` for authenticator enrollment and verification.
 
-See the [starter guide](templates/default/.agents/skills/develop/SKILL.md#on-demand-extensions) for wiring and database drivers. The proxy includes Core and all four extensions, each with its own license and notices.
+See the [starter guide](templates/default/.agents/skills/develop/SKILL.md#on-demand-extensions) for wiring and database drivers. The proxy includes Core and all five extensions, each with its own license and notices.
 
 ## Hand off a project
 
@@ -128,14 +129,14 @@ The Cloud service lives in a separate private repository. Maintainers can run `s
 
 ## Develop the Go packages
 
-[Dayeye Core](core/README.md) is a separate Go module. Only the internal `apps/go.mod` uses a local replacement for the unreleased module. The repository workspace uses live source for both applications. Each exported module requires Core v0.1.0 and contains no workspace or local replacements. Until publication, use the proxy settings above for standalone builds. The release includes all five v0.1.0 modules under `core-proxy/`. The helper sets `GONOSUMDB="github.com/2013xile/dayeye/*"` and isolates each candidate in a separate module cache. Go caches modules by version, so keep a given version immutable and use a fresh cache when testing a changed candidate. The application binaries support `serve`, `openapi` and `cli --help`. Their SQL sessions survive restarts. Refresh the public contract by replacing `apps/eye/catalog/cloud-openapi.json` with a reviewed snapshot, then rebuild Eye. Builds and tests require no Cloud checkout.
+[Dayeye Core](core/README.md) is a separate Go module. Only the internal `apps/go.mod` uses a local replacement for the unreleased module. The repository workspace uses live source for both applications. Each exported application requires Core v0.1.0 and contains no workspace or local replacements. Until publication, use the proxy settings above for standalone builds. The release includes all six v0.1.0 modules under `core-proxy/`. The helper sets `GONOSUMDB="github.com/2013xile/dayeye/*"` and isolates each candidate in a separate module cache. Go caches modules by version, so keep a given version immutable and use a fresh cache when testing a changed candidate. The application binaries support `serve`, `openapi` and `cli --help`. Their SQL sessions survive restarts. Refresh the public contract by replacing `apps/eye/catalog/cloud-openapi.json` with a reviewed snapshot, then rebuild Eye. Builds and tests require no Cloud checkout.
 
 ## Verify changes
 
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` for PostgreSQL 16 and `TEST_MYSQL_URL` for MySQL 8.0.46. Use dedicated accounts that can create and drop disposable schemas. Run the checks from the repository root.
 
 ```sh
-for module in core packages/sso packages/mail packages/verify packages/mfa apps; do
+for module in core packages/sso packages/mail packages/verify packages/mfa packages/audit apps; do
   (cd "$module" && GOWORK=off CGO_ENABLED=0 go vet ./... &&
     GOWORK=off CGO_ENABLED=0 go test -count=1 ./... &&
     GOWORK=off CGO_ENABLED=1 go test -race -count=1 ./...)
@@ -151,4 +152,4 @@ To test standalone delivery, run `scripts/verify/release.sh` from a clean checko
 
 ## License
 
-Dayeye, Dayeye Core, SSO, Mail, Verify, MFA, the Eye CLI and the original code in both templates are available under the [Apache License 2.0](LICENSE). Third-party components retain their own licenses. See the [Core](core/THIRD_PARTY.md), [SSO](packages/sso/THIRD_PARTY.md), [Mail](packages/mail/THIRD_PARTY.md), [Verify](packages/verify/THIRD_PARTY.md), [MFA](packages/mfa/THIRD_PARTY.md) and [Eye](apps/THIRD_PARTY.md) inventories and the `THIRD_PARTY.md` and `NOTICES.txt` files in each distribution.
+Dayeye, Dayeye Core, SSO, Mail, Verify, MFA, Audit, the Eye CLI and the original code in both templates are available under the [Apache License 2.0](LICENSE). Third-party components retain their own licenses. See the [Core](core/THIRD_PARTY.md), [SSO](packages/sso/THIRD_PARTY.md), [Mail](packages/mail/THIRD_PARTY.md), [Verify](packages/verify/THIRD_PARTY.md), [MFA](packages/mfa/THIRD_PARTY.md), [Audit](packages/audit/THIRD_PARTY.md) and [Eye](apps/THIRD_PARTY.md) inventories and the `THIRD_PARTY.md` and `NOTICES.txt` files in each distribution.

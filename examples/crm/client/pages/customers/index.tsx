@@ -14,6 +14,7 @@ import {
 import { Plus, X } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
+import { Spinner } from "../../components/ui/spinner";
 import { api, ApiError, useLocale, type User } from "../../lib";
 import {
   Select,
@@ -208,7 +209,12 @@ export function Customers() {
         <a href="/">{t("返回首页", "Home")}</a>
       </p>
     );
-  if (!data) return <p className="p-6">{t("加载中…", "Loading…")}</p>;
+  if (!data)
+    return (
+      <div className="min-h-48 grid place-items-center">
+        <Spinner className="size-5 text-muted-foreground" />
+      </div>
+    );
   return (
     <section className="crm p-4 md:p-6 grid gap-5 mx-auto max-w-6xl">
       <div className="flex justify-between items-center gap-2">
