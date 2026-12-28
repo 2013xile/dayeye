@@ -284,7 +284,7 @@ async function guide(p, shot, _restart, demo) {
   else await p.getByRole("button", { name: "开始构建" }).click();
   await article.getByRole("heading", { name: "快速开始" }).waitFor();
   await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-  assert.equal(await drawer.locator("nav button").count(), 8);
+  assert.equal(await drawer.locator("nav button").count(), 12);
   for (const selector of [
     "ul li",
     "ol li",
@@ -306,15 +306,15 @@ async function guide(p, shot, _restart, demo) {
   assert((await article.locator("strong").count()) >= 1);
   assert.equal((await article.innerText()).includes("**"), false);
   await search.fill("public/logo.svg");
-  await article.getByRole("heading", { name: "更换应用名称与 Logo" }).waitFor();
+  await article.getByRole("heading", { name: "应用名称与 Logo" }).waitFor();
   assert.equal(await article.locator(".guide-section .guide-card").count(), 1);
   assert.equal((await drawer.boundingBox()).width, mobile ? 390 : 700);
   await search.fill("no-such-chapter");
   await article.getByText("无匹配项。").waitFor();
   await search.press("?");
   await drawer.waitFor();
-  await search.fill("PostgreSQL");
-  await article.getByRole("heading", { name: "数据库与更多能力" }).waitFor();
+  await search.fill("DATABASE_URL");
+  await article.getByRole("heading", { name: "数据库" }).waitFor();
   assert.equal(await drawer.locator("nav button").count(), 1);
   await search.fill("");
   if (mobile) {
@@ -334,16 +334,14 @@ async function guide(p, shot, _restart, demo) {
     assert.equal((await nav.boundingBox()).width, 185);
     assert.equal(await toc.isVisible(), false);
   }
-  await nav.getByRole("button", { name: "接入登录方式与账号安全" }).click();
+  await nav.getByRole("button", { name: "单点登录（SSO）" }).click();
   if (mobile) await nav.waitFor(hidden);
-  await article
-    .getByRole("heading", { name: "接入登录方式与账号安全" })
-    .waitFor();
+  await article.getByRole("heading", { name: "单点登录（SSO）" }).waitFor();
   await shot("guide");
   assert(await article.evaluate((el) => el.scrollWidth <= el.clientWidth));
   const cards = article.locator(".guide-section > .guide-card");
   assert.equal(await cards.count(), 2);
-  assert.equal(await article.locator("ul + .guide-card").count(), 1);
+  assert.equal(await article.locator("p + .guide-card").count(), 1);
   assert.equal(await article.locator("ol + .guide-card").count(), 1);
   for (const card of await cards.all()) {
     const button = card.getByRole("button");
