@@ -5,44 +5,51 @@ title: Deploy & Configuration
 summary: Configure each environment, publish a preview or host the app yourself, then connect an external agent.
 ---
 
-## Configuration and environment variables
+## What belongs in Git?
 
-Use the same keys in each environment and choose values separately. Process variables override `.env`, which overrides the configuration file.
+- Shared settings belong in `config.toml`. Commit non-sensitive values such as `app_name` and `app_logo`. Both `eye deploy` and `eye build` embed the file in the executable.
+- Secrets and environment-specific overrides stay out of Git. Use an untracked `.env` locally, `eye env` on Dayeye Cloud and server environment variables or a private `CONFIG` file when self-hosting.
 
-- Local development reads `.env` in the project root. Use one `KEY=VALUE` per line and restart `eye dev`. To load a file, run `CONFIG=config.toml eye dev`.
-- Dayeye Cloud keeps preview variables with the linked app. After `eye login`, you or your agent can run the commands below from the linked project.
-- For self-hosting, set server environment variables or load `config.toml` with `CONFIG=config.toml`. Use lowercase keys such as `app_name` in TOML.
-
-```sh
-eye env list
-eye env set KEY=VALUE OTHER_KEY=OTHER_VALUE
-eye env unset KEY
-```
-
-Listing shows names and update times. Each change restarts a running preview. Use `eye env set --from-file .env` for a batch only after reviewing every key. Exclude local secrets and reserved keys such as `DATABASE_URL`. For external APIs, check the preview’s outbound allowlist. Outbound access may be disabled.
+Use one `KEY=VALUE` per line in `.env` and restart `eye dev` after editing it. Process variables override `.env`, which overrides disk settings, which override embedded defaults.
 
 ## Publish to Dayeye Cloud
 
-Stop `eye dev` and back up data before applying migrations. In a project linked by `eye pull`, run the checks first.
+Sign in once with `eye login <cloud-url>`. Stop `eye dev`, run tests and back up data before migrations.
 
 ```prompt
-Check the linked app ID against <app ID>, run the tests and review pending migrations. Show me which settings need changes without printing values. Wait for my approval before deploying.
+Check the deployment target for <project name>. Tell me which app will be updated or whether Eye will create one. Run tests, review migrations and list required variable names without values. Wait for my approval before deploying.
 ```
+
+From the project root, run one command.
 
 ```sh
 eye deploy
-eye logs -f
 ```
 
-The upload replaces the program and retains the preview database and variables. Press `Ctrl+C` to stop following logs.
+On first deploy, Eye creates an app from the template in `.dayeye/project.json` and saves the binding in `.dayeye/cloud.json`. Subsequent deploys and projects linked by `eye pull` update the same app, preserving its database and variables. To target an existing app from an unbound project, use `eye deploy --bind <app-id>`. Follow logs with `eye logs -f` and press `Ctrl+C` to stop.
+
+## Manage Cloud variables
+
+In the linked project, use a private file for secrets to keep them out of shell history. Include only variables intended for this app. Cloud reserves keys such as `DATABASE_URL`.
+
+```sh
+eye env set --from-file ~/.config/my-app.env
+eye env list
+eye env unset APP_NAME
+```
+
+Listings show only names and update times. Changes restart a running preview. Removing an override restores the default. Check the outbound allowlist before calling external APIs. Outbound access may be disabled.
 
 ## Host the app yourself
 
-Run `eye build` for the target OS and CPU. The single executable includes the frontend. Run it directly or in Docker, set `ORIGIN` to the public URL and use Caddy for HTTPS. Persist and back up `DATA_DIR` outside the container.
+Build for the server’s OS and CPU. The executable includes the frontend and shared settings.
 
 ```sh
-CONFIG=config.toml ./bin/my-app serve
+eye build
+./bin/my-app serve
 ```
+
+At startup, a `config.toml` in the working directory overrides embedded values. To select a different file, export `CONFIG=/etc/my-app/settings.toml`. The selected file must exist and be readable. Set `ORIGIN` to the public URL, use Caddy for HTTPS and back up `DATA_DIR`. In Docker, persist that directory outside the container.
 
 ## Connect an external AI agent
 

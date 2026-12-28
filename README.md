@@ -27,7 +27,7 @@ eye dev
 
 Open [the development server](http://127.0.0.1:5173) and create the first administrator. Press Ctrl+C to stop both servers. Development and builds need the dependencies or a populated package cache.
 
-To customize either application, set `APP_NAME` and `APP_LOGO` in its `.env` and restart the server. The starter defaults to Dayeye and the CRM to FarSail CRM. The [branding guide](templates/default/README.md#application-branding) covers file configuration and logo formats.
+To customize either application, edit `app_name` and `app_logo` in `config.toml`. Commit this file so `eye build` and `eye deploy` embed the same non-sensitive defaults. Keep secrets in an untracked `.env` locally and use `eye env set` on Cloud. The starter defaults to Dayeye and the CRM to FarSail CRM. The [branding guide](templates/default/README.md#application-branding) covers file configuration and logo formats.
 
 ### Template downloads and offline use
 
@@ -43,7 +43,7 @@ cd my-crm
 DEMO_MODE=true eye dev
 ```
 
-The template flag also works before the name, as in `eye new --template crm my-crm`. Run `eye --help` for the command list, `eye -v` for the version and platform or `eye completion --help` for shell completion. During development Eye watches Go files and module changes. It compiles a candidate before restarting the backend, so a compile error leaves the last working server running.
+The template flag also works before the name, as in `eye new --template crm my-crm`. Run `eye --help` for the command list, `eye -v` for the version and platform or `eye completion --help` for shell completion. During development Eye watches Go files, module changes and the root `config.toml`. It compiles a candidate before restarting the backend, so a compile error leaves the last working server running.
 
 ## Run the starter from source
 
@@ -85,7 +85,9 @@ Both projects ship with just SQLite. [Add the driver](templates/default/.agents/
 
 ## Connect to Dayeye Cloud
 
-Run `eye login CONTROL_URL`, check the code in your terminal and approve the request in your browser. Use the instance ID from the console.
+Run `eye login CONTROL_URL`, check the code in your terminal and approve the request in your browser. From a project created with `eye new`, run `eye deploy`. The first run creates a Cloud app from the project template and saves its binding in `.dayeye/cloud.json`. Later runs update the same app.
+
+To start from an existing Cloud app, use the instance ID from the console.
 
 ```sh
 eye pull INSTANCE_ID ./my-cloud-app
@@ -102,7 +104,7 @@ eye open
 
 Set `DAYEYE_CLOUD` to override the saved control URL. Without a configured or saved URL, Eye uses `http://127.0.0.1:9200`. Local development and standalone builds work without a Cloud account.
 
-For a locally created project, use `eye deploy --new default` (or `--new crm`) to create and bind an application, or `eye deploy --bind INSTANCE_ID` to target an existing application. Both commands deploy the current project.
+Use `eye deploy --bind INSTANCE_ID` to deploy to an existing app or `eye deploy --new TEMPLATE` to create another app with the same template. Both commands change the project binding on success.
 
 ### Manage Cloud environment variables
 
@@ -110,9 +112,9 @@ Run these commands inside a bound project. Each set saves one batch and restarts
 
 ```sh
 eye env list --json
-eye env set APP_NAME="My App" APP_LOGO=/logo.svg
+eye env set LOG_LEVEL=debug
 eye env set --from-file ~/.config/my-app.env
-eye env unset APP_LOGO
+eye env unset LOG_LEVEL
 ```
 
 For secrets, use a private, untracked file or pipe it to `eye env set --from-file -` to keep values out of shell history. Use one nonempty `KEY=VALUE` per line. Blank lines and comment lines are ignored. Optional `export` prefixes and matching quotes are stripped. Duplicate or reserved keys reject the whole batch.

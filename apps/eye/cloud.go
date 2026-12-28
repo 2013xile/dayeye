@@ -160,44 +160,58 @@ func bind(dir string, b Binding) error {
 	}
 	return writeJSON(filepath.Join(dir, ".dayeye/cloud.json"), b)
 }
-func projectCloud(ctx context.Context, action, id, dest, template string) error {
+func projectCloud(ctx context.Context, out io.Writer, action, id, dest, template string) error {
 	host := controlURL()
-	var b Binding
-	var info Target
+	var p Project
 	var e error
-	switch {
-	case id != "":
-		b = Binding{host, id, false}
-	case template != "":
-		p, e := project()
+	if action == "deploy" {
+		p, e = project()
 		if e != nil {
-			return e
+			return fmt.Errorf("cannot load Dayeye project: %w", e)
 		}
-		if p.Template != template {
+		if p.Template == "" {
+			return errors.New("expected a Dayeye project with a template in .dayeye/project.json")
+		}
+		if template != "" && template != p.Template {
 			return errors.New("template mismatch")
 		}
-		data, e := request(ctx, "POST", host, "?template="+url.QueryEscape(template), bytes.NewReader(nil), nil)
-		if e != nil {
-			return e
-		}
-		if e = json.Unmarshal(data, &info); e != nil {
-			return e
-		}
-		b = Binding{host, info.ID, false}
-	default:
+	}
+	b := Binding{Control: host, ID: id}
+	explicit := id != "" || template != ""
+	if !explicit {
 		b, e = binding()
-		if e != nil {
-			return errors.New("use eye pull, eye deploy --new TEMPLATE or eye deploy --bind INSTANCE_ID")
+		if action == "deploy" && errors.Is(e, os.ErrNotExist) {
+			template = p.Template
+		} else if e != nil {
+			return fmt.Errorf("check .dayeye/cloud.json or use eye pull or eye deploy: %w", e)
 		}
+	}
+	if template != "" {
+		fmt.Fprintf(out, "Creating new Cloud app (%s)...\n", template)
+		data, err := request(ctx, "POST", host, "?template="+url.QueryEscape(template), nil, nil)
+		if err != nil {
+			return err
+		}
+		var created Target
+		if err := json.Unmarshal(data, &created); err != nil {
+			return err
+		}
+		b = Binding{Control: host, ID: created.ID, Demo: template == "crm"}
 	}
 	if host != b.Control || !appID.MatchString(b.ID) {
 		return errors.New("check login and binding")
+	}
+	// Keep the new ID across build or upload failures so a retry reuses it.
+	if !explicit && template != "" {
+		if err := bind(".", b); err != nil {
+			return fmt.Errorf("created %s but could not save binding: %w", b.ID, err)
+		}
 	}
 	endpoint := "/" + b.ID + "/"
 	if action == "logs" {
 		data, e := request(ctx, "GET", host, endpoint+"logs", nil, nil)
 		if e == nil {
-			fmt.Print(string(data))
+			fmt.Fprint(out, string(data))
 		}
 		return e
 	}
@@ -205,6 +219,7 @@ func projectCloud(ctx context.Context, action, id, dest, template string) error 
 	if e != nil {
 		return e
 	}
+	var info Target
 	if e = json.Unmarshal(data, &info); e != nil {
 		return e
 	}
@@ -214,7 +229,7 @@ func projectCloud(ctx context.Context, action, id, dest, template string) error 
 		if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
 			return errors.New("invalid preview URL")
 		}
-		fmt.Println(info.URL)
+		fmt.Fprintln(out, info.URL)
 		if runtime.GOOS == "darwin" {
 			return exec.CommandContext(ctx, "open", info.URL).Run()
 		}
@@ -225,7 +240,7 @@ func projectCloud(ctx context.Context, action, id, dest, template string) error 
 	}
 	if action == "pull" {
 		if info.Version > 1 {
-			fmt.Println("Warning: initial template only; deployed custom source is not stored in Cloud. Keep your Git history.")
+			fmt.Fprintln(out, "Warning: initial template only; deployed custom source is not stored in Cloud. Keep your Git history.")
 		}
 		dest = filepath.Clean(dest)
 		name := filepath.Base(dest)
@@ -270,18 +285,14 @@ func projectCloud(ctx context.Context, action, id, dest, template string) error 
 			return os.WriteFile(dir+"/data/app.sqlite", db, 0600)
 		})
 		if e == nil {
-			fmt.Println("Snapshot and initial source ready:", dest, "→ eye dev")
+			fmt.Fprintln(out, "Snapshot and initial source ready:", dest, "→ eye dev")
 		}
-		return e
-	}
-	p, e := project()
-	if e != nil {
 		return e
 	}
 	if p.Template != info.Template {
 		return errors.New("template mismatch")
 	}
-	fmt.Println("Deploying", b.ID, "linux/"+info.Arch, "from v"+strconv.Itoa(info.Version), info.URL)
+	fmt.Fprintln(out, "Deploying", b.ID, "linux/"+info.Arch, "from v"+strconv.Itoa(info.Version), info.URL)
 	file, e := build(ctx, "linux", info.Arch)
 	if e != nil {
 		return e
@@ -294,6 +305,11 @@ func projectCloud(ctx context.Context, action, id, dest, template string) error 
 	if e != nil {
 		return e
 	}
-	fmt.Println("Published", info.URL)
-	return bind(".", b)
+	if explicit {
+		if err := bind(".", b); err != nil {
+			return fmt.Errorf("deployed %s but could not save binding: %w", b.ID, err)
+		}
+	}
+	fmt.Fprintln(out, "Published", info.URL)
+	return nil
 }

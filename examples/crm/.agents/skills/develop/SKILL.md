@@ -11,11 +11,13 @@ Put each new migration in a numbered file under `database/migrations/` and appen
 
 ## Application branding
 
-Keep branding in `app_name` and `app_logo` or the unprefixed `APP_NAME` and `APP_LOGO` overrides. These values are public via `GET /api/setup`. Render custom SVG as an image, never as HTML. Check the browser title, sign-in page and collapsed sidebar in `tests/e2e.mjs`. Only an empty users table permits administrator setup with `displayName`, `email` and `password`. Preserve the concurrent setup test in `server/auth_test.go`.
+Commit only non-sensitive settings such as `app_name` and `app_logo` in `config.toml`. Both `eye deploy` and `eye build` embed it. Check the binary in an empty directory, then check working-directory overrides. Saving `config.toml` restarts the backend under `eye dev`. Keep secrets in an untracked `.env` locally or use `eye env set --from-file` with a private file on Cloud.
+
+Use `APP_NAME` and `APP_LOGO` for runtime branding overrides. These values are public via `GET /api/setup`. Render custom SVG as an image, never as HTML. Check the browser title, sign-in page and collapsed sidebar in `tests/e2e.mjs`. Only an empty users table permits administrator setup with `displayName`, `email` and `password`. Preserve the concurrent setup test in `server/auth_test.go`.
 
 ## Runtime and logging
 
-Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. Export `CONFIG` for a TOML or YAML file. An optional `SOCKET` takes precedence over TCP. Use `DEMO_MODE=true` only with synthetic data.
+Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. Export `CONFIG` to require an external TOML or YAML file in place of the optional working-directory file. An optional `SOCKET` takes precedence over TCP. Use `DEMO_MODE=true` only with synthetic data.
 
 Use standard Go `log/slog` in business code, for example `slog.Info("order created", "order_id", id)`. Use `log.FromContext(ctx)` from Dayeye Core to include the request ID. Set `LOG_LEVEL` to `debug`, `info` (default), `warn` or `error` and `LOG_FORMAT` to `text` (default) or `json`. Logs go to stderr. Sensitive attribute names are masked. Keep secrets out of messages, paths and error text.
 

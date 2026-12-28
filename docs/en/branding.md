@@ -7,21 +7,21 @@ summary: Set the name and logo on the sign-in screen and sidebar, then update th
 
 ## Set the name and logo
 
-Put your logo in `public/logo.svg` and set these values in `.env`. Use the path the browser requests, without the `public` prefix.
+Save your logo as `public/logo.svg`. Edit `config.toml` in the project root and commit both files. Use the path the browser requests, without the `public` prefix.
 
-```dotenv
-APP_NAME="<app name>"
-APP_LOGO=/logo.svg
+```toml
+app_name = "<app name>"
+app_logo = "/logo.svg"
 ```
 
-If you use `config.toml`, set `app_name = "<app name>"` and `app_logo = "/logo.svg"`. Start the app with `CONFIG=config.toml`.
+Saving `config.toml` restarts the backend under `eye dev`. Both `eye deploy` and `eye build` embed these settings in the executable. Use `APP_NAME` or `APP_LOGO` to override a value at runtime for one environment.
 
 ## Match the tab icon
 
 Use `public/favicon.svg` for a simplified icon. Keep its `prefers-color-scheme` rule so it stays visible on light and dark tabs.
 
 ```prompt
-Set APP_NAME to <app name>. Use <logo style or image path> for public/logo.svg and set APP_LOGO=/logo.svg. Adapt public/favicon.svg for light and dark tabs. Restart and check the title, sign-in screen and sidebar.
+Set app_name to <app name> in config.toml. Use <logo style or image path> for public/logo.svg and set app_logo = "/logo.svg". Adapt public/favicon.svg for light and dark tabs. Check the title, sign-in screen and sidebar.
 ```
 
-Restart `eye dev` after changing settings. Rebuild the executable to include updated SVG files.
+Rebuild or redeploy to include updated settings and SVG files.

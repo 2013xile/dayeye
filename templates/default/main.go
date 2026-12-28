@@ -23,6 +23,9 @@ import (
 //go:embed web/dist
 var files embed.FS
 
+//go:embed config.toml
+var defaultConfig []byte
+
 type settings struct {
 	server.PublicConfig `koanf:",squash"`
 	LogLevel            string `koanf:"log_level"`
@@ -35,6 +38,16 @@ type settings struct {
 	DatabaseURL         string `koanf:"database_url"`
 	APIURL              string `koanf:"api_url"`
 	Session             string `koanf:"session"`
+}
+
+func loadSettings() (settings, error) {
+	path := os.Getenv("CONFIG")
+	opts := config.Options{EmbeddedTOML: defaultConfig, File: "config.toml", EnvFile: ".env"}
+	if path != "" {
+		opts.File = path
+		opts.Strict = true
+	}
+	return config.Load(settings{Addr: "127.0.0.1:8080", DataDir: "./data", Timezone: "UTC"}, opts)
 }
 
 func main() {
@@ -52,7 +65,7 @@ func run(ctx context.Context, args []string) error {
 		fmt.Println(string(spec))
 		return nil
 	}
-	cfg, err := config.Load(settings{Addr: "127.0.0.1:8080", DataDir: "./data", Timezone: "UTC"}, config.Options{File: os.Getenv("CONFIG"), EnvFile: ".env"})
+	cfg, err := loadSettings()
 	if err != nil {
 		return errors.New("invalid application configuration")
 	}

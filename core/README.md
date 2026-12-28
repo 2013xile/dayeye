@@ -22,7 +22,7 @@ cfg, err := config.Load(Settings{Addr: "127.0.0.1:8080"}, config.Options{
 })
 ```
 
-Pass a defaults struct. The optional TOML or YAML file overrides defaults. The optional dotenv file overrides file values, and the process environment wins. Neither file changes the process environment. Missing files are ignored by default. Strict mode requires an explicitly specified config file and rejects unknown keys. Overrides take precedence over environment variables. Normalize can convert individual values before decoding. Parsing, conversion and `Validate() error` failures are returned. Use lower-case file keys and `koanf` tags for custom names. The example accepts `ADDR`, `DATA_DIR` and `DB_PORT`.
+Pass a defaults struct. Settings load in order from struct defaults through optional `EmbeddedTOML` bytes, `File` (TOML or YAML), `EnvFile` (dotenv), process environment and `Overrides` (explicit flags). Later values win. Loading leaves the process environment unchanged. Missing files are ignored by default. Strict mode requires `File` to exist when specified and rejects unknown keys, including those in embedded TOML. Normalize can convert individual values before decoding. Parsing, conversion and `Validate() error` failures are returned. Use lower-case file keys and `koanf` tags for custom names. The example accepts `ADDR`, `DATA_DIR` and `DB_PORT`.
 
 ## Structured logs
 

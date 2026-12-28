@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -106,5 +107,62 @@ func TestSquashedKeys(t *testing.T) {
 	got, err := Load(app{Policy{AllowSignup: true}}, Options{File: path, Prefix: "TEST_APP_", Strict: true})
 	if err != nil || got.AllowSignup || !got.Require {
 		t.Fatal(got, err)
+	}
+}
+
+func TestEmbeddedTOMLPrecedence(t *testing.T) {
+	t.Chdir(t.TempDir())
+	var defaults settings
+	defaults.DB.Port = 1
+	opts := Options{File: "config.toml", EnvFile: ".env", Prefix: "TEST_LAYERS_"}
+	check := func(port int) {
+		t.Helper()
+		got, err := Load(defaults, opts)
+		if err != nil || got.DB.Port != port || got.Debug != (port >= 2) {
+			t.Fatalf("want port %d, got %+v, err %v", port, got, err)
+		}
+	}
+	check(1)
+	opts.EmbeddedTOML = []byte("debug=true\n[db]\nport=2")
+	check(2)
+	if err := os.WriteFile(opts.File, []byte("db.port=3"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check(3)
+	if err := os.WriteFile(opts.EnvFile, []byte("TEST_LAYERS_DB_PORT=4"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check(4)
+	t.Setenv("TEST_LAYERS_DB_PORT", "5")
+	check(5)
+	opts.Overrides = map[string]any{"db.port": 6}
+	check(6)
+}
+
+func TestEmbeddedTOMLErrors(t *testing.T) {
+	opts := Options{EmbeddedTOML: []byte("db.port = ["), Prefix: "TEST_EMBEDDED_"}
+	if _, err := Load(settings{}, opts); err == nil || !strings.Contains(err.Error(), "embedded TOML") {
+		t.Fatalf("expected embedded TOML parse error, got %v", err)
+	}
+	opts.EmbeddedTOML = []byte("db.port=2\ndb.extra=true")
+	if _, err := Load(settings{}, opts); err != nil {
+		t.Fatal(err)
+	}
+	opts.Strict = true
+	if _, err := Load(settings{}, opts); err == nil || !strings.Contains(err.Error(), "db.extra") {
+		t.Fatalf("expected unknown embedded key, got %v", err)
+	}
+	opts.EmbeddedTOML = []byte("db.port=2")
+	if _, err := Load(settings{}, opts); err != nil {
+		t.Fatal(err)
+	}
+	opts.File = t.TempDir() + "/missing.toml"
+	if _, err := Load(settings{}, opts); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("expected missing required file, got %v", err)
+	}
+	opts.Strict = false
+	opts.File = t.TempDir()
+	if _, err := Load(settings{}, opts); err == nil {
+		t.Fatal("unreadable file ignored")
 	}
 }

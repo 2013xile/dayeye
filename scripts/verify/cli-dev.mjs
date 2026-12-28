@@ -15,7 +15,7 @@ function sql(query){
 if(db){sql("create schema "+schema);db.searchParams.set("search_path",schema)}
 const go="server/routes.go",ui="client/pages/auth.tsx"
 const read=f=>readFileSync(f,"utf8")
-const src=read(go),page=read(ui)
+const src=read(go),page=read(ui),config=read("config.toml")
 const dev=spawn(process.env.EYE,["dev"],{env:{...process.env,DEMO_MODE:"true",DATABASE_URL:db?.href||""},stdio:["ignore","pipe","pipe"]})
 const done=once(dev,"exit")
 let log=""
@@ -32,6 +32,8 @@ try{
  const p=await browser.newPage({ locale: "zh-CN" })
  const base="http://127.0.0.1:5173"
  await until(async()=> (await fetch(base+"/api/health")).ok)
+ writeFileSync("config.toml",'app_name = "Restart check"\n')
+ await until(async()=> (await (await fetch(base+"/api/setup")).json()).appName==="Restart check")
  await p.goto(base)
  await p.getByText("一键体验演示角色",{exact:false}).waitFor()
  writeFileSync(ui,page.replace("一键体验演示角色","热更新验证"))
@@ -48,11 +50,11 @@ try{
  await p.screenshot({path:db?"dev-pg.png":"dev-sqlite.png"})
 }finally{
  dev.kill("SIGTERM");await done;await browser.close()
- writeFileSync(ui,page);writeFileSync(go,src)
+ writeFileSync(ui,page);writeFileSync(go,src);writeFileSync("config.toml",config)
  if(db)sql("drop schema "+schema+" cascade")
 }
 for(const port of [5173,8080]){
  const probe=createServer().listen(port,"127.0.0.1")
  await once(probe,"listening");probe.close()
 }
-console.log("E02 HMR, compile recovery, cleanup OK",pg?"postgres":"sqlite")
+console.log("E02 config restart, HMR, compile recovery, cleanup OK",pg?"postgres":"sqlite")

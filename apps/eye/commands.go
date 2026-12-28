@@ -44,7 +44,7 @@ func newRoot() (*cobra.Command, error) {
 	}
 	root.AddCommand(newProjectCommand(), buildCommand(),
 		&cobra.Command{Use: "version", Short: "Print Eye version and platform", Args: cobra.NoArgs, RunE: printVersion},
-		&cobra.Command{Use: "dev", Short: "Start the frontend and watch Go sources", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error { return dev(cmd.Context()) }},
+		&cobra.Command{Use: "dev", Short: "Start the frontend and watch Go sources and config.toml", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error { return dev(cmd.Context()) }},
 		&cobra.Command{Use: "login [control-url]", Short: "Authorize this device in the browser", Args: cobra.MaximumNArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 			host := controlURL()
 			if len(args) > 0 {
@@ -56,7 +56,7 @@ func newRoot() (*cobra.Command, error) {
 			if !appID.MatchString(args[0]) {
 				return errors.New("invalid application ID")
 			}
-			return projectCloud(cmd.Context(), "pull", args[0], args[1], "")
+			return projectCloud(cmd.Context(), cmd.OutOrStdout(), "pull", args[0], args[1], "")
 		}},
 	)
 	root.AddCommand(deployCommand(), envCommand())
@@ -66,10 +66,10 @@ func newRoot() (*cobra.Command, error) {
 		if *follow {
 			return followLogs(cmd.Context(), cmd.OutOrStdout())
 		}
-		return projectCloud(cmd.Context(), "logs", "", "", "")
+		return projectCloud(cmd.Context(), cmd.OutOrStdout(), "logs", "", "", "")
 	}
 	root.AddCommand(logs, &cobra.Command{Use: "open", Short: "Open the preview URL", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error {
-		return projectCloud(cmd.Context(), "open", "", "", "")
+		return projectCloud(cmd.Context(), cmd.OutOrStdout(), "open", "", "", "")
 	}})
 	cloud, err := cloudTree()
 	if err != nil {
@@ -113,7 +113,7 @@ func buildCommand() *cobra.Command {
 }
 
 func deployCommand() *cobra.Command {
-	deploy := &cobra.Command{Use: "deploy", Short: "Build and deploy the current project", Args: cobra.NoArgs}
+	deploy := &cobra.Command{Use: "deploy", Short: "Build and deploy, creating a Cloud app on first use", Args: cobra.NoArgs}
 	template := deploy.Flags().String("new", "", "Create an application from this template")
 	id := deploy.Flags().String("bind", "", "Bind to this application ID")
 	deploy.MarkFlagsMutuallyExclusive("new", "bind")
@@ -124,7 +124,7 @@ func deployCommand() *cobra.Command {
 		if cmd.Flags().Changed("new") && *template == "" {
 			return errors.New("expected template")
 		}
-		return projectCloud(cmd.Context(), "deploy", *id, "", *template)
+		return projectCloud(cmd.Context(), cmd.OutOrStdout(), "deploy", *id, "", *template)
 	}
 	return deploy
 }

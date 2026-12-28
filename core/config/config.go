@@ -18,10 +18,14 @@ import (
 )
 
 type Options struct {
-	File    string
-	EnvFile string
-	Prefix  string
-	// Strict requires an explicitly named configuration file and rejects unknown keys.
+	// EmbeddedTOML holds optional TOML defaults embedded in the binary.
+	// It overrides struct defaults before File, EnvFile, process environment
+	// variables and finally Overrides are applied.
+	EmbeddedTOML []byte
+	File         string
+	EnvFile      string
+	Prefix       string
+	// Strict requires File to exist when specified and rejects unknown keys.
 	Strict bool
 	// Overrides are explicit final values (for example, command-line flags).
 	Overrides map[string]any
@@ -38,6 +42,11 @@ func Load[T any](defaults T, opts Options) (T, error) {
 		return zero, errors.New("config: expected struct defaults")
 	}
 	k := koanf.New(".")
+	if len(opts.EmbeddedTOML) > 0 {
+		if err := k.Load(rawbytes.Provider(opts.EmbeddedTOML), toml.Parser()); err != nil {
+			return zero, fmt.Errorf("embedded TOML: %w", err)
+		}
+	}
 	if opts.File != "" {
 		raw, err := os.ReadFile(opts.File)
 		if err == nil {

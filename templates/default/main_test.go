@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http/httptest"
 	"os"
 	"os/exec"
@@ -10,7 +11,6 @@ import (
 	"time"
 
 	"example.com/dayeye-app/server"
-	"github.com/2013xile/dayeye/core/config"
 )
 
 func TestCommand(t *testing.T) {
@@ -60,11 +60,12 @@ func TestCommand(t *testing.T) {
 }
 
 func TestBrandConfig(t *testing.T) {
-	path := t.TempDir() + "/config.toml"
-	if err := os.WriteFile(path, []byte(`app_name = "File name"
-app_logo = "/assets/mark.svg"`), 0600); err != nil {
-		t.Fatal(err)
-	}
+	t.Chdir(t.TempDir())
+	t.Setenv("CONFIG", "")
+	original := defaultConfig
+	t.Cleanup(func() { defaultConfig = original })
+	defaultConfig = []byte(`app_name = "Embedded"
+app_logo = "/embedded.svg"`)
 	for _, key := range []string{"APP_NAME", "APP_LOGO"} {
 		t.Setenv(key, "")
 		if err := os.Unsetenv(key); err != nil {
@@ -73,12 +74,28 @@ app_logo = "/assets/mark.svg"`), 0600); err != nil {
 	}
 	check := func(name, logo string) {
 		t.Helper()
-		cfg, err := config.Load(settings{}, config.Options{File: path})
+		cfg, err := loadSettings()
 		if err != nil || cfg.Name != name || cfg.Logo != logo {
 			t.Fatal(cfg.PublicConfig, err)
 		}
 	}
-	check("File name", "/assets/mark.svg")
+	check("Embedded", "/embedded.svg")
+	if err := os.WriteFile("config.toml", []byte(`app_name = "Local"`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check("Local", "/embedded.svg")
+	t.Setenv("CONFIG", "external.toml")
+	if _, err := loadSettings(); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("expected missing CONFIG file, got %v", err)
+	}
+	if err := os.WriteFile("external.toml", []byte(`app_logo = "/logo.svg"`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check("Embedded", "/logo.svg")
+	if err := os.WriteFile(".env", []byte("APP_NAME='Local override'"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check("Local override", "/logo.svg")
 	t.Setenv("APP_NAME", "Environment name")
 	t.Setenv("APP_LOGO", "")
 	check("Environment name", "")

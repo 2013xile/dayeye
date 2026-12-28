@@ -1,0 +1,4 @@
+# Non-sensitive application settings (committed to Git and embedded into builds).
+# Keep secrets (passwords, API keys, DATABASE_URL) in .env locally or via `eye env set` on Cloud.
+app_name = "FarSail CRM"
+app_logo = ""

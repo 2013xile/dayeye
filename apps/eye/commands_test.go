@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -12,6 +13,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/fsnotify/fsnotify"
@@ -233,8 +235,15 @@ func TestWatchTree(t *testing.T) {
 	if dirs := w.WatchList(); len(dirs) != 3 {
 		t.Fatal(dirs)
 	}
-	if !goSource("go.sum") || !goSource("go.mod") || !goSource("server/a.go") || goSource("a_test.go") || goSource("README") {
-		t.Fatal("source filter")
+	for _, path := range []string{"config.toml", "./config.toml", "go.sum", "./go.mod", "go.mod", "server/a.go"} {
+		if !goSource(path) {
+			t.Errorf("expected rebuild for %q", path)
+		}
+	}
+	for _, path := range []string{"server/config.toml", "a_test.go", "README"} {
+		if goSource(path) {
+			t.Errorf("unexpected rebuild for %q", path)
+		}
 	}
 }
 
@@ -273,4 +282,120 @@ func TestDeviceLoginFallback(t *testing.T) {
 	if _, err := eye(t, "cloud", "apps", "list"); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestDeploy(t *testing.T) {
+	sandbox(t)
+	t.Chdir(t.TempDir())
+	t.Setenv("DAYEYE_TOKEN", "test-token")
+	if _, err := eye(t, "deploy"); err == nil || !strings.Contains(err.Error(), "Dayeye project") {
+		t.Fatalf("expected a project error, got %v", err)
+	}
+	for _, dir := range []string{".dayeye", "tools", "web/dist/assets"} {
+		if err := os.MkdirAll(dir, 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Exercise the real build pipeline with small, deterministic tool outputs.
+	for path, contents := range map[string]string{
+		"go.mod": "", "package.json": "{}", "pnpm-lock.yaml": "",
+		"tools/node": "#!/bin/sh\nexit 0\n",
+		"tools/pnpm": "#!/bin/sh\ntest ! -f fail-build\n",
+		"tools/go": `#!/bin/sh
+test "$GOOS/$GOARCH" = linux/arm64 || exit 1
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = -o ]; then printf binary > "$2"; exit 0; fi
+  shift
+done
+exit 1
+`,
+		"web/dist/index.html":     `<script src="/assets/main.js"></script>`,
+		"web/dist/assets/main.js": "app",
+	} {
+		if err := os.WriteFile(path, []byte(contents), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tools, err := filepath.Abs("tools")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", tools)
+	if _, err := eye(t, "deploy"); err == nil || !strings.Contains(err.Error(), ".dayeye/project.json") {
+		t.Fatalf("expected missing project metadata, got %v", err)
+	}
+	if err := writeJSON(".dayeye/project.json", Project{Name: "demo", Template: "crm"}); err != nil {
+		t.Fatal(err)
+	}
+
+	var created, uploaded atomic.Int32
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/apps", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.RawQuery != "template=crm" || r.Header.Get("Authorization") != "Bearer test-token" {
+			t.Error("expected authorized create with project template", r.URL)
+		}
+		fmt.Fprintf(w, `{"id":"app_%d"}`, created.Add(1))
+	})
+	mux.HandleFunc("GET /api/apps/{id}/info", func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `{"arch":"arm64","version":3,"template":"crm","url":"https://preview.test"}`)
+	})
+	mux.HandleFunc("POST /api/apps/{id}/deploy", func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		if err != nil || string(body) != "binary" || r.Header.Get("X-Template") != "crm" ||
+			r.Header.Get("X-Version") != "3" || r.Header.Get("X-Arch") != "arm64" ||
+			r.Header.Get("X-Sha256") != fmt.Sprintf("%x", sha256.Sum256(body)) {
+			t.Error("unexpected deployment", r.URL, err)
+		}
+		want := []string{"app_1", "app_1", "app_existing", "app_2", "app_3"}
+		if n := uploaded.Add(1); int(n) > len(want) || r.PathValue("id") != want[n-1] {
+			t.Error("wrong deploy target", n, r.URL)
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	t.Setenv("DAYEYE_CLOUD", server.URL)
+	check := func(id string, creates, uploads int32, args ...string) {
+		t.Helper()
+		previous := created.Load()
+		out, err := eye(t, append([]string{"deploy"}, args...)...)
+		if strings.HasPrefix(out, "Creating new Cloud app (crm)...") != (previous < creates) {
+			t.Fatal(out, err)
+		}
+		if err != nil || !strings.Contains(out, "Deploying "+id+" ") || !strings.Contains(out, "Published https://preview.test") {
+			t.Fatal(out, err)
+		}
+		if created.Load() != creates || uploaded.Load() != uploads {
+			t.Fatalf("created %d and uploaded %d", created.Load(), uploaded.Load())
+		}
+		if b, err := binding(); err != nil || b != (Binding{server.URL, id, true}) {
+			t.Fatal(b, err)
+		}
+	}
+	if err := os.WriteFile(".dayeye/cloud.json", []byte("{"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := eye(t, "deploy"); err == nil || created.Load() != 0 {
+		t.Fatalf("invalid binding should block creation, got %v", err)
+	}
+	if err := os.Remove(".dayeye/cloud.json"); err != nil {
+		t.Fatal(err)
+	}
+	check("app_1", 1, 1)
+	check("app_1", 1, 2)
+	check("app_existing", 1, 3, "--bind", "app_existing")
+	if err := os.Remove(".dayeye/cloud.json"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("fail-build", nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := eye(t, "deploy"); err == nil || created.Load() != 2 || uploaded.Load() != 3 {
+		t.Fatalf("expected a failed first build, got %v", err)
+	}
+	if err := os.Remove("fail-build"); err != nil {
+		t.Fatal(err)
+	}
+	check("app_2", 2, 4)
+	check("app_3", 3, 5, "--new", "crm")
 }

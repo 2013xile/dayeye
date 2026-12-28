@@ -45,7 +45,12 @@ func (p *process) stop() {
 }
 
 func goSource(path string) bool {
-	return path == "go.mod" || path == "go.sum" || strings.HasSuffix(path, ".go") && !strings.HasSuffix(path, "_test.go")
+	// Directory watchers may report root files with a leading "./".
+	switch filepath.Clean(path) {
+	case "config.toml", "go.mod", "go.sum":
+		return true
+	}
+	return strings.HasSuffix(path, ".go") && !strings.HasSuffix(path, "_test.go")
 }
 
 // Register every source directory, including trees moved into the project.
@@ -122,7 +127,7 @@ func dev(ctx context.Context) error {
 		case err := <-vite.done:
 			return fmt.Errorf("Vite stopped (%v)", err)
 		case err := <-stopped:
-			fmt.Println("backend stopped; edit Go to recover:", err)
+			fmt.Println("backend stopped; edit Go or config.toml to recover:", err)
 			stopped = nil
 		case err, ok := <-watcher.Errors:
 			if !ok {

@@ -25,7 +25,9 @@ SQLite stores data in `data/app.sqlite` by default. The default build includes o
 
 ## Application branding
 
-Set `APP_NAME` (default `Dayeye`) and optional `APP_LOGO` in the environment or `.env`, then restart the server. For a file, set `CONFIG=config.toml` and use `app_name` and `app_logo`. Environment values override `.env` and the file. Put your logo in `public/logo.svg` beside the adaptive `public/favicon.svg`. Set `APP_LOGO=/logo.svg` or `app_logo = "/logo.svg"` and rebuild after changing either file. Browsers revalidate both paths. Reserve `/assets/` for fingerprinted bundles.
+Set `app_name` (default `Dayeye`) and `app_logo = "/logo.svg"` in the project’s `config.toml`. Put your logo in `public/logo.svg` beside the adaptive `public/favicon.svg`. Browsers revalidate both paths. Reserve `/assets/` for fingerprinted bundles.
+
+Commit non-sensitive settings with the app. `eye dev` restarts the backend when `config.toml` changes. Both `eye build` and `eye deploy` embed the settings and frontend in the executable. Rebuild after changing the settings or SVGs. In a project created with `eye new`, run `eye login <cloud-url>` once. The first `eye deploy` creates and links a Cloud app. Later runs update it in place.
 
 You can also use a public image URL or an SVG string. An empty logo uses the built-in Dayeye mark.
 
@@ -33,7 +35,11 @@ The browser title and sign-in and sidebar branding come from `GET /api/setup`. F
 
 ## Runtime and logging
 
-Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. Export `CONFIG` for a TOML or YAML file. An optional `SOCKET` takes precedence over TCP.
+The binary runs with its embedded settings alone. At startup, a `config.toml` in the working directory overrides them. Export `CONFIG=/path/to/app.toml` to use a required TOML or YAML file instead. Then `.env` and finally process variables such as `APP_NAME` and `APP_LOGO` override those values.
+
+Keep secrets and environment-specific overrides out of Git. Use an untracked `.env` locally, `eye env set --from-file ~/.config/my-app.env` on Cloud or server environment variables when self-hosting. Use `eye env list` to see names and `eye env unset APP_NAME` to restore the embedded name.
+
+Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. An optional `SOCKET` takes precedence over TCP.
 
 Use standard Go `log/slog` in business code, for example `slog.Info("order created", "order_id", id)`. Use `log.FromContext(ctx)` from Dayeye Core to include the request ID. Set `LOG_LEVEL` to `debug`, `info` (default), `warn` or `error` and `LOG_FORMAT` to `text` (default) or `json`. Logs go to stderr. Sensitive attribute names are masked. Keep secrets out of messages, paths and error text.
 
@@ -43,7 +49,7 @@ The starter uses email and password sign-in. See [On-Demand Extensions](.agents/
 
 ## Server and application CLI
 
-Run the executable with no arguments or with `serve`. Press Ctrl+C to stop. Set `SOCKET` to serve a Unix socket. Configuration is loaded from optional `CONFIG` (TOML or YAML, using lower-case environment names), then `.env`, then environment variables. The generated application requires `github.com/2013xile/dayeye/core v0.1.0`. Before publication, obtain the matching core-proxy directory from the trusted Eye release and set the following in your shell before building.
+Run the executable with no arguments or with `serve`. Press Ctrl+C to stop. Set `SOCKET` to serve a Unix socket. The generated application requires `github.com/2013xile/dayeye/core v0.1.0`. Before publication, obtain the matching core-proxy directory from the trusted Eye release and set the following in your shell before building.
 
 ```sh
 export GOPROXY="file:///absolute/path/to/core-proxy,https://proxy.golang.org,direct"
