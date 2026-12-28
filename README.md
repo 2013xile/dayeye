@@ -110,7 +110,7 @@ Run these commands inside a bound project. Each set saves one batch and restarts
 
 ```sh
 eye env list --json
-eye env set APP_NAME="Team Desk" APP_LOGO=/assets/logo.svg
+eye env set APP_NAME="My App" APP_LOGO=/logo.svg
 eye env set --from-file ~/.config/my-app.env
 eye env unset APP_LOGO
 ```
@@ -152,7 +152,7 @@ Run `node scripts/sync-ui.mjs` to refresh the standalone copies, then `node scri
 
 ## Verify changes
 
-Edit the Markdown chapters in `docs/{en,zh,ja}/`. Match the filename, slug and order across languages. Use single-line YAML fields and literal `prompt: |` blocks as in `quick-start.md`. Start each section with `##` and use paragraphs, single-line list items, quotes, fenced code, inline code, HTTP(S) links and localized chapter links such as `/zh/docs/deploy`. Run `node scripts/sync-guide.mjs` to refresh the standalone starter and `node scripts/sync-guide.mjs --check` to verify it. The release build rejects drift.
+Edit the Markdown chapters in `docs/{en,zh,ja}/`. Match the filename, slug and order across languages. Use only `slug`, `order`, `title` and `summary` as single-line YAML fields. Place one or two fenced `prompt` blocks where readers can use them. An introduction can precede the first `##` heading. Start each section with `##` and use paragraphs, single-line list items, quotes, fenced code, inline code, HTTP(S) links and localized chapter links such as `/zh/docs/deploy`. Run `node scripts/sync-guide.mjs` to refresh the standalone starter and `node scripts/sync-guide.mjs --check` to verify it. The release build rejects drift.
 
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` for PostgreSQL 16 and `TEST_MYSQL_URL` for MySQL 8.0.46. Use dedicated accounts that can create and drop disposable schemas. Run the checks from the repository root.
 

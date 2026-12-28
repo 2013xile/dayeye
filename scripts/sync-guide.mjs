@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const docs = new URL('../docs/', import.meta.url);
 const target = new URL('../templates/default/client/dev/guide.json', import.meta.url);
 
-// The guide uses a small YAML subset: single-line fields and literal prompt blocks.
+// The guide uses a small YAML subset: four single-line fields.
 function scalar(raw) {
   const value = raw.trim();
   if (value.startsWith('"')) return JSON.parse(value);
@@ -18,36 +18,16 @@ function scalar(raw) {
 
 function frontmatter(lines) {
   const fields = {};
-  let prompts;
-  let i = 0;
-  while (i < lines.length) {
-    const line = lines[i++].trimEnd();
-    if (!line) continue;
-    if (line === 'prompts:') {
-      assert(!prompts, 'Duplicate prompts field');
-      prompts = [];
-      while (i < lines.length && lines[i].startsWith('  - ')) {
-        const title = lines[i++].match(/^  - title: (.+)$/);
-        assert(title && lines[i]?.trimEnd() === '    prompt: |', 'Expected title and literal prompt');
-        i++;
-        const body = [];
-        while (i < lines.length && (!lines[i].trim() || lines[i].startsWith('      '))) {
-          body.push(lines[i++].slice(6));
-        }
-        const card = { title: scalar(title[1]), prompt: body.join('\n').trimEnd() };
-        assert(card.title.trim() && card.prompt.trim(), 'Empty prompt or prompt title');
-        prompts.push(card);
-      }
-      continue;
-    }
+  for (const line of lines) {
+    if (!line.trim()) continue;
     const field = line.match(/^(slug|order|title|summary): (.+)$/);
     assert(field && !Object.hasOwn(fields, field[1]), 'Unexpected field: ' + line);
     fields[field[1]] = scalar(field[2]);
   }
-  assert(fields.title?.trim() && fields.summary?.trim() && prompts?.length, 'Missing title, summary or prompts');
+  assert(fields.title?.trim() && fields.summary?.trim(), 'Missing title or summary');
   assert(/^[1-9]\d*$/.test(fields.order), 'Expected a positive order');
   const { slug, order, title, summary } = fields;
-  return { slug, order: Number(order), title, summary, prompts };
+  return { slug, order: Number(order), title, summary };
 }
 
 // Keep inline Markdown as text. The drawer renders links and code as React nodes.
@@ -59,17 +39,24 @@ function sections(lines) {
     if (!line) continue;
     if (line.startsWith('## ')) {
       blocks = [];
-      result.push({ heading: line.slice(3).trim(), blocks });
+      const heading = line.slice(3).trim();
+      assert(heading, 'Empty heading');
+      result.push({ heading, blocks });
       continue;
     }
-    assert(blocks, 'Start the chapter with a ## heading');
+    if (!blocks) {
+      blocks = [];
+      result.push({ heading: '', blocks });
+    }
     const fence = line.match(/^```([\w+-]*)$/);
     if (fence) {
       const code = [];
       while (i < lines.length && lines[i].trimEnd() !== '```') code.push(lines[i++]);
       assert(i < lines.length && code.join('').trim(), 'Unclosed or empty code block');
       i++;
-      blocks.push({ kind: 'pre', lang: fence[1], text: code.join('\n') });
+      const text = code.join('\n');
+      const lang = fence[1];
+      blocks.push(lang === 'prompt' ? { kind: 'prompt', text } : { kind: 'code', lang, text });
       continue;
     }
     if (line.startsWith('### ')) {
@@ -93,7 +80,8 @@ function sections(lines) {
       }
     }
   }
-  assert(result.length && result.every(s => s.heading && s.blocks.length), 'Empty body or section');
+  assert(result.length && result.every(s => s.blocks.length), 'Empty body or section');
+  assert(result.some(s => s.blocks.some(b => b.kind === 'prompt')), 'Missing inline prompt');
   return result;
 }
 

@@ -4,17 +4,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../ui/components/button";
 import { Input } from "../ui/components/input";
 import { useLocale } from "../lib";
-import {
-  getPlaybook,
-  type Chapter,
-  type GuideBlock,
-  type PromptCard,
-} from "./playbook";
+import { getPlaybook, type Chapter, type GuideBlock } from "./playbook";
 import "./guide.css";
 
 function search(chapters: Chapter[], query: string) {
   const term = query.trim().toLowerCase();
-  return chapters.filter(({ title, summary, prompts, sections }) =>
+  return chapters.filter(({ title, summary, sections }) =>
     [
       title,
       summary,
@@ -24,14 +19,15 @@ function search(chapters: Chapter[], query: string) {
           "items" in block && block.items ? block.items : [block.text],
         ),
       ]),
-      ...prompts.flatMap((card) => [card.title, card.prompt]),
     ].some((text) => text.toLowerCase().includes(term)),
   );
 }
 
 function inline(text: string, openChapter: (id: string) => void) {
   return text
-    .split(/(`[^`]+`|\[[^\]]+\]\((?:https?:\/\/|\/(?:zh\/|ja\/)?docs\/)[^\s)]+\))/g)
+    .split(
+      /(`[^`]+`|\[[^\]]+\]\((?:https?:\/\/|\/(?:zh\/|ja\/)?docs\/)[^\s)]+\))/g,
+    )
     .map((part, index) => {
       if (index % 2 === 0) return part;
       if (part.startsWith("`"))
@@ -50,12 +46,7 @@ function inline(text: string, openChapter: (id: string) => void) {
         );
       }
       return (
-        <a
-          key={index}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a key={index} href={href} target="_blank" rel="noopener noreferrer">
           {part.slice(1, split)}
         </a>
       );
@@ -79,6 +70,7 @@ function Block({
       </List>
     );
   }
+  if (block.kind === "prompt") return <PromptCard text={block.text} />;
   if ("lang" in block) {
     return (
       <pre>
@@ -112,21 +104,23 @@ async function copyText(text: string, button: HTMLButtonElement) {
   }
 }
 
-function Card({ card }: { card: PromptCard }) {
+function PromptCard({ text }: { text: string }) {
   const { t } = useLocale();
   const [result, setResult] = useState<boolean | null>(null);
   const timer = useRef<number>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   return (
-    <section className="guide-card">
+    <div className="guide-card">
       <div className="guide-card-head">
-        <h3 className="guide-card-title">{card.title}</h3>
+        <span className="guide-card-title">
+          {t("Agent 提示词", "Agent prompt")}
+        </span>
         <Button
           type="button"
           variant="outline"
           className="guide-copy"
           onClick={async (e) => {
-            const copied = await copyText(card.prompt, e.currentTarget);
+            const copied = await copyText(text, e.currentTarget);
             setResult(copied);
             window.clearTimeout(timer.current);
             timer.current = window.setTimeout(() => setResult(null), 1400);
@@ -142,10 +136,8 @@ function Card({ card }: { card: PromptCard }) {
           </span>
         </Button>
       </div>
-      <div className="guide-card-body">
-        <pre>{card.prompt}</pre>
-      </div>
-    </section>
+      <div className="guide-card-body">{text}</div>
+    </div>
   );
 }
 
@@ -310,15 +302,9 @@ export default function Guide() {
                   <h2>{active.title}</h2>
                   <p>{active.summary}</p>
                 </div>
-                <h3 className="guide-prompts">
-                  {t("Agent 提示词", "Agent Prompts")}
-                </h3>
-                {active.prompts.map((card) => (
-                  <Card key={card.title} card={card} />
-                ))}
                 {active.sections.map(({ heading, blocks }) => (
                   <section className="guide-section" key={heading}>
-                    <h3>{inline(heading, openChapter)}</h3>
+                    {heading && <h3>{inline(heading, openChapter)}</h3>}
                     {blocks.map((block, index) => (
                       <Block
                         key={index}

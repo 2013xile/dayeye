@@ -2,25 +2,19 @@
 slug: quick-start
 order: 1
 title: Quick Start
-summary: Start a blank app on your computer or bring a Cloud preview home. Your coding agent can handle the terminal.
-prompts:
-  - title: Start my first Dayeye app
-    prompt: |
-      Check my OS, Go, Node.js, pnpm and Eye versions against the Dayeye README. Explain what is missing and help me install it. Create my-app in a new folder with eye new, start eye dev there and check the page in a browser. Tell me where to create the first administrator myself and how to stop and restart the app.
-  - title: Bring my preview to this computer
-    prompt: |
-      Ask me for the Dayeye Cloud console URL and app ID. Guide me through eye login in my browser, then use eye pull to download the project into a new ./my-app folder. Protect the data snapshot from Git. Start it locally, explain where the home page, API and data live in plain English, and leave Cloud unchanged.
+summary: Create a local Dayeye app or continue working on an existing preview.
 ---
 
-## Get your tools ready
+Open an empty folder in your coding agent. Replace `<project-name>` with a folder name such as `my-app`.
 
-Open an empty workspace in Claude Code, Codex, Cursor or OpenCode. Paste the first prompt above. Your coding agent can check your computer and install missing tools for you.
+```prompt
+Check Go, Node.js, pnpm and the eye CLI against the Dayeye README. Help me install missing tools, create <project-name> with eye new and start eye dev in that folder. Verify the local URL and show me where to create the first administrator.
+```
 
-- Go 1.27.5 runs the server.
-- Node.js 22 or 24 and pnpm 11 or 12 build the screens.
-- `eye` is the command you use to create, run and ship an app.
+## Prepare the tools yourself
 
-On macOS or Linux, install Eye and put it on your terminal's search path. Add the `export` line to your shell profile to keep it after closing the terminal.
+- Use Go 1.27.5, Node.js 22 or 24 and pnpm 11 or 12.
+- Install the `eye` CLI on macOS or Linux with the commands below. If a release is unavailable, follow the [source setup](https://github.com/2013xile/dayeye#quick-start).
 
 ```sh
 curl -fsSL https://dayeye.dev/install.sh | sh
@@ -28,9 +22,7 @@ export PATH="$HOME/.local/bin:$PATH"
 eye version
 ```
 
-If a release isn't available yet, ask your agent to follow the [source setup](https://github.com/2013xile/dayeye#quick-start). Then pick one of the two paths below.
-
-## Start locally from scratch
+## Start a new app
 
 ```sh
 eye new my-app
@@ -38,15 +30,13 @@ cd my-app
 eye dev
 ```
 
-1. Leave that terminal open. Visit [your local app](http://127.0.0.1:5173).
-2. Enter your display name, email and password to create the first administrator.
-3. Sign in. Press `?` or click Guide to reopen this guide anytime in a local development or demo app.
+1. Open [the local app](http://127.0.0.1:5173) and create the first administrator.
+2. Sign in and press `?` to open the guide. Press `Esc` to close it.
+3. Stop the servers with `Ctrl+C`. Run `eye dev` in the same folder to restart.
 
-Press `Ctrl+C` to stop. Next time, open the same folder and run `eye dev`.
+## Continue a Dayeye Cloud preview locally
 
-## Continue a Cloud preview locally
-
-Create a blank app in [Dayeye Cloud](https://cloud.dayeye.dev). Copy its app ID and the console address. Replace both placeholders below, including the angle brackets. Approve the login in your browser.
+For an existing preview, skip `eye new`. Copy the console URL and app ID, choose a new folder and approve the login in your browser.
 
 ```sh
 eye login <cloud-url>
@@ -55,6 +45,6 @@ cd my-app
 eye dev
 ```
 
-> You get the full original template source and a copy of the current SQLite database. If you already created an admin online, use that account locally. Keep data private and save later code changes in Git. Cloud deployments store the built program.
+> The download contains the original template source and a current SQLite snapshot. Use your existing account and keep the snapshot out of Git.
 
-From the linked folder, your agent can inspect Cloud keys with `eye env list`, change a name with `eye env set APP_NAME="North Pier"` or restore the default with `eye env unset APP_NAME`. See [Deploy & Env](/docs/deploy) before changing a running preview.
+See [Deploy & Configuration](/docs/deploy) when you’re ready to publish changes.

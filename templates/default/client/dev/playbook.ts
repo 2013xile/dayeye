@@ -8,5 +8,4 @@ export function getPlaybook(en: boolean) {
 }
 
 export type Chapter = ReturnType<typeof getPlaybook>[number];
-export type PromptCard = Chapter["prompts"][number];
 export type GuideBlock = Chapter["sections"][number]["blocks"][number];

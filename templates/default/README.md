@@ -25,7 +25,9 @@ SQLite stores data in `data/app.sqlite` by default. The default build includes o
 
 ## Application branding
 
-Set `APP_NAME` (default `Dayeye`) and optional `APP_LOGO` in the environment or `.env`, then restart the server. For a file, set `CONFIG=config.toml` and use `app_name` and `app_logo`. Environment values override `.env` and the file. Use a public image URL, a served path such as `/assets/logo-v1.svg` (place it in `public/assets/` before building and change the filename when updating it), or an SVG string. An empty logo uses the built-in Dayeye mark.
+Set `APP_NAME` (default `Dayeye`) and optional `APP_LOGO` in the environment or `.env`, then restart the server. For a file, set `CONFIG=config.toml` and use `app_name` and `app_logo`. Environment values override `.env` and the file. Put your logo in `public/logo.svg` beside the adaptive `public/favicon.svg`. Set `APP_LOGO=/logo.svg` or `app_logo = "/logo.svg"` and rebuild after changing either file. Browsers revalidate both paths. Reserve `/assets/` for fingerprinted bundles.
+
+You can also use a public image URL or an SVG string. An empty logo uses the built-in Dayeye mark.
 
 The browser title and sign-in and sidebar branding come from `GET /api/setup`. First-time setup asks only for the administrator’s display name, email and password.
 

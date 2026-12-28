@@ -296,7 +296,25 @@ async function guide(p, shot, _restart, demo) {
     assert(await article.locator(selector).first().isVisible(), selector);
   }
   assert(await article.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  assert.equal(
+    await article
+      .locator(".guide-section:first-of-type > p + .guide-card")
+      .count(),
+    1,
+  );
+  assert.equal(
+    await article.locator(".guide-section:first-of-type h3").count(),
+    0,
+  );
   await shot("start");
+  await article.getByRole("button", { name: "配置与部署" }).click();
+  await article.getByRole("heading", { name: "配置与部署" }).waitFor();
+  await search.fill("Logo 风格或图片路径");
+  await article.getByRole("heading", { name: "更换应用名称与 Logo" }).waitFor();
+  assert.equal(
+    await article.locator(".guide-section > p + .guide-card + p").count(),
+    1,
+  );
   assert.equal((await drawer.boundingBox()).width, mobile ? 390 : 700);
   await search.fill("no-such-chapter");
   await article.getByText("无匹配项。").waitFor();
@@ -332,22 +350,20 @@ async function guide(p, shot, _restart, demo) {
     .waitFor();
   await shot("guide");
   assert(await article.evaluate((el) => el.scrollWidth <= el.clientWidth));
-  assert.equal(
-    await article.locator(".article-head + .guide-prompts + .guide-card").count(),
-    1,
-  );
-  assert.equal(await article.locator(".guide-card + .guide-section").count(), 1);
-  for (const card of await article.locator(".guide-card").all()) {
+  const cards = article.locator(".guide-section > .guide-card");
+  assert.equal(await cards.count(), 2);
+  assert.equal(await article.locator("ul + .guide-card").count(), 1);
+  assert.equal(await article.locator("p + .guide-card").count(), 1);
+  for (const card of await cards.all()) {
     const button = card.getByRole("button");
     await button.click();
     await button.getByText("已复制").waitFor();
     assert.equal(
       await p.evaluate(() => navigator.clipboard.readText()),
-      await card.locator("pre").textContent(),
+      await card.locator(".guide-card-body").textContent(),
     );
   }
-  await article.getByRole("button", { name: "配置与部署" }).click();
-  await article.getByRole("heading", { name: "配置与部署" }).waitFor();
+  await search.fill("");
   await search.press("Escape");
   await drawer.waitFor(hidden);
   await dock.click();
@@ -359,9 +375,7 @@ async function guide(p, shot, _restart, demo) {
   await p.keyboard.press("?");
   await drawer.getByText(demo ? "DEMO" : "DEV", { exact: true }).waitFor();
   if (mobile) await toc.click();
-  await nav
-    .getByRole("button", { name: "Deploy & Env" })
-    .click();
+  await nav.getByRole("button", { name: "Deploy & Configuration" }).click();
   await p.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
   });
@@ -369,7 +383,10 @@ async function guide(p, shot, _restart, demo) {
   await article.getByText("Copied").waitFor();
   assert.equal(
     await p.evaluate(() => navigator.clipboard.readText()),
-    chapters.find((ch) => ch.slug === "deploy").en.prompts[0].prompt,
+    chapters
+      .find((ch) => ch.slug === "deploy")
+      .en.sections.flatMap((section) => section.blocks)
+      .find((block) => block.kind === "prompt").text,
   );
   if (mobile) await p.keyboard.press("Escape");
   else await p.mouse.click(50, 50);

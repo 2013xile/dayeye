@@ -2,48 +2,27 @@
 slug: extensions
 order: 7
 title: Databases & Extensions
-summary: Start with a local file. Add a shared database, an activity history or an outside service when the work calls for it.
-prompts:
-  - title: Try PostgreSQL with a copy
-    prompt: |
-      Prepare this Dayeye app for PostgreSQL alongside SQLite. Add the driver in server/database.go, document DATABASE_URL with placeholders and rebuild. Back up SQLite, rehearse migration into a disposable database and compare counts and sign-in. Show rollback steps and wait before changing any live connection.
-  - title: Record important changes
-    prompt: |
-      In this Dayeye project, use packages/audit to record changes to a business record. Ask me which action to start with. Append the migration, capture actor, action, target and time in the same transaction, and add an admin-only history view. Test denied access and rollback. Exclude secrets and private content.
-  - title: Summarize a ticket safely
-    prompt: |
-      Add a server-side ticket summary to this Dayeye app. Ask which LLM API I use and check the Cloud outbound allowlist. Read LLM_API_KEY from the environment, keep it out of the browser and logs, and send only approved fields after checking access. Test with synthetic tickets and a mock API, including timeout and missing-key cases.
+summary: Choose a database, record changes and connect external services.
 ---
 
-## When should you change databases?
+## Keep SQLite or switch databases
 
-SQLite works immediately. It keeps your records in `data/app.sqlite` by default. Start here for Cloud previews or a tool running on one server.
+SQLite works out of the box and stores records in `data/app.sqlite`. For PostgreSQL or MySQL, add the matching driver in `server/database.go`, rebuild and set `DATABASE_URL` in `.env`. Changing the URL leaves existing records in SQLite.
 
-If many people write at once, or your team already shares a managed database, ask your agent to enable PostgreSQL or MySQL in your own deployment.
-
-1. Back up the original database and test a restore.
-2. Have the agent add the [matching driver](https://github.com/2013xile/dayeye/blob/main/templates/default/.agents/skills/develop/SKILL.md#database-drivers), rebuild and set `DATABASE_URL` for an empty test database.
-3. Copy the records separately. Compare totals and try signing in before switching over.
-
-```dotenv
-DATABASE_URL=postgres://USER:PASSWORD@HOST:5432/DB_NAME
+```prompt
+Prepare a switch to <PostgreSQL or MySQL> using an empty test database. Add the driver and verify migrations with DATABASE_URL. Show me how to back up, transfer and compare records before changing the original database.
 ```
 
-> Changing the address alone leaves your old records where they are. Cloud previews reserve `DATABASE_URL` and use SQLite.
+## Record changes and send email
 
-## Know what changed and tell the right people
+Use the official `packages/audit` to record who changed a record in the same transaction. Send notifications with `packages/mail` after the transaction succeeds.
 
-- Use `packages/audit` for a structured history of who changed which record and when.
-- Use `packages/mail` to email the new owner after a ticket assignment is saved.
+## Connect an API or language model
 
-## Connect an API or a language model
+Keep credentials such as `LLM_API_KEY` in an untracked `.env` file. Read them only on the server and keep them out of chat, browser code and logs.
 
-Ask your agent to read `LLM_API_KEY` on the server. Put just that assignment in a private file and run `eye env set --from-file ~/.config/my-app.env` to sync it to Cloud. Keep the value out of chat, client code and logs.
+```prompt
+Connect <API or model> to <action> on the server. Read the key from <variable name>, send only the required fields and set a timeout. Test success, errors and timeouts with mock responses.
+```
 
-In Cloud app settings, check Outbound network. Previews can reach only allowlisted destinations, and some previews have all outbound connections blocked. Try a mock response locally first.
-
-## Need something else?
-
-For file storage, role-based access control (RBAC), approvals or scheduled jobs, have your agent build the first use case in your project. You can also [open an issue](https://github.com/2013xile/dayeye/issues) or contribute a reusable package in a pull request.
-
-See [Deploy & Env](/docs/deploy) for where to set variables and how to publish changes.
+For other capabilities, ask your agent to implement the first use case locally, open a [GitHub Issue](https://github.com/2013xile/dayeye/issues) or submit a reusable package with tests in a pull request.
