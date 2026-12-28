@@ -284,6 +284,18 @@ async function guide(p, shot, _restart, demo) {
   else await p.getByRole("button", { name: "开始构建" }).click();
   await article.getByRole("heading", { name: "快速开始" }).waitFor();
   await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  assert.equal(await drawer.locator("nav button").count(), 8);
+  for (const selector of [
+    "ul li",
+    "ol li",
+    "blockquote",
+    "pre code",
+    "p code",
+    "a[href]",
+  ]) {
+    assert(await article.locator(selector).first().isVisible(), selector);
+  }
+  assert(await article.evaluate((el) => el.scrollWidth <= el.clientWidth));
   await shot("start");
   assert.equal((await drawer.boundingBox()).width, mobile ? 390 : 700);
   await search.fill("no-such-chapter");
@@ -291,7 +303,9 @@ async function guide(p, shot, _restart, demo) {
   await search.press("?");
   await drawer.waitFor();
   await search.fill("PostgreSQL");
-  await article.getByRole("heading", { name: "数据库" }).waitFor();
+  await article
+    .getByRole("heading", { name: "连接数据库与更多能力" })
+    .waitFor();
   assert.equal(await drawer.locator("nav button").count(), 1);
   await search.fill("");
   if (mobile) {
@@ -304,17 +318,17 @@ async function guide(p, shot, _restart, demo) {
     await shot("chapters");
     await drawer.locator(".drawer-head").click();
     await nav.waitFor(hidden);
-    await search.fill("skills");
+    await search.fill("GitHub");
     await nav.waitFor();
     assert((await nav.getByRole("button").count()) > 1);
   } else {
     assert.equal((await nav.boundingBox()).width, 185);
     assert.equal(await toc.isVisible(), false);
   }
-  await nav.getByRole("button", { name: "认证、SSO 与双重验证" }).click();
+  await nav.getByRole("button", { name: "接入登录方式与账号安全" }).click();
   if (mobile) await nav.waitFor(hidden);
   await article
-    .getByRole("heading", { name: "认证、SSO 与双重验证" })
+    .getByRole("heading", { name: "接入登录方式与账号安全" })
     .waitFor();
   await shot("guide");
   assert(await article.evaluate((el) => el.scrollWidth <= el.clientWidth));
@@ -338,7 +352,9 @@ async function guide(p, shot, _restart, demo) {
   await p.keyboard.press("?");
   await drawer.getByText(demo ? "DEMO" : "DEV", { exact: true }).waitFor();
   if (mobile) await toc.click();
-  await nav.getByRole("button", { name: "Agent CLI & Deploy" }).click();
+  await nav
+    .getByRole("button", { name: "Deploy & Let Agents Use Your App" })
+    .click();
   await p.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
   });
@@ -346,7 +362,7 @@ async function guide(p, shot, _restart, demo) {
   await article.getByText("Copied").waitFor();
   assert.equal(
     await p.evaluate(() => navigator.clipboard.readText()),
-    chapters.find((ch) => ch.slug === "agent-cli").en.prompts[0].prompt,
+    chapters.find((ch) => ch.slug === "deploy").en.prompts[0].prompt,
   );
   if (mobile) await p.keyboard.press("Escape");
   else await p.mouse.click(50, 50);

@@ -4,7 +4,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../ui/components/button";
 import { Input } from "../ui/components/input";
 import { useLocale } from "../lib";
-import { getPlaybook, type Chapter, type PromptCard } from "./playbook";
+import {
+  getPlaybook,
+  type Chapter,
+  type GuideBlock,
+  type PromptCard,
+} from "./playbook";
 import "./guide.css";
 
 function search(chapters: Chapter[], query: string) {
@@ -15,12 +20,57 @@ function search(chapters: Chapter[], query: string) {
       summary,
       ...sections.flatMap((s) => [
         s.heading,
-        ...s.paragraphs,
-        s.code?.content ?? "",
+        ...s.blocks.flatMap((block) =>
+          "items" in block && block.items ? block.items : [block.text],
+        ),
       ]),
       ...prompts.flatMap((card) => [card.title, card.prompt]),
     ].some((text) => text.toLowerCase().includes(term)),
   );
+}
+
+function inline(text: string) {
+  return text
+    .split(/(`[^`]+`|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g)
+    .map((part, index) => {
+      if (index % 2 === 0) return part;
+      if (part.startsWith("`"))
+        return <code key={index}>{part.slice(1, -1)}</code>;
+      const split = part.indexOf("](");
+      return (
+        <a
+          key={index}
+          href={part.slice(split + 2, -1)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {part.slice(1, split)}
+        </a>
+      );
+    });
+}
+
+function Block({ block }: { block: GuideBlock }) {
+  if ("items" in block && block.items) {
+    const List = block.kind === "ol" ? "ol" : "ul";
+    return (
+      <List>
+        {block.items.map((item, i) => (
+          <li key={i}>{inline(item)}</li>
+        ))}
+      </List>
+    );
+  }
+  if ("lang" in block) {
+    return (
+      <pre>
+        <code className={"language-" + block.lang}>{block.text}</code>
+      </pre>
+    );
+  }
+  const Tag =
+    block.kind === "blockquote" || block.kind === "h4" ? block.kind : "p";
+  return <Tag>{inline(block.text)}</Tag>;
 }
 
 async function copyText(text: string, button: HTMLButtonElement) {
@@ -236,19 +286,17 @@ export default function Guide() {
                   <h2>{active.title}</h2>
                   <p>{active.summary}</p>
                 </div>
-                {active.sections.map(({ heading, paragraphs, code }) => (
+                {active.sections.map(({ heading, blocks }) => (
                   <section className="guide-section" key={heading}>
-                    <h3>{heading}</h3>
-                    {paragraphs.map((text) => (
-                      <p key={text}>{text}</p>
+                    <h3>{inline(heading)}</h3>
+                    {blocks.map((block, index) => (
+                      <Block key={index} block={block} />
                     ))}
-                    {code && (
-                      <pre>
-                        <code lang={code.lang}>{code.content}</code>
-                      </pre>
-                    )}
                   </section>
                 ))}
+                <h3 className="guide-prompts">
+                  {t("Agent 提示词", "Agent Prompts")}
+                </h3>
                 {active.prompts.map((card) => (
                   <Card key={card.title} card={card} />
                 ))}

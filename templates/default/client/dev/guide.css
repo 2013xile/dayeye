@@ -238,7 +238,8 @@ html:has(.guide-drawer[open]) {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
+  overflow-wrap: anywhere;
 }
 
 .article-head h2 {
@@ -397,15 +398,41 @@ html:has(.guide-drawer[open]) {
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
-.guide-section h3 {
+.guide-prompts,
+.guide-section :is(h3, h4) {
+  font-size: 13.5px;
   font-weight: 600;
 }
-.guide-section p {
-  margin-top: 4px;
+.guide-section > * + * {
+  margin-top: 8px;
+}
+.guide-section :is(ul, ol) {
+  padding-inline-start: 1.5em;
+  list-style: disc;
+}
+.guide-section ol {
+  list-style: decimal;
+}
+.guide-section li + li {
+  margin-top: 5px;
+}
+.guide-section a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guide-section blockquote {
+  padding: 8px 12px;
+  border-inline-start: 2px solid var(--emerald);
+  background: var(--emerald-soft);
+}
+.guide-section :not(pre) > code {
+  padding: 1px 3px;
+  background: var(--muted);
+  font-size: 0.95em;
 }
 .guide-section pre {
-  margin-top: 8px;
   background: var(--muted);
   padding: 10px;
   white-space: pre-wrap;
+  font-size: 12px;
 }

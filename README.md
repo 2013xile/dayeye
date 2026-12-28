@@ -139,7 +139,7 @@ Run `node scripts/sync-ui.mjs` to refresh the standalone copies, then `node scri
 
 ## Verify changes
 
-Edit the shared chapters and prompts in `docs/guide.json`. Run `node scripts/sync-guide.mjs` to refresh the standalone starter and `node scripts/sync-guide.mjs --check` to verify it. The release build rejects drift.
+Edit the Markdown chapters in `docs/{en,zh,ja}/`. Match the filename, slug and order across languages. Use single-line YAML fields and literal `prompt: |` blocks as in `quick-start.md`. Start each section with `##` and use paragraphs, single-line list items, quotes, fenced code, inline code and HTTP(S) links. Run `node scripts/sync-guide.mjs` to refresh the standalone starter and `node scripts/sync-guide.mjs --check` to verify it. The release build rejects drift.
 
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` for PostgreSQL 16 and `TEST_MYSQL_URL` for MySQL 8.0.46. Use dedicated accounts that can create and drop disposable schemas. Run the checks from the repository root.
 
