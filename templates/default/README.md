@@ -58,6 +58,19 @@ export GONOSUMDB="github.com/2013xile/dayeye/*"
 
 Print the OpenAPI 3.1 contract with `./bin/app openapi` or read `/openapi.json` on the server. Run `./bin/app cli --help` and `./bin/app cli system health --json`. Set `API_URL` and `ORIGIN` for a different server and supply the session cookie value via `SESSION` for private operations. Keep session values out of source control.
 
+Run `eye build --cli` in the project root. Eye runs `go run . openapi` on the host and embeds the exported contract using a temporary Go overlay. Rebuild the client when the API changes. Use `--os linux --arch amd64` to cross-compile. No Node installation is required for this build.
+
+For an application created with `eye new my-app`, start `./bin/my-app` after `eye build` and create the first account in the browser. In a second terminal, run the following commands. Use Ctrl+C to stop the server.
+
+```sh
+./bin/my-app-cli login http://127.0.0.1:8080
+./bin/my-app-cli session me --json
+```
+
+Only approve a login you started, and check the terminal code in the browser. Use HTTPS outside local development. Agents can run `login --start --json` to get the link and code immediately. After approval use `login --wait` or run an API command to exchange the pending grant automatically. Pending grants expire after five minutes and are lost on server restart.
+
+The client and `./bin/my-app cli` share credentials under the user configuration directory for `my-app`, keyed by server origin. Use `--url` or `API_URL` to override the saved server and `TOKEN` to supply a CI credential. Use `session logout` to revoke a device session on the server and `logout` to erase local state. Device tokens expire after 30 days.
+
 ## UI conventions
 
 The project owns its editable React source. Reuse the layouts and panels in `client/ui/blocks/` and the Tailwind v4 tokens in `client/ui/theme.css`. Customize the light and dark browser icon in `public/favicon.svg` and rebuild.

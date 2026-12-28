@@ -90,23 +90,20 @@ export function Home() {
       <div className="mx-auto max-w-[1020px] flex flex-col gap-[34px]">
         <section className="flex flex-col gap-3">
           <h1 className="text-[clamp(26px,3.2vw,37px)] font-semibold tracking-[-0.03em] leading-[1.16]">
-            The right start for vibe coding business apps
+            {t("home.slogan")}
           </h1>
           <div className="hero-pillars flex flex-wrap items-center gap-y-1 gap-x-2.5 text-[12.5px] text-foreground/78">
-            <span>Code-first</span>
+            <span>{t("home.code")}</span>
             <span>/</span>
-            <span>AI-native</span>
+            <span>{t("home.ai")}</span>
             <span>/</span>
-            <span>Lightweight</span>
+            <span>{t("home.light")}</span>
             <span>/</span>
-            <span>Full source ownership</span>
+            <span>{t("home.source")}</span>
           </div>
           <div className="flex flex-wrap items-end justify-between gap-4 mt-0.5">
             <p className="max-w-[62ch] text-[13.5px] text-muted-foreground leading-[1.7]">
-              {t(
-                "不必再折腾技术选型与基础搭建。专注业务逻辑本身，让你的 Coding Agent 从稳固的工程底座起步。",
-                "No more hunting for libraries or wiring up boilerplate. Focus on your business, and let your coding agent build on a solid foundation.",
-              )}
+              {t("home.intro")}
             </p>
             {import.meta.env.DEV && (
               <Button
@@ -116,7 +113,7 @@ export function Home() {
                   window.dispatchEvent(new CustomEvent("dayeye:open-guide"))
                 }
               >
-                {t("开始构建", "Start Building")} <ArrowRight size={13} />
+                {t("home.start")} <ArrowRight size={13} />
               </Button>
             )}
           </div>
@@ -126,17 +123,12 @@ export function Home() {
           <Cell
             icon={Layers}
             badge="Go · React"
-            title={t("单文件全栈架构", "Full-Stack Single Binary")}
-            subtitle={t(
-              "Go + React 单文件交付，源码完全归你",
-              "Go + React single binary, full source ownership",
-            )}
+            title={t("home.binary")}
+            subtitle={t("home.binaryHelp")}
           >
             <div className="flex items-center justify-between gap-2 text-muted-foreground">
               <span>$ eye build</span>
-              <span className="ok-text font-medium">
-                {t("✓ 单二进制产物", "✓ single binary")}
-              </span>
+              <span className="ok-text font-medium">{t("home.single")}</span>
             </div>
             <hr />
             <div className="mini-grid">
@@ -148,23 +140,20 @@ export function Home() {
               </div>
               <div className="mini-box">
                 <small>database/</small>
-                {t("结构迁移", "SQL Migrations")}
+                {t("home.migrations")}
               </div>
             </div>
           </Cell>
 
           <Cell
             icon={Box}
-            badge="Modular"
-            title={t("按需装配的能力生态", "Modular Packages")}
-            subtitle={t(
-              "内核轻量精简，更多能力随业务按需引入",
-              "Lean core by default; add packages on demand",
-            )}
+            badge={t("home.modularBadge")}
+            title={t("home.packages")}
+            subtitle={t("home.packagesHelp")}
           >
             <div className="grid grid-cols-2 gap-[7px]">
               <div className="mini-mod">
-                Core · Auth &amp; Config
+                {t("home.core")}
                 <span className="dot" />
               </div>
               <div className="mini-mod dashed">
@@ -172,30 +161,22 @@ export function Home() {
                 <span className="dot" />
               </div>
               <div className="mini-mod dashed">
-                + Mail &amp; Verify (OTP)
+                {t("home.mail")}
                 <span className="dot" />
               </div>
               <div className="mini-mod dashed">
-                + RBAC · Audit · AI
+                {t("home.audit")}
                 <span className="dot" />
               </div>
             </div>
-            <div className="mini-mod dashed">
-              {t(
-                "+ 权限 · 审计 · 文件 · 工作流 · AI 等",
-                "+ RBAC · Audit · Files · Workflow · AI & more",
-              )}
-            </div>
+            <div className="mini-mod dashed">{t("home.extensions")}</div>
           </Cell>
 
           <Cell
             icon={Terminal}
             badge="CLI · OpenAPI"
-            title={t("原生支持 Agent 调用", "Agent-Callable by Default")}
-            subtitle={t(
-              "接口自动生成 OpenAPI 与 CLI，天然支持 Agent 调用",
-              "APIs generate OpenAPI & CLI for agents",
-            )}
+            title={t("home.agents")}
+            subtitle={t("home.agentsHelp")}
           >
             <div className="mini-row">
               <span>
@@ -208,32 +189,25 @@ export function Home() {
             </div>
             <div className="mini-row">
               <span>$ app cli customers create</span>
-              <span className="ok-text font-medium">
-                ✓ {t("Agent 就绪", "agent-ready")}
-              </span>
+              <span className="ok-text font-medium">✓ {t("home.ready")}</span>
             </div>
           </Cell>
 
           <Cell
             icon={Database}
-            badge="Schema"
-            title={t("多数据库支持", "Multi-Database Ready")}
-            subtitle={t(
-              "默认 SQLite 零配置，支持 PostgreSQL 与 MySQL",
-              "SQLite by default; PostgreSQL & MySQL ready",
-            )}
+            badge={t("home.schemaBadge")}
+            title={t("home.databases")}
+            subtitle={t("home.databasesHelp")}
           >
             <div className="flex items-center justify-between gap-2 text-muted-foreground">
               <span>DATABASE_URL</span>
-              <span className="text-[10.5px]">
-                {t("按需选配", "pick your driver")}
-              </span>
+              <span className="text-[10.5px]">{t("home.driver")}</span>
             </div>
             <hr />
             <div className="mini-grid">
               <div className="mini-mod">
                 SQLite
-                <span className="dot" title={t("默认", "default")} />
+                <span className="dot" title={t("home.default")} />
               </div>
               <div className="mini-mod dashed">
                 PostgreSQL
@@ -248,51 +222,34 @@ export function Home() {
 
           <Cell
             icon={LayoutGrid}
-            title={t("企业级后台底座", "Admin Foundation")}
-            subtitle={t(
-              "内置后台布局、账号认证、多语言与明暗主题",
-              "Layout, auth, i18n, and themes ready",
-            )}
+            title={t("home.admin")}
+            subtitle={t("home.adminHelp")}
           >
             <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
               <strong className="text-foreground font-medium">
-                Built on shadcn/ui
+                {t("home.built")}
               </strong>
-              <span>
-                {t(
-                  "布局 · 认证 · 多语言 · 主题",
-                  "Layout · Auth · i18n · Themes",
-                )}
-              </span>
+              <span>{t("home.features")}</span>
             </div>
             <Wireframe />
           </Cell>
 
           <Cell
             icon={Sparkle}
-            title={t("面向 Agent 的工程规范", "Agent-Ready Conventions")}
-            subtitle={t(
-              "内置工程规范、技能指引与自动化验收",
-              "Conventions, skills, and automated checks",
-            )}
+            title={t("home.conventions")}
+            subtitle={t("home.conventionsHelp")}
           >
             <div className="mini-row">
               <span>.agents/skills/</span>
-              <span className="ok-text">
-                {t("开发与扩展技能", "domain & package skills")}
-              </span>
+              <span className="ok-text">{t("home.skills")}</span>
             </div>
             <div className="mini-row">
               <span>AGENTS.md</span>
-              <span className="text-muted-foreground">
-                {t("工程约定", "project conventions")}
-              </span>
+              <span className="text-muted-foreground">{t("home.rules")}</span>
             </div>
             <div className="mini-row">
               <span>tests/</span>
-              <span className="ok-text">
-                {t("自动化验收", "automated checks")}
-              </span>
+              <span className="ok-text">{t("home.checks")}</span>
             </div>
           </Cell>
         </div>

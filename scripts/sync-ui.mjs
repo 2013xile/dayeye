@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -13,9 +13,11 @@ const { values } = parseArgs({
   },
 });
 const common = ["app-shell", "auth-layout", "preferences"];
+const starter = [...common, "device-approve"];
 const crm = [...common, "data-table"];
 const full = [
   ...crm,
+  "device-approve",
   "two-factor-dialog",
   "log-viewer",
   "env-editor",
@@ -71,10 +73,16 @@ async function sync(app, client, blocks) {
   }
 }
 
-await sync(join(root, "templates/default"), "client", common);
+await sync(join(root, "templates/default"), "client", starter);
 await sync(join(root, "examples/crm"), "client", crm);
 if (!values["local-only"]) {
   for (const name of ["cloud", "site"]) {
+    // Linked worktrees must opt into updating external checkouts.
+    if (
+      !values[name] &&
+      statSync(join(root, ".git"), { throwIfNoEntry: false })?.isFile()
+    )
+      continue;
     const repo = values[name]
       ? resolve(values[name])
       : resolve(root, "../dayeye-" + name);

@@ -1,3 +1,4 @@
+import type { MessageKey } from "../locales/en";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -23,7 +24,7 @@ export function Auth({ setup }: { setup: Setup }) {
   const { t, theme, setTheme } = useLocale();
 
   const [first, start] = useState(setup.needsSetup),
-    [msg, error] = useState(0);
+    [msg, error] = useState<MessageKey>();
   const {
     register,
     handleSubmit,
@@ -32,12 +33,12 @@ export function Auth({ setup }: { setup: Setup }) {
     reset,
   } = useForm<Data>();
   const fields = {
-    displayName: t("你的名字", "Your name"),
-    email: t("邮箱", "Email"),
-    password: t("密码", "Password"),
+    displayName: t("auth.name"),
+    email: t("auth.email"),
+    password: t("auth.password"),
   };
   const submit = handleSubmit(async (data) => {
-    error(0);
+    error(undefined);
     if (first) {
       const result = z
         .object({
@@ -73,32 +74,18 @@ export function Auth({ setup }: { setup: Setup }) {
           setError(k as keyof Data, { type: "invalid" }, { shouldFocus: true });
           return;
         }
-        error(e.status);
-      } else error(500);
+        error(e.messageKey);
+      } else error("errors.failed");
     }
   });
   return (
     <AuthLayout
-      title={
-        first
-          ? t("设置管理员账号", "Create your admin account")
-          : t("登录", "Sign in")
-      }
-      description={
-        first
-          ? t(
-              "首次启动应用，请创建你的管理员账号。",
-              "Set up your first administrator.",
-            )
-          : t(
-              "输入邮箱和密码进入你的工作区。",
-              "Enter your email and password to continue.",
-            )
-      }
+      title={first ? t("auth.createAdmin") : t("auth.signIn")}
+      description={first ? t("auth.setupHelp") : t("auth.signInHelp")}
       topRight={
         <>
           <ThemeToggle
-            label={t("切换主题", "Switch theme")}
+            label={t("settings.switchTheme")}
             theme={theme}
             onChange={setTheme}
           />
@@ -121,7 +108,7 @@ export function Auth({ setup }: { setup: Setup }) {
                   k === "email"
                     ? "you@company.com"
                     : k === "password" && first
-                      ? t("至少 8 位字符", "At least 8 characters")
+                      ? t("auth.passwordHint")
                       : ""
                 }
                 autoComplete={
@@ -137,34 +124,15 @@ export function Auth({ setup }: { setup: Setup }) {
               {errors[k] && (
                 <span role="alert">
                   {k === "password"
-                    ? t(
-                        "至少 8 字符，最多 72 字节",
-                        "8+ characters, up to 72 bytes",
-                      )
-                    : t("请检查", "Check ") + fields[k]}
+                    ? t("auth.passwordLength")
+                    : t("auth.checkField", { name: fields[k] })}
                 </span>
               )}
             </label>
           ))}
-        {!!msg && (
-          <div role="alert">
-            {msg === 401
-              ? t("邮箱或密码不正确，请重试。", "Invalid email or password.")
-              : msg === 409
-                ? t(
-                    "已初始化，请刷新登录",
-                    "Already set up. Refresh to sign in.",
-                  )
-                : msg === 429
-                  ? t("请稍后重试", "Too many attempts. Try later.")
-                  : t(
-                      "请求失败，请检查连接和来源",
-                      "Check connection and origin",
-                    )}
-          </div>
-        )}
+        {msg && <div role="alert">{t(msg)}</div>}
         <Button type="submit" disabled={isSubmitting}>
-          {first ? t("创建并继续", "Create account") : t("登录", "Sign in")}
+          {first ? t("auth.create") : t("auth.signIn")}
         </Button>
       </form>
     </AuthLayout>

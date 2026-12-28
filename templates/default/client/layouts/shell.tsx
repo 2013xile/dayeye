@@ -70,13 +70,13 @@ export function Shell({
     ? (location.state.backToApp ?? { to: "/", search: {} })
     : { to: location.pathname, search: location.search };
   const title = appearance
-    ? t("外观", "Appearance")
+    ? t("settings.appearance")
     : settings
-      ? t("通用", "General")
-      : t("首页", "Home");
+      ? t("settings.general")
+      : t("common.home");
 
   const settingsItem: NavigationItem = {
-    label: t("设置", "Settings"),
+    label: t("common.settings"),
     icon: Settings,
     renderLink: (props) => (
       <Link to="/settings" state={{ backToApp }} {...props} />
@@ -86,7 +86,7 @@ export function Shell({
     <AppShell
       name={name}
       title={title}
-      toggleLabel="Toggle Sidebar"
+      toggleLabel={t("common.toggleSidebar")}
       header={(rail, close) =>
         settings ? (
           <Link
@@ -96,11 +96,11 @@ export function Shell({
               "flex gap-2 h-9 items-center hover:bg-sidebar-accent " +
               (rail ? "justify-center" : "px-2")
             }
-            title={t("返回应用", "Back to app")}
-            aria-label={t("返回应用", "Back to app")}
+            title={t("common.back")}
+            aria-label={t("common.back")}
           >
             <ArrowLeft size={16} />
-            {!rail && t("返回应用", "Back to app")}
+            {!rail && t("common.back")}
           </Link>
         ) : (
           <div
@@ -113,12 +113,12 @@ export function Shell({
           </div>
         )
       }
-      group={settings ? t("应用", "App") : t("工作区", "Workspace")}
+      group={settings ? t("common.app") : t("common.workspace")}
       items={
         settings
           ? [
               {
-                label: t("通用", "General"),
+                label: t("settings.general"),
                 icon: Settings,
                 renderLink: (props) => (
                   <Link
@@ -130,7 +130,7 @@ export function Shell({
                 ),
               },
               {
-                label: t("外观", "Appearance"),
+                label: t("settings.appearance"),
                 icon: Sun,
                 renderLink: (props) => (
                   <Link
@@ -143,7 +143,7 @@ export function Shell({
             ]
           : [
               {
-                label: t("首页", "Home"),
+                label: t("common.home"),
                 icon: House,
                 href: "/",
                 active: location.pathname === "/",
@@ -154,7 +154,7 @@ export function Shell({
       user={user}
       actions={[
         {
-          label: t("退出登录", "Log out"),
+          label: t("auth.logout"),
           icon: LogOut,
           onClick: async () => {
             await api("session", undefined, "DELETE");

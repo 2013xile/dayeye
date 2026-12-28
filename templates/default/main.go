@@ -9,6 +9,8 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
+	"strings"
 	"time"
 	_ "time/tzdata"
 
@@ -88,13 +90,25 @@ func run(ctx context.Context, args []string) error {
 			return err
 		}
 		root := &cobra.Command{Use: "cli", SilenceErrors: true, SilenceUsage: true}
-		err = cli.MountOpenAPI(root, spec, cli.Options{BaseURL: cfg.APIURL, AuthProvider: func(r *http.Request) error {
-			r.Header.Set("Origin", cfg.Origin)
-			if cfg.Session != "" {
-				r.AddCookie(&http.Cookie{Name: "session", Value: cfg.Session})
+		exe, _ := os.Executable()
+		name := strings.TrimSuffix(filepath.Base(exe), ".exe")
+		opts := cli.MountDeviceAuth(root, cli.DeviceAuthOptions{AppName: name, DefaultURL: cfg.APIURL})
+		provider := opts.AuthProvider
+		opts.AuthProvider = func(r *http.Request) error {
+			if err := provider(r); err != nil {
+				return err
 			}
+			origin := r.URL.Scheme + "://" + r.URL.Host
+			if origin == strings.TrimRight(cfg.APIURL, "/") {
+				if cfg.Session != "" && r.Header.Get("Authorization") == "" {
+					r.AddCookie(&http.Cookie{Name: "session", Value: cfg.Session})
+				}
+				origin = cfg.Origin
+			}
+			r.Header.Set("Origin", origin)
 			return nil
-		}})
+		}
+		err = cli.MountOpenAPI(root, spec, opts)
 		if err != nil {
 			return err
 		}

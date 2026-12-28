@@ -1,3 +1,4 @@
+import { errorKey } from "./locales";
 export { useLocale } from "./preferences";
 export type User = {
   id: string;
@@ -10,8 +11,12 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     public fields: Record<string, string> = {},
+    public code?: string,
   ) {
-    super(String(status));
+    super(code ?? String(status));
+  }
+  get messageKey() {
+    return errorKey(this.code);
   }
 }
 export async function api<T>(
@@ -25,10 +30,9 @@ export async function api<T>(
     headers: { "Content-Type": "application/json" },
     signal: AbortSignal.timeout(12000),
   });
-  if (!res.ok)
-    throw new ApiError(
-      res.status,
-      (await res.json().catch(() => ({}))).fieldErrors,
-    );
-  return res.status === 204 ? undefined as T : await res.json();
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new ApiError(res.status, body?.fieldErrors, body?.code);
+  }
+  return res.status === 204 ? (undefined as T) : await res.json();
 }

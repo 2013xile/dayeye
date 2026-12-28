@@ -81,6 +81,8 @@ Use `eye build --os linux --arch amd64` to cross-compile. A successful build rep
 
 Ship the executable with `LICENSE`, `THIRD_PARTY.md` and `NOTICES.txt`. Store application data separately. Pause writes before backing up SQLite with `sqlite3 data/app.sqlite ".backup backup.sqlite"`. Restore into a fresh data directory and run `sqlite3 data/app.sqlite "PRAGMA integrity_check"` before starting the server.
 
+For the default starter, run `eye build --cli` to create `bin/my-app-cli` with the current OpenAPI commands. Use `--os` and `--arch` to target another platform. See the [starter CLI guide](templates/default/README.md#server-and-application-cli) for device login.
+
 Both projects ship with just SQLite. [Add the driver](templates/default/.agents/skills/develop/SKILL.md#database-drivers) and rebuild before using PostgreSQL or MySQL. For PostgreSQL, use protected connection settings. Create a dump with `pg_dump -Fc -f backup.dump`, restore it with `pg_restore --no-owner -d NEW_DATABASE backup.dump`, and verify sign-in and data before switching `DATABASE_URL`.
 
 ## Connect to Dayeye Cloud
@@ -105,6 +107,8 @@ eye open
 Set `DAYEYE_CLOUD` to override the saved control URL. Without a configured or saved URL, Eye uses `http://127.0.0.1:9200`. Local development and standalone builds work without a Cloud account.
 
 Use `eye deploy --bind INSTANCE_ID` to deploy to an existing app or `eye deploy --new TEMPLATE` to create another app with the same template. Both commands change the project binding on success.
+
+For an agent-assisted login, run `eye login --start --json CONTROL_URL` and show the returned link and code to the user. After approval, run `eye login --wait` or call a Cloud command directly. Use `eye logout` to remove the local credentials.
 
 ### Manage Cloud environment variables
 
@@ -150,7 +154,7 @@ The Cloud service lives in a separate private repository. Maintainers can run `s
 
 Edit React primitives and business blocks in [ui/](ui/). Keep routing, requests and persistence in the consuming apps. The same directory owns the Tailwind v4 theme, the adaptive favicon and the MIT notice for the adapted primitives.
 
-Run `node scripts/sync-ui.mjs` to refresh the standalone copies, then `node scripts/sync-ui.mjs --check` to compare their bytes. The starter receives the shell, auth layout and preferences. CRM also receives the table. The script includes sibling Dayeye Cloud and site checkouts when present. Use `--cloud <repo>` or `--site <repo>` for other locations, or `--local-only` to restrict copying and verification to this repository. Commit the copies with the source changes. The Eye release checks the public copies and includes tracked files in each archive.
+Run `node scripts/sync-ui.mjs` to refresh the standalone copies, then `node scripts/sync-ui.mjs --check` to compare their bytes. The starter receives the shell, auth layout, preferences and device approval. CRM receives the shell, auth layout, preferences and table. The script includes sibling Dayeye Cloud and site checkouts when present in a regular checkout. Linked worktrees require explicit paths for external copies. Use `--cloud <repo>` or `--site <repo>` for other locations, or `--local-only` to restrict copying and verification to this repository. Commit the copies with the source changes. The Eye release checks the public copies and includes tracked files in each archive.
 
 ## Verify changes
 
