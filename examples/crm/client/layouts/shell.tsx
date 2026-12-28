@@ -1,5 +1,13 @@
 import { AppShell, type NavigationItem } from "../ui/blocks/app-shell";
-import { Settings, ArrowLeft, Sun, House, LogOut, Users } from "lucide-react";
+import {
+  CircleHelp,
+  Settings,
+  ArrowLeft,
+  Sun,
+  House,
+  LogOut,
+  Users,
+} from "lucide-react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { type ReactNode } from "react";
 
@@ -153,6 +161,21 @@ export function Shell({
                 icon: Users,
                 href: "/customers",
                 active: crm,
+              },
+            ]
+      }
+      secondary={
+        settings
+          ? undefined
+          : [
+              {
+                label: t("帮助文档", "Get Help"),
+                icon: CircleHelp,
+                href: t(
+                  "https://dayeye.dev/zh/docs",
+                  "https://dayeye.dev/docs",
+                ),
+                target: "_blank",
               },
             ]
       }

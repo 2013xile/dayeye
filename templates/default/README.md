@@ -6,7 +6,7 @@ This standalone application uses Go, React and TypeScript. Use Go 1.27.5, Node.j
 
 Install dependencies with `pnpm install --frozen-lockfile`. In separate terminals at the project root, run `CGO_ENABLED=0 go run .` and `pnpm dev`. Open [the application](http://127.0.0.1:5173) and create your first administrator. Press Ctrl+C in both terminals to stop.
 
-After signing in, explore the six examples on Home. During development, click **Start Building**, use the **GUIDE** handle on any signed-in page or press `?` to search Dayeye Guide. Copy a prompt for your coding agent and press Esc to close the guide. Replace `client/pages/home.tsx` with your own dashboard whenever you're ready. Built applications load the Guide as a separate chunk only when `DEMO_MODE=true` (default `false`). Set it for previews and restart the server.
+After signing in, explore the six examples on Home. Click **Start Building** or choose **Get Help** above **Settings** in the bottom-left sidebar to open the latest [Dayeye documentation](https://dayeye.dev/docs) in a new tab. In Chinese, **帮助文档** opens the [Chinese documentation](https://dayeye.dev/zh/docs). Replace `client/pages/home.tsx` with your own dashboard whenever you are ready.
 
 If the default ports are busy, update `ADDR` and the port and proxy in `vite.config.ts`. Set `ORIGIN` to the origin the browser uses.
 

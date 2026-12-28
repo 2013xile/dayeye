@@ -1,33 +1,11 @@
-import { createServer as createViteServer } from "vite";
 import { chromium } from "playwright";
 import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
-import {
-  mkdtempSync,
-  rmSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-} from "node:fs";
+import { mkdtempSync, rmSync, mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createServer } from "node:net";
 import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
-const assets = readdirSync("web/dist/assets");
-const guideFiles = assets.filter((file) => /^guide-.*\.(js|css)$/.test(file));
-assert.equal(guideFiles.filter((file) => file.endsWith(".js")).length, 1);
-const { chapters } = JSON.parse(readFileSync("client/dev/guide.json"));
-for (const file of assets) {
-  if (guideFiles.includes(file)) continue;
-  if (/\.(js|css)$/.test(file)) {
-    assert.doesNotMatch(
-      readFileSync("web/dist/assets/" + file, "utf8"),
-      /Dayeye Guide|dayeye:open-guide|Start Building|开始构建|edge-dock|guide-card|Read AGENTS\.md and|阅读 AGENTS\.md 与/,
-      "Development guide leaked into " + file,
-    );
-  }
-}
-
 const tmp = mkdtempSync(tmpdir() + "/dayeye-");
 const bin = tmp + "/app";
 const pg = process.argv.includes("--postgres") && process.env.TEST_DATABASE_URL;
@@ -39,14 +17,12 @@ execFileSync("go", ["build", "-o", bin, "."], {
 const logo =
   '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10"/></svg>';
 const browser = await chromium.launch();
-async function scenario(width, test, demo = false) {
+async function scenario(width) {
   const probe = createServer().listen(0, "127.0.0.1");
   await once(probe, "listening");
   const addr = "127.0.0.1:" + probe.address().port;
   probe.close();
-  const backend = "http://" + addr;
-  let url = backend;
-  let vite;
+  const url = "http://" + addr;
   const schema = "dayeye_" + crypto.randomUUID().replaceAll("-", "");
   const u = pg ? new URL(pg) : null;
   const sql = (query) =>
@@ -71,14 +47,9 @@ async function scenario(width, test, demo = false) {
   }
   const page = await browser.newPage({
     viewport: { width, height: width === 390 ? 844 : 960 },
-    locale: test === auth && width === 390 ? "en-US" : "zh-CN",
+    locale: width === 390 ? "en-US" : "zh-CN",
   });
-  page.setDefaultTimeout(test === guide ? 12000 : 6000);
-  const requests = [];
-  page.on("request", (r) => {
-    if (guideFiles.some((file) => r.url().endsWith("/" + file)))
-      requests.push(r.url());
-  });
+  page.setDefaultTimeout(6000);
   page.on("pageerror", console.error);
   let child;
   async function stop() {
@@ -92,9 +63,8 @@ async function scenario(width, test, demo = false) {
     child = spawn(bin, [], {
       env: {
         ...process.env,
-        APP_NAME: test === auth ? "Ada Workspace" : "",
-        APP_LOGO: test === auth && width !== 390 ? logo : "",
-        DEMO_MODE: String(demo),
+        APP_NAME: "Ada Workspace",
+        APP_LOGO: width !== 390 ? logo : "",
         ADDR: addr,
         ORIGIN: url,
         DATA_DIR: tmp + "/" + schema,
@@ -104,7 +74,7 @@ async function scenario(width, test, demo = false) {
     });
     for (let i = 0; i < 100; i++) {
       if (
-        await fetch(backend + "/api/health")
+        await fetch(url + "/api/health")
           .then((r) => r.ok)
           .catch(() => false)
       )
@@ -125,14 +95,6 @@ async function scenario(width, test, demo = false) {
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   };
   try {
-    if (test === guide && !demo) {
-      vite = await createViteServer({
-        server: { port: 15173, strictPort: false, proxy: { "/api": backend } },
-        logLevel: "error",
-      });
-      await vite.listen();
-      url = "http://127.0.0.1:" + vite.httpServer.address().port;
-    }
     await restart();
     if (!pg) {
       assert.equal(
@@ -154,26 +116,19 @@ async function scenario(width, test, demo = false) {
         .getAttribute("href"),
       "/favicon.svg",
     );
-    const icon = await fetch(backend + "/favicon.svg");
+    const icon = await fetch(url + "/favicon.svg");
     assert.equal(icon.status, 200);
     assert.match(icon.headers.get("content-type"), /^image\/svg\+xml/);
     const svg = await icon.text();
     assert.equal(svg, readFileSync("public/favicon.svg", "utf8"));
     assert.match(svg, /@media\(prefers-color-scheme:dark\)/);
-    await test(page, shot, restart, demo);
-    if (!vite)
-      assert.equal(
-        requests.some((url) => url.endsWith(".js")),
-        demo,
-      );
-    if (test === auth) assert.deepEqual(requests, []);
-    console.log(out, width, test.name, demo ? "demo" : "", "OK");
+    await auth(page, shot, restart);
+    console.log(out, width, "auth and navigation OK");
   } catch (e) {
     await page.screenshot({ path: out + "/error.png" });
     throw e;
   } finally {
     await page.close();
-    await vite?.close();
     await stop();
     if (pg) sql("drop schema " + schema + " cascade");
   }
@@ -225,165 +180,40 @@ async function productionHome(p, en = false) {
     if (p.viewportSize().width === 390) assert(tops[i] < tops[i + 1]);
     else assert.equal(tops[i], tops[i + 1]);
   }
-  assert.equal(await p.locator(".edge-dock, dialog, .hero-start").count(), 0);
-  assert.equal(
-    await p
-      .getByRole("button", { name: /开始构建|Start Building|指南|GUIDE/ })
-      .count(),
-    0,
+  await checkDocsLink(
+    p.getByRole("link", { name: en ? "Start Building" : "开始构建" }),
+    en,
   );
   assert.equal(await p.locator("header button").count(), 1);
 }
 
-async function guide(p, shot, _restart, demo) {
-  const mobile = p.viewportSize().width === 390;
-  const dock = p.locator(".edge-dock");
-  const drawer = p.getByRole("dialog", { name: "Dayeye Guide" });
-  const nav = drawer.getByRole("navigation");
-  const toc = drawer.locator(".drawer-mobile-toc");
-  const article = drawer.getByRole("article");
-  const search = drawer.getByRole("searchbox");
-  const hidden = { state: "hidden" };
-  await p.getByRole("combobox").waitFor();
-  assert.equal(await dock.count(), 0);
-  const data = {
-    displayName: "Ada",
-    email: "ada@example.org",
-    password: crypto.randomUUID(),
-  };
-  for (const path of ["setup", "session"]) {
-    const r = await p.request.post(new URL("/api/" + path, p.url()).href, {
-      data,
-      headers: { Origin: new URL(p.url()).origin },
-    });
-    assert(r.ok(), String(r.status()));
-  }
-  await p.reload();
-  await home(p).waitFor();
-  await dock.getByText("指南").waitFor();
-  assert.equal(await p.locator("header button").count(), 1);
-  assert(
-    await dock.evaluate((el) => {
-      const style = getComputedStyle(el);
-      return (
-        style.backgroundColor ===
-          getComputedStyle(document.querySelector("main")).backgroundColor &&
-        style.color !== style.backgroundColor &&
-        style.borderLeftWidth === "1px" &&
-        style.borderRightWidth === "0px"
-      );
-    }),
-  );
-  assert.equal(await dock.locator("kbd").isVisible(), !mobile);
-  const box = await dock.boundingBox();
-  assert.equal(box.x + box.width, p.viewportSize().width);
-  if (mobile) assert.equal(box.y + box.height, p.viewportSize().height - 20);
-  else assert.equal(box.y + box.height / 2, p.viewportSize().height / 2);
-  await shot(demo ? "demo" : "dev");
-  if (demo) await dock.click();
-  else await p.getByRole("button", { name: "开始构建" }).click();
-  await article.getByRole("heading", { name: "快速开始" }).waitFor();
-  await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-  assert.equal(await drawer.locator("nav button").count(), 13);
-  for (const selector of [
-    "ul li",
-    "ol li",
-    "blockquote",
-    "pre code",
-    "p code",
-    "a[href]",
-  ]) {
-    assert(await article.locator(selector).first().isVisible(), selector);
-  }
-  assert(await article.evaluate((el) => el.scrollWidth <= el.clientWidth));
+async function checkDocsLink(link, en) {
+  await link.waitFor();
   assert.equal(
-    await article.locator(".guide-section:first-of-type .guide-card").count(),
-    1,
+    await link.getAttribute("href"),
+    en ? "https://dayeye.dev/docs" : "https://dayeye.dev/zh/docs",
   );
-  await shot("start");
-  await article.getByRole("button", { name: "配置与部署" }).click();
-  await article.getByRole("heading", { name: "配置与部署" }).waitFor();
-  assert((await article.locator("strong").count()) >= 1);
-  assert.equal((await article.innerText()).includes("**"), false);
-  await search.fill("public/logo.svg");
-  await article.getByRole("heading", { name: "应用名称与 Logo" }).waitFor();
-  assert.equal(await article.locator(".guide-section .guide-card").count(), 1);
-  assert.equal((await drawer.boundingBox()).width, mobile ? 390 : 700);
-  await search.fill("no-such-chapter");
-  await article.getByText("无匹配项。").waitFor();
-  await search.press("?");
-  await drawer.waitFor();
-  await search.fill("DATABASE_URL");
-  await article.getByRole("heading", { name: "数据库" }).waitFor();
-  assert.equal(await drawer.locator("nav button").count(), 1);
-  await search.fill("");
-  if (mobile) {
-    await nav.waitFor(hidden);
-    const before = await article.boundingBox();
-    await toc.click();
-    await nav.waitFor();
-    assert.equal((await article.boundingBox()).y, before.y);
-    assert((await nav.boundingBox()).y < before.y + 5);
-    await shot("chapters");
-    await drawer.locator(".drawer-head").click();
-    await nav.waitFor(hidden);
-    await search.fill("GitHub");
-    await nav.waitFor();
-    assert((await nav.getByRole("button").count()) > 1);
-  } else {
-    assert.equal((await nav.boundingBox()).width, 185);
-    assert.equal(await toc.isVisible(), false);
-  }
-  await nav.getByRole("button", { name: "单点登录（SSO）" }).click();
-  if (mobile) await nav.waitFor(hidden);
-  await article.getByRole("heading", { name: "单点登录（SSO）" }).waitFor();
-  await shot("guide");
-  assert(await article.evaluate((el) => el.scrollWidth <= el.clientWidth));
-  const cards = article.locator(".guide-section > .guide-card");
-  assert.equal(await cards.count(), 2);
-  assert.equal(await article.locator("p + .guide-card").count(), 1);
-  assert.equal(await article.locator("ol + .guide-card").count(), 1);
-  for (const card of await cards.all()) {
-    const button = card.getByRole("button");
-    await button.click();
-    await button.getByText("已复制").waitFor();
-    assert.equal(
-      await p.evaluate(() => navigator.clipboard.readText()),
-      await card.locator(".guide-card-body").textContent(),
-    );
-  }
-  await search.fill("");
-  await search.press("Escape");
-  await drawer.waitFor(hidden);
-  await dock.click();
-  await drawer.getByRole("button", { name: "关闭" }).click();
-  await drawer.waitFor(hidden);
-  await p.goto(new URL("/settings", p.url()).href);
-  await chooseLanguage(p, "English");
-  await dock.getByText("GUIDE").waitFor();
-  await p.keyboard.press("?");
-  await drawer.getByText(demo ? "DEMO" : "DEV", { exact: true }).waitFor();
-  if (mobile) await toc.click();
-  await nav.getByRole("button", { name: "Deploy & Configuration" }).click();
-  await p.evaluate(() => {
-    navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
+  assert.equal(await link.getAttribute("target"), "_blank");
+  const rel = await link.evaluate((el) => [...el.relList]);
+  assert(rel.includes("noopener") && rel.includes("noreferrer"));
+}
+
+async function checkHelp(p, en, rail = false) {
+  const footer = p.locator("aside footer");
+  const label = en ? "Get Help" : "帮助文档";
+  const help = footer.getByRole("link", { name: label, exact: true });
+  const settings = footer.getByRole("link", {
+    name: en ? "Settings" : "设置",
+    exact: true,
   });
-  await article.getByRole("button", { name: "Copy" }).first().click();
-  await article.getByText("Copied").waitFor();
-  assert.equal(
-    await p.evaluate(() => navigator.clipboard.readText()),
-    chapters
-      .find((ch) => ch.slug === "deploy")
-      .en.sections.flatMap((section) => section.blocks)
-      .find((block) => block.kind === "prompt").text,
-  );
-  if (mobile) await p.keyboard.press("Escape");
-  else await p.mouse.click(50, 50);
-  await drawer.waitFor(hidden);
-  await sidebarLink(p, "Back to app");
-  if (demo) await dock.click();
-  else await p.getByRole("button", { name: "Start Building" }).click();
-  await drawer.waitFor();
+  await checkDocsLink(help, en);
+  assert.equal(await help.getAttribute("title"), label);
+  assert.equal(await help.innerText(), rail ? "" : label);
+  const box = await help.boundingBox();
+  const next = await settings.boundingBox();
+  assert.equal(box.y + box.height, next.y);
+  assert.equal(box.x, next.x);
+  assert.equal((await help.locator("svg").boundingBox()).width, 16);
 }
 
 async function chooseLanguage(p, name) {
@@ -433,8 +263,8 @@ async function checkAuth(p) {
 async function checkWidth(p, width) {
   await p.waitForFunction(
     (width) =>
-      document.querySelector("aside")?.getBoundingClientRect().width ===
-        width &&
+      document.querySelector("aside")?.getBoundingClientRect().x === 0 &&
+      document.querySelector("aside").getBoundingClientRect().width === width &&
       document.querySelector("main").getBoundingClientRect().x ===
         (innerWidth < 768 ? 0 : width),
     width,
@@ -475,9 +305,6 @@ async function checkMenu(p, shot, key) {
   const email = "ada@example.org";
   const mobile = p.viewportSize().width === 390;
   const sidebar = p.locator("aside");
-  await p.waitForFunction(
-    () => document.querySelector("aside")?.getBoundingClientRect().x === 0,
-  );
   const account = sidebar.getByRole("button", { name: email });
   const settings = sidebar.getByRole("link", { name: "设置", exact: true });
   const link = await settings.boundingBox();
@@ -537,11 +364,13 @@ async function settings(p, shot) {
   await sidebar.getByText("工作区").waitFor();
   await sidebar.getByText("ada@example.org").waitFor();
   await checkBrand(p);
+  await checkHelp(p, false);
   await checkMenu(p, shot, "Enter");
   if (!mobile) {
     await toggle.click();
     await checkRail(p);
     await checkBrand(p, true);
+    await checkHelp(p, false, true);
     await checkMenu(p, shot, "Space");
   }
   await sidebarLink(p, "设置");
@@ -586,6 +415,16 @@ async function settings(p, shot) {
   await p.locator("header").getByText("Home", { exact: true }).waitFor();
   await productionHome(p, true);
   await shot("english");
+  await openSidebar(p);
+  await checkWidth(p, 256);
+  await checkHelp(p, true);
+  if (!mobile) {
+    await toggle.click();
+    await checkRail(p);
+    await checkHelp(p, true, true);
+    await toggle.click();
+    await checkWidth(p, 256);
+  }
   await sidebarLink(p, "Settings");
   await chooseLanguage(p, "简体中文");
   await p.getByRole("heading", { name: "通用" }).waitFor();
@@ -714,7 +553,6 @@ async function auth(p, shot, restart) {
   const setup = await p.request.get(new URL("/api/setup", p.url()).href);
   assert.deepEqual(await setup.json(), {
     needsSetup: false,
-    demoMode: false,
     appName: "Ada Workspace",
     ...(p.viewportSize().width === 390 ? {} : { appLogo: logo }),
   });
@@ -770,11 +608,7 @@ async function auth(p, shot, restart) {
     .waitFor();
 }
 try {
-  for (const width of [1440, 390]) {
-    await scenario(width, auth);
-    await scenario(width, guide);
-    await scenario(width, guide, true);
-  }
+  for (const width of [1440, 390]) await scenario(width);
 } finally {
   await browser.close();
   rmSync(tmp, { recursive: true, force: true });

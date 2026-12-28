@@ -43,7 +43,7 @@ func TestPasswordOnly(t *testing.T) {
 	status := expect(t, h, "GET", "setup", "", nil, 200)
 	var fields map[string]any
 	check(t, json.Unmarshal(status.Body.Bytes(), &fields))
-	if !maps.Equal(fields, map[string]any{"needsSetup": true, "appName": "Dayeye", "demoMode": false}) {
+	if !maps.Equal(fields, map[string]any{"needsSetup": true, "appName": "Dayeye"}) {
 		t.Fatalf("unexpected setup response: %v", fields)
 	}
 	for _, path := range []string{"/oauth/github/start", "/oauth/google/callback", "/oauth/oidc/start"} {
@@ -59,11 +59,11 @@ func TestExistingUsers(t *testing.T) {
 	d, _ := testServer(t, testURL(t))
 	_, err := d.Exec(t.Context(), "INSERT INTO users(id,display_name,email,password_hash,role) VALUES('legacy','Ada','ada@example.org','!','admin')")
 	check(t, err)
-	h, err := Start(t.Context(), d, origin, nil, PublicConfig{DemoMode: true, Name: "Example", Logo: "/logo.svg"}, time.Now)
+	h, err := Start(t.Context(), d, origin, nil, PublicConfig{Name: "Example", Logo: "/logo.svg"}, time.Now)
 	check(t, err)
 	var status SetupStatus
 	check(t, json.Unmarshal(expect(t, h, "GET", "setup", "", nil, 200).Body.Bytes(), &status))
-	if !status.DemoMode || status.NeedsSetup || status.AppName != "Example" || status.AppLogo != "/logo.svg" {
+	if status.NeedsSetup || status.AppName != "Example" || status.AppLogo != "/logo.svg" {
 		t.Fatal(status)
 	}
 	expect(t, h, "POST", "setup", `{"displayName":"New","email":"new@example.org","password":"test-only-123"}`, nil, 409)

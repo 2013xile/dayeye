@@ -13,9 +13,9 @@ Put each new migration in a numbered file under `database/migrations/` and appen
 
 Add each flat key to `client/locales/en.ts` and its translation to `client/locales/zh.ts`. Use `const { t } = useLocale()` and `t("auth.signIn")` or `t("device.title", { name })` for placeholders. Pass translated labels into shared blocks. To add a language, create a dictionary typed as `Record<MessageKey, string>` and register it in `client/locales/index.ts`. Return stable API codes with English messages and translate `errors.<code>` on the client. Run `pnpm typecheck` to check key parity.
 
-## Starter home and development guide
+## Starter home and online documentation
 
-Replace `client/pages/home.tsx` with the business dashboard and update its assertions in `tests/e2e.mjs`. The authenticated shell loads `client/dev/guide.tsx` in development and demo previews. Keep guide content in `client/dev/guide.json` and styles in `client/dev/guide.css`. Check the right-edge handle on another page and verify that the production browser never requests guide assets with `DEMO_MODE=false`.
+Replace `client/pages/home.tsx` with the business dashboard and update its assertions in `tests/e2e.mjs`. The sidebar in `client/layouts/shell.tsx` places **Get Help** above **Settings**. It shares the localized documentation URL with the Home link. Verify that the English and Chinese links open the live documentation in a new tab on desktop, in the collapsed sidebar and on mobile.
 
 ## Application branding
 

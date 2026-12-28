@@ -62,11 +62,10 @@ async function sync(app, client, blocks) {
       path === "favicon.svg" ? "public" : client + "/ui",
       path,
     );
+    if (existsSync(target) && (await readFile(target)).equals(source)) continue;
     if (values.check) {
-      if (!existsSync(target) || !(await readFile(target)).equals(source)) {
-        console.error("UI drift:", target);
-        process.exitCode = 1;
-      }
+      console.error("UI drift:", target);
+      process.exitCode = 1;
     } else {
       await mkdir(dirname(target), { recursive: true });
       await writeFile(target, source);

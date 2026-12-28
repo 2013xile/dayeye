@@ -30,7 +30,7 @@ eye dev
 ```
 
 1. Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and create your first administrator account.
-2. Once signed in, press `?` (or click Guide) anytime to open this handbook inside your app.
+2. After signing in, click **Get Help** above **Settings** in the bottom-left sidebar to open the latest online documentation in a new tab.
 3. Press `Ctrl+C` in the terminal to stop the dev server, and run `eye dev` again whenever you want to resume.
 
 > If a prebuilt `eye` binary is not yet published for your machine, ask your Agent to build it from source following the [GitHub README](https://github.com/2013xile/dayeye#quick-start).

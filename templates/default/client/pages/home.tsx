@@ -1,5 +1,5 @@
 import {
-  ArrowRight,
+  ArrowUpRight,
   Box,
   Database,
   LayoutGrid,
@@ -9,7 +9,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "../ui/components/button";
 import { useLocale } from "../lib";
 
 function Cell({
@@ -105,17 +104,14 @@ export function Home() {
             <p className="max-w-[62ch] text-[13.5px] text-muted-foreground leading-[1.7]">
               {t("home.intro")}
             </p>
-            {import.meta.env.DEV && (
-              <Button
-                type="button"
-                className="hero-start"
-                onClick={() =>
-                  window.dispatchEvent(new CustomEvent("dayeye:open-guide"))
-                }
-              >
-                {t("home.start")} <ArrowRight size={13} />
-              </Button>
-            )}
+            <a
+              href={t("common.docsUrl")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-primary px-3 h-9 text-sm font-medium text-primary-foreground hover:bg-primary/85"
+            >
+              {t("home.start")} <ArrowUpRight size={13} />
+            </a>
           </div>
         </section>
 

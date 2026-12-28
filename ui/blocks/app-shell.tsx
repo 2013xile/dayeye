@@ -17,6 +17,7 @@ export type NavigationItem = {
   icon: LucideIcon;
   active?: boolean;
   href?: string;
+  target?: "_blank";
   onClick?: () => void;
   renderLink?: (props: ComponentProps<"a">) => ReactNode;
 };
@@ -115,6 +116,7 @@ export function AppShell({
   sidebarTop,
   group,
   items,
+  secondary,
   settings,
   user,
   actions,
@@ -130,6 +132,7 @@ export function AppShell({
   sidebarTop?: SidebarSlot;
   group?: string;
   items: NavigationItem[];
+  secondary?: readonly NavigationItem[];
   settings?: NavigationItem;
   user: ShellUser;
   actions: MenuAction[];
@@ -174,6 +177,7 @@ export function AppShell({
     icon: Icon,
     active,
     href,
+    target,
     onClick,
     renderLink,
   }: NavigationItem) {
@@ -214,6 +218,8 @@ export function AppShell({
       <a
         {...props}
         href={href}
+        target={target}
+        rel={target === "_blank" ? "noopener noreferrer" : undefined}
         onClick={(e) => {
           if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
           if (onClick) {
@@ -243,6 +249,11 @@ export function AppShell({
         </nav>
       </div>
       <footer className="mt-auto pt-3">
+        {secondary?.map((item) => (
+          <div key={item.label} className={inset}>
+            {link(item)}
+          </div>
+        ))}
         {settings && <div className={inset}>{link(settings)}</div>}
         <NavUser user={user} desktop={desktop} rail={rail} actions={actions} />
         {accountError}

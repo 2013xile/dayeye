@@ -86,7 +86,7 @@ async function verify(name, pg) {
       ],
       {
         env: {
-          DEMO_MODE: String(demo),
+          ...(demo ? { DEMO_MODE: "true" } : {}),
           ADDR: base.slice(7),
           ORIGIN: base,
           DATABASE_URL: db?.href ?? "",

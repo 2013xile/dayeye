@@ -159,7 +159,7 @@ Run `node scripts/sync-ui.mjs` to refresh the standalone copies, then `node scri
 
 ## Verify changes
 
-Edit the Markdown chapters in `docs/{en,zh,ja}/`. Match the filename, slug and order across languages. Use only `slug`, `order`, `title` and `summary` as single-line YAML fields. Place one or two fenced `prompt` blocks where readers can use them. An introduction can precede the first `##` heading. Start each section with `##` and use paragraphs, single-line list items, quotes, fenced code, inline code, HTTP(S) links and localized chapter links such as `/zh/docs/deploy`. Run `node scripts/sync-guide.mjs` to refresh the standalone starter and `node scripts/sync-guide.mjs --check` to verify it. The release build rejects drift.
+The Markdown files in `docs/{en,zh,ja}/*.md` are the canonical source for [Dayeye documentation](https://dayeye.dev/docs). Keep filenames, slugs, groups and order aligned across languages. Include `slug`, `order`, `group`, `title` and `summary` in the front matter and one or two fenced `prompt` blocks in each chapter. The site syncs these chapters into its build. **Get Help** opens the latest published documentation in a new tab.
 
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` for PostgreSQL 16 and `TEST_MYSQL_URL` for MySQL 8.0.46. Use dedicated accounts that can create and drop disposable schemas. Run the checks from the repository root.
 

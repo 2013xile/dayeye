@@ -2,7 +2,6 @@
 # Produce a source-independent distribution for Cloud operators.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-node scripts/sync-guide.mjs --check
 node scripts/sync-ui.mjs --check --local-only
 scripts/build-eye.sh
 export GOWORK=off CGO_ENABLED=0

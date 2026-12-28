@@ -27,7 +27,6 @@ type User struct {
 const userFields = "id,display_name,email,role,team_id"
 
 type SetupStatus struct {
-	DemoMode   bool   `json:"demoMode"`
 	NeedsSetup bool   `json:"needsSetup"`
 	AppName    string `json:"appName"`
 	AppLogo    string `json:"appLogo,omitempty"`
@@ -47,7 +46,7 @@ func (a *app) status(ctx context.Context, _ *empty) (*response[SetupStatus], err
 		return nil, failure(500)
 	}
 	return ok(SetupStatus{
-		DemoMode: a.public.DemoMode, NeedsSetup: needed, AppName: a.public.Name, AppLogo: a.public.Logo,
+		NeedsSetup: needed, AppName: a.public.Name, AppLogo: a.public.Logo,
 	})
 }
 

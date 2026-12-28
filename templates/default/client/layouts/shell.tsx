@@ -1,13 +1,18 @@
 import { AppShell, type NavigationItem } from "../ui/blocks/app-shell";
-import { Settings, ArrowLeft, Sun, House, LogOut } from "lucide-react";
+import {
+  CircleHelp,
+  Settings,
+  ArrowLeft,
+  Sun,
+  House,
+  LogOut,
+} from "lucide-react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { lazy, Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { api, type User, useLocale } from "../lib";
 import mark from "../dayeye-logo.svg?raw";
 import type { Setup } from "../pages/auth";
-
-const Guide = lazy(() => import("../dev/guide"));
 
 export function Brand({
   name,
@@ -150,6 +155,18 @@ export function Shell({
               },
             ]
       }
+      secondary={
+        settings
+          ? undefined
+          : [
+              {
+                label: t("common.help"),
+                icon: CircleHelp,
+                href: t("common.docsUrl"),
+                target: "_blank",
+              },
+            ]
+      }
       settings={settings ? undefined : settingsItem}
       user={user}
       actions={[
@@ -164,11 +181,6 @@ export function Shell({
       ]}
     >
       {children}
-      {(import.meta.env.DEV || Boolean(setup?.demoMode)) && (
-        <Suspense fallback={null}>
-          <Guide />
-        </Suspense>
-      )}
     </AppShell>
   );
 }
