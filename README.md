@@ -53,7 +53,7 @@ For the [CRM example](examples/crm/README.md), install the locked dependencies i
 
 ## On-demand extensions
 
-Both applications start with email and password sign-in and SQLite. To add [GitHub, Google or another OIDC issuer](packages/sso/README.md), [Resend, SMTP or file delivery](packages/mail/README.md), [one-time links and codes](packages/verify/README.md), [authenticator apps and recovery codes](packages/mfa/README.md) or [structured audit logs](packages/audit/README.md), use the matching release proxy and install the modules you need.
+Both applications start with email and password sign-in and SQLite. To add [GitHub, Google or another OIDC issuer](packages/sso/README.md), [Resend, SMTP or file delivery](packages/mail/README.md), [one-time links and codes](packages/verify/README.md), [authenticator apps and recovery codes](packages/mfa/README.md), [structured audit logs](packages/audit/README.md) or [API tokens](packages/token/README.md), use the matching release proxy and install the modules you need.
 
 ```sh
 go get github.com/2013xile/dayeye/packages/sso@v0.1.0
@@ -61,11 +61,12 @@ go get github.com/2013xile/dayeye/packages/mail@v0.1.0
 go get github.com/2013xile/dayeye/packages/verify@v0.1.0
 go get github.com/2013xile/dayeye/packages/mfa/totp@v0.1.0
 go get github.com/2013xile/dayeye/packages/audit@v0.1.0
+go get github.com/2013xile/dayeye/packages/token@v0.1.0
 ```
 
 The MFA module includes `packages/mfa` for encryption, recovery codes and the shared schema, and `packages/mfa/totp` for authenticator enrollment and verification.
 
-See the [starter guide](templates/default/.agents/skills/develop/SKILL.md#on-demand-extensions) for wiring and database drivers. The proxy includes Core and all five extensions, each with its own license and notices.
+See the [starter guide](templates/default/.agents/skills/develop/SKILL.md#on-demand-extensions) for wiring and database drivers. The proxy includes Core and all six extensions, each with its own license and notices.
 
 ## Hand off a project
 
@@ -163,7 +164,7 @@ Edit the Markdown chapters in `docs/{en,zh,ja}/`. Match the filename, slug and o
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` for PostgreSQL 16 and `TEST_MYSQL_URL` for MySQL 8.0.46. Use dedicated accounts that can create and drop disposable schemas. Run the checks from the repository root.
 
 ```sh
-for module in core packages/sso packages/mail packages/verify packages/mfa packages/audit apps; do
+for module in core packages/sso packages/mail packages/verify packages/mfa packages/audit packages/token apps; do
   (cd "$module" && GOWORK=off CGO_ENABLED=0 go vet ./... &&
     GOWORK=off CGO_ENABLED=0 go test -count=1 ./... &&
     GOWORK=off CGO_ENABLED=1 go test -race -count=1 ./...)
@@ -179,4 +180,4 @@ To test standalone delivery, run `scripts/verify/release.sh` from a clean checko
 
 ## License
 
-Dayeye, Dayeye Core, SSO, Mail, Verify, MFA, Audit, the Eye CLI and the original code in both templates are available under the [Apache License 2.0](LICENSE). Third-party components retain their own licenses. See the [Core](core/THIRD_PARTY.md), [SSO](packages/sso/THIRD_PARTY.md), [Mail](packages/mail/THIRD_PARTY.md), [Verify](packages/verify/THIRD_PARTY.md), [MFA](packages/mfa/THIRD_PARTY.md), [Audit](packages/audit/THIRD_PARTY.md) and [Eye](apps/THIRD_PARTY.md) inventories and the `THIRD_PARTY.md` and `NOTICES.txt` files in each distribution.
+Dayeye, Dayeye Core, SSO, Mail, Verify, MFA, Audit, Token, the Eye CLI and the original code in both templates are available under the [Apache License 2.0](LICENSE). Third-party components retain their own licenses. See the [Core](core/THIRD_PARTY.md), [SSO](packages/sso/THIRD_PARTY.md), [Mail](packages/mail/THIRD_PARTY.md), [Verify](packages/verify/THIRD_PARTY.md), [MFA](packages/mfa/THIRD_PARTY.md), [Audit](packages/audit/THIRD_PARTY.md), [Token](packages/token/THIRD_PARTY.md) and [Eye](apps/THIRD_PARTY.md) inventories and the `THIRD_PARTY.md` and `NOTICES.txt` files in each distribution.
