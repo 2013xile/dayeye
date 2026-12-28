@@ -2,27 +2,28 @@
 slug: extensions
 order: 7
 title: Databases & Extensions
-summary: Choose a database, record changes and connect external services.
+summary: Start zero-config with SQLite, move to PostgreSQL or MySQL anytime, or wire audit logs, mail, and AI APIs.
 ---
 
-## Keep SQLite or switch databases
+## Start with SQLite, move to PostgreSQL or MySQL anytime
 
-SQLite works out of the box and stores records in `data/app.sqlite`. For PostgreSQL or MySQL, add the matching driver in `server/database.go`, rebuild and set `DATABASE_URL` in `.env`. Changing the URL leaves existing records in SQLite.
+Dayeye starts with SQLite (`data/app.sqlite`) so you can run with zero setup. For most internal tools and small-to-medium team apps, SQLite is fast, simple, and plenty.
 
-```prompt
-Prepare a switch to <PostgreSQL or MySQL> using an empty test database. Add the driver and verify migrations with DATABASE_URL. Show me how to back up, transfer and compare records before changing the original database.
-```
-
-## Record changes and send email
-
-Use the official `packages/audit` to record who changed a record in the same transaction. Send notifications with `packages/mail` after the transaction succeeds.
-
-## Connect an API or language model
-
-Keep credentials such as `LLM_API_KEY` in an untracked `.env` file. Read them only on the server and keep them out of chat, browser code and logs.
+When you need a managed database, shared instances, or an existing enterprise database, ask your Agent to switch to PostgreSQL or MySQL via `DATABASE_URL`:
 
 ```prompt
-Connect <API or model> to <action> on the server. Read the key from <variable name>, send only the required fields and set a timeout. Test success, errors and timeouts with mock responses.
+Configure this Dayeye app to support <PostgreSQL or MySQL> via DATABASE_URL. Show me a safe plan to verify the connection and migrate any existing data before touching our current database.
 ```
 
-For other capabilities, ask your agent to implement the first use case locally, open a [GitHub Issue](https://github.com/2013xile/dayeye/issues) or submit a reusable package with tests in a pull request.
+## Audit logs, email, and external APIs / LLMs
+
+- **Audit logs & email**: ask your Agent to wire official `packages/audit` (track who changed what and when) and `packages/mail` (transactional notifications).
+- **External APIs or LLMs**: keep keys like `OPENAI_API_KEY` in `.env` and call them strictly from the backend — never paste secrets into chat or frontend code.
+
+```prompt
+Integrate <external API or LLM and what it should do> into the backend of this Dayeye app. Read the key from <ENV_VAR_NAME> without hardcoding secrets, wire the UI and error states cleanly, and verify the end-to-end flow.
+```
+
+## Need something else?
+
+Whether it's file uploads, granular RBAC, scheduled jobs, approval flows, or webhooks, ask your Agent to build it right in your repo — or open a request in [GitHub Issues](https://github.com/2013xile/dayeye/issues) or submit a PR for a reusable package.

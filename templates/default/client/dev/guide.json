@@ -5,62 +5,60 @@
       "order": 1,
       "en": {
         "title": "Quick Start",
-        "summary": "Create a local Dayeye app or continue working on an existing preview.",
+        "summary": "All you need is a Coding Agent — get your first Dayeye app running in minutes.",
         "sections": [
           {
-            "heading": "",
+            "heading": "Let your Agent set everything up",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Open an empty folder in your coding agent. Replace `<project-name>` with a folder name such as `my-app`."
+                "text": "Open Claude Code, Codex, Cursor, or OpenCode in an empty folder and send this prompt (replace `<project-name>` with a lowercase name like `my-app`):"
               },
               {
                 "kind": "prompt",
-                "text": "Check Go, Node.js, pnpm and the eye CLI against the Dayeye README. Help me install missing tools, create <project-name> with eye new and start eye dev in that folder. Verify the local URL and show me where to create the first administrator."
+                "text": "Read https://dayeye.dev/llm.txt first. Check whether Go, Node.js, pnpm, and the eye CLI are installed on my machine and help install anything missing. Then run eye new <project-name>, start eye dev inside the project, confirm the local app opens cleanly, and tell me the URL to create my first admin account."
               }
             ]
           },
           {
-            "heading": "Prepare the tools yourself",
+            "heading": "Or run the commands yourself",
             "blocks": [
+              {
+                "kind": "p",
+                "text": "Make sure you have these ready first:"
+              },
               {
                 "kind": "ul",
                 "items": [
-                  "Use Go 1.27.5, Node.js 22 or 24 and pnpm 11 or 12.",
-                  "Install the `eye` CLI on macOS or Linux with the commands below. If a release is unavailable, follow the [source setup](https://github.com/2013xile/dayeye#quick-start)."
+                  "Go, Node.js, and pnpm",
+                  "The `eye` CLI (installed by the first command below on macOS / Linux)"
                 ]
               },
               {
                 "kind": "code",
                 "lang": "sh",
-                "text": "curl -fsSL https://dayeye.dev/install.sh | sh\nexport PATH=\"$HOME/.local/bin:$PATH\"\neye version"
-              }
-            ]
-          },
-          {
-            "heading": "Start a new app",
-            "blocks": [
-              {
-                "kind": "code",
-                "lang": "sh",
-                "text": "eye new my-app\ncd my-app\neye dev"
+                "text": "curl -fsSL https://dayeye.dev/install.sh | sh\nexport PATH=\"$HOME/.local/bin:$PATH\"\neye new my-app\ncd my-app\neye dev"
               },
               {
                 "kind": "ol",
                 "items": [
-                  "Open [the local app](http://127.0.0.1:5173) and create the first administrator.",
-                  "Sign in and press `?` to open the guide. Press `Esc` to close it.",
-                  "Stop the servers with `Ctrl+C`. Run `eye dev` in the same folder to restart."
+                  "Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and create your first administrator account.",
+                  "Once signed in, press `?` (or click Guide) anytime to open this handbook inside your app.",
+                  "Press `Ctrl+C` in the terminal to stop the dev server, and run `eye dev` again whenever you want to resume."
                 ]
+              },
+              {
+                "kind": "blockquote",
+                "text": "If a prebuilt `eye` binary is not yet published for your machine, ask your Agent to build it from source following the [GitHub README](https://github.com/2013xile/dayeye#quick-start)."
               }
             ]
           },
           {
-            "heading": "Continue a Dayeye Cloud preview locally",
+            "heading": "Continue from a Dayeye Cloud preview",
             "blocks": [
               {
                 "kind": "p",
-                "text": "For an existing preview, skip `eye new`. Copy the console URL and app ID, choose a new folder and approve the login in your browser."
+                "text": "If you started with a blank app in Dayeye Cloud, pull the full source and data snapshot onto your computer so your Agent can build on it. Copy the control URL and app ID from the console:"
               },
               {
                 "kind": "code",
@@ -68,12 +66,16 @@
                 "text": "eye login <cloud-url>\neye pull <app-id> ./my-app\ncd my-app\neye dev"
               },
               {
+                "kind": "p",
+                "text": "`eye login` prints a verification URL and code — open it in your browser and click approve."
+              },
+              {
                 "kind": "blockquote",
-                "text": "The download contains the original template source and a current SQLite snapshot. Use your existing account and keep the snapshot out of Git."
+                "text": "`eye pull` downloads the starter source plus a snapshot of your Cloud SQLite database. Sign in with the same admin account, and keep the local database snapshot out of Git."
               },
               {
                 "kind": "p",
-                "text": "See [Deploy & Configuration](/docs/deploy) when you’re ready to publish changes."
+                "text": "When you are ready to ship, continue to [Deploy & Configuration](/docs/deploy)."
               }
             ]
           }
@@ -81,75 +83,77 @@
       },
       "zh": {
         "title": "快速开始",
-        "summary": "在本地创建 Dayeye 应用，或拉取已有的预览应用继续开发。",
+        "summary": "只需要一个 Coding Agent，几分钟就能把你的第一个 Dayeye 应用跑起来。",
         "sections": [
           {
-            "heading": "",
+            "heading": "让 Agent 帮你准备环境并启动",
             "blocks": [
               {
                 "kind": "p",
-                "text": "用 Coding Agent 打开一个空目录，把 `<项目名>` 换成你想用的目录名，例如 `my-app`。"
+                "text": "打开 Claude Code、Codex、Cursor 或 OpenCode，新建一个空文件夹，把下面这段话发给它（把 `<项目名>` 换成你想用的英文名，比如 `my-app`）："
               },
               {
                 "kind": "prompt",
-                "text": "请对照 Dayeye 的 README 检查 Go、Node.js、pnpm 和 eye CLI，帮我安装缺少的工具。用 eye new 创建 <项目名>，进入项目目录运行 eye dev。确认本地页面能打开后，告诉我在哪里创建首个管理员账号。"
+                "text": "请先阅读 https://dayeye.dev/llm.txt，检查我电脑上是否已经安装 Go、Node.js、pnpm 和 eye CLI，缺什么就帮我装好。然后用 eye new 创建 <项目名>，进入项目目录启动 eye dev，确认本地页面能正常打开后，告诉我访问地址和第一步怎么建管理员账号。"
               }
             ]
           },
           {
-            "heading": "手动准备环境",
+            "heading": "如果你想自己手动运行",
             "blocks": [
+              {
+                "kind": "p",
+                "text": "手动运行前先准备好这几项工具："
+              },
               {
                 "kind": "ul",
                 "items": [
-                  "准备 Go 1.27.5、Node.js 22 或 24，以及 pnpm 11 或 12。",
-                  "在 macOS 或 Linux 上，用以下命令安装 `eye`。如果还没有发布包，可按 [源码构建说明](https://github.com/2013xile/dayeye#quick-start) 安装。"
+                  "Go、Node.js 和 pnpm",
+                  "`eye` CLI（在 macOS / Linux 下用下面第一行命令安装）"
                 ]
               },
               {
                 "kind": "code",
                 "lang": "sh",
-                "text": "curl -fsSL https://dayeye.dev/install.sh | sh\nexport PATH=\"$HOME/.local/bin:$PATH\"\neye version"
-              }
-            ]
-          },
-          {
-            "heading": "在本地创建应用",
-            "blocks": [
-              {
-                "kind": "code",
-                "lang": "sh",
-                "text": "eye new my-app\ncd my-app\neye dev"
+                "text": "curl -fsSL https://dayeye.dev/install.sh | sh\nexport PATH=\"$HOME/.local/bin:$PATH\"\neye new my-app\ncd my-app\neye dev"
               },
               {
                 "kind": "ol",
                 "items": [
-                  "打开[本地应用](http://127.0.0.1:5173)，创建首个管理员账号。",
-                  "登录后按 `?` 打开指南，按 `Esc` 关闭。",
-                  "按 `Ctrl+C` 停止服务。下次在项目目录运行 `eye dev` 即可。"
+                  "打开浏览器访问 [http://127.0.0.1:5173](http://127.0.0.1:5173)，填写昵称、邮箱和密码，创建第一个管理员账号。",
+                  "登录后随时按 `?`（或点击界面里的指南入口），就能在应用内直接查看这份文档。",
+                  "回到终端按 `Ctrl+C` 停止服务；下次在项目目录运行 `eye dev` 即可重新启动。"
                 ]
+              },
+              {
+                "kind": "blockquote",
+                "text": "如果当前还没有对应系统的 `eye` 预编译包，可以让 Agent 按 [GitHub 源码说明](https://github.com/2013xile/dayeye#quick-start) 直接帮你编好。"
               }
             ]
           },
           {
-            "heading": "拉取已有的 Dayeye Cloud 预览",
+            "heading": "从 Dayeye Cloud 在线预览继续开发",
             "blocks": [
               {
                 "kind": "p",
-                "text": "已有预览应用时，跳过 `eye new`。从控制台复制网址和应用 ID，替换下面的占位符。登录时在浏览器中确认授权，拉取时使用新目录。"
+                "text": "如果你先在 Dayeye Cloud 里体验了空白应用，可以直接把它拉到自己电脑上，交给 Agent 继续写业务。复制控制台里的地址和应用 ID，替换下面的占位符："
               },
               {
                 "kind": "code",
                 "lang": "sh",
-                "text": "eye login <cloud-url>\neye pull <app-id> ./my-app\ncd my-app\neye dev"
-              },
-              {
-                "kind": "blockquote",
-                "text": "拉取的内容包括初始模板源码和当前 SQLite 数据库快照。可以用原账号登录，请勿将快照提交到 Git。"
+                "text": "eye login <Cloud 地址>\neye pull <应用 ID> ./my-app\ncd my-app\neye dev"
               },
               {
                 "kind": "p",
-                "text": "准备发布改动时，参阅[配置与部署](/zh/docs/deploy)。"
+                "text": "执行 `eye login` 时会给出一条授权链接和校验码，在浏览器里点一下确认即可。"
+              },
+              {
+                "kind": "blockquote",
+                "text": "`eye pull` 会把初始模板源码和云端当前的 SQLite 数据快照一起拉下来，直接用原来的管理员账号登录即可。快照包含本地数据，请不要提交到 Git。"
+              },
+              {
+                "kind": "p",
+                "text": "开发完成后准备上线时，继续阅读[配置与部署](/zh/docs/deploy)。"
               }
             ]
           }
@@ -157,75 +161,77 @@
       },
       "ja": {
         "title": "クイックスタート",
-        "summary": "Dayeye アプリを手元で作成するか、既存のプレビューを取り込んで開発を続けます。",
+        "summary": "コーディングエージェントがあれば、数分で最初の Dayeye アプリを動かせます。",
         "sections": [
           {
-            "heading": "",
+            "heading": "エージェントに環境準備から起動まで任せる",
             "blocks": [
               {
                 "kind": "p",
-                "text": "コーディングエージェントで空のフォルダーを開き、`<プロジェクト名>` を `my-app` などのフォルダー名に置き換えます。"
+                "text": "Claude Code、Codex、Cursor、OpenCode などで空のフォルダーを開き、次のプロンプトを送ってください（`<プロジェクト名>` は `my-app` のような小文字の名前に置き換えます）："
               },
               {
                 "kind": "prompt",
-                "text": "Dayeye の README に沿って Go、Node.js、pnpm、eye CLI を確認し、足りないツールのインストールを手伝ってください。eye new で <プロジェクト名> を作成し、その中で eye dev を実行してください。画面が開くことを確認し、最初の管理者を登録する場所を教えてください。"
+                "text": "まず https://dayeye.dev/llm.txt を読んで、この PC に Go、Node.js、pnpm、eye CLI が入っているか確認し、足りないものを入れてください。次に eye new <プロジェクト名> でプロジェクトを作成して eye dev を起動し、ローカル画面が開くことを確認したら、最初の管理者アカウントを作成する URL を教えてください。"
               }
             ]
           },
           {
-            "heading": "手動で環境を整える",
+            "heading": "自分でコマンドを実行する場合",
             "blocks": [
+              {
+                "kind": "p",
+                "text": "手動で実行する場合は次のツールを用意してください："
+              },
               {
                 "kind": "ul",
                 "items": [
-                  "Go 1.27.5、Node.js 22 または 24、pnpm 11 または 12 を用意します。",
-                  "macOS と Linux では次のコマンドで `eye` をインストールできます。リリース前は[ソースからのビルド手順](https://github.com/2013xile/dayeye#quick-start)を参照してください。"
+                  "Go・Node.js・pnpm",
+                  "`eye` CLI（macOS / Linux では下の 1 行目でインストールできます）"
                 ]
               },
               {
                 "kind": "code",
                 "lang": "sh",
-                "text": "curl -fsSL https://dayeye.dev/install.sh | sh\nexport PATH=\"$HOME/.local/bin:$PATH\"\neye version"
-              }
-            ]
-          },
-          {
-            "heading": "新しいアプリを起動する",
-            "blocks": [
-              {
-                "kind": "code",
-                "lang": "sh",
-                "text": "eye new my-app\ncd my-app\neye dev"
+                "text": "curl -fsSL https://dayeye.dev/install.sh | sh\nexport PATH=\"$HOME/.local/bin:$PATH\"\neye new my-app\ncd my-app\neye dev"
               },
               {
                 "kind": "ol",
                 "items": [
-                  "[ローカルのアプリ](http://127.0.0.1:5173)を開き、最初の管理者を登録します。",
-                  "ログイン後に `?` でガイドを開き、`Esc` で閉じます。",
-                  "`Ctrl+C` で停止します。次回は同じフォルダーで `eye dev` を実行します。"
+                  "ブラウザーで [http://127.0.0.1:5173](http://127.0.0.1:5173) を開き、最初の管理者アカウントを作成します。",
+                  "ログイン後はいつでも `?` キー（またはガイドボタン）から、アプリ内でこのドキュメントを開けます。",
+                  "停止するときはターミナルで `Ctrl+C` を押し、再開するときはプロジェクトフォルダーで `eye dev` を実行します。"
                 ]
+              },
+              {
+                "kind": "blockquote",
+                "text": "お使いの環境向けの配布バイナリがまだない場合は、[GitHub のビルド手順](https://github.com/2013xile/dayeye#quick-start) に沿ってエージェントにビルドしてもらえます。"
               }
             ]
           },
           {
-            "heading": "Dayeye Cloud のプレビューを取り込む",
+            "heading": "Dayeye Cloud のプレビューから開発を続ける",
             "blocks": [
               {
                 "kind": "p",
-                "text": "既存のプレビューを使う場合は `eye new` を省きます。コンソールの URL とアプリ ID を指定し、ブラウザーでログインを承認して新しいフォルダーに取り込みます。"
+                "text": "最初に Dayeye Cloud で空のアプリを試した場合は、ソースコードとデータスナップショットを手元に取得して開発を続けられます。コンソールの URL とアプリ ID を置き換えて実行してください："
               },
               {
                 "kind": "code",
                 "lang": "sh",
-                "text": "eye login <cloud-url>\neye pull <app-id> ./my-app\ncd my-app\neye dev"
-              },
-              {
-                "kind": "blockquote",
-                "text": "元のテンプレートのソースと現在の SQLite のスナップショットが含まれます。既存のアカウントでログインできます。スナップショットは Git に含めないでください。"
+                "text": "eye login <Cloud URL>\neye pull <アプリ ID> ./my-app\ncd my-app\neye dev"
               },
               {
                 "kind": "p",
-                "text": "変更を公開する手順は[設定とデプロイ](/ja/docs/deploy)をご覧ください。"
+                "text": "`eye login` を実行すると承認用リンクと確認コードが表示されるので、ブラウザーで承認してください。"
+              },
+              {
+                "kind": "blockquote",
+                "text": "`eye pull` は初期テンプレートのソースコードと Cloud 上の SQLite スナップショットを取得します。元の管理者アカウントでログインでき、スナップショットは Git にコミットしないでください。"
+              },
+              {
+                "kind": "p",
+                "text": "公開の準備ができたら、[設定とデプロイ](/ja/docs/deploy)に進んでください。"
               }
             ]
           }
@@ -237,40 +243,40 @@
       "order": 2,
       "en": {
         "title": "App Name & Logo",
-        "summary": "Set the name and logo on the sign-in screen and sidebar, then update the browser tab.",
+        "summary": "Replace the default Dayeye branding with your own product name, logo, and browser tab icon.",
         "sections": [
           {
-            "heading": "Set the name and logo",
+            "heading": "Let your Agent update it in one go",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Save your logo as `public/logo.svg`. Edit `config.toml` in the project root and commit both files. Use the path the browser requests, without the `public` prefix."
+                "text": "Tell your Agent what your app should be called, and either point it to an existing image or describe the minimal SVG logo you want:"
               },
               {
-                "kind": "code",
-                "lang": "toml",
-                "text": "app_name = \"<app name>\"\napp_logo = \"/logo.svg\""
-              },
-              {
-                "kind": "p",
-                "text": "Saving `config.toml` restarts the backend under `eye dev`. Both `eye deploy` and `eye build` embed these settings in the executable. Use `APP_NAME` or `APP_LOGO` to override a value at runtime for one environment."
+                "kind": "prompt",
+                "text": "Rename this Dayeye app to <app-name>. Create or install our logo at public/logo.svg based on <logo style or local image path>, add an adaptive light/dark browser tab icon at public/favicon.svg, and update app_name and app_logo in config.toml. Then open the sign-in screen and sidebar to verify both light and dark modes."
               }
             ]
           },
           {
-            "heading": "Match the tab icon",
+            "heading": "How branding is stored",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Use `public/favicon.svg` for a simplified icon. Keep its `prefers-color-scheme` rule so it stays visible on light and dark tabs."
+                "text": "Non-sensitive branding settings live in `config.toml` at your project root and are committed to Git:"
               },
               {
-                "kind": "prompt",
-                "text": "Set app_name to <app name> in config.toml. Use <logo style or image path> for public/logo.svg and set app_logo = \"/logo.svg\". Adapt public/favicon.svg for light and dark tabs. Check the title, sign-in screen and sidebar."
+                "kind": "code",
+                "lang": "toml",
+                "text": "app_name = \"<app-name>\"\napp_logo = \"/logo.svg\""
               },
               {
-                "kind": "p",
-                "text": "Rebuild or redeploy to include updated settings and SVG files."
+                "kind": "ul",
+                "items": [
+                  "`public/logo.svg` is used on the sign-in screen and sidebar (the URL path omits `public`). `app_logo` can also be a public image URL or a single-line SVG.",
+                  "`public/favicon.svg` is used as the browser tab icon; keep light/dark adaptation so it stays crisp on any tab bar.",
+                  "Saving `config.toml` applies automatically in local dev, and those defaults are embedded into your builds too. If you ever need an environment-specific override at runtime, `APP_NAME` and `APP_LOGO` take precedence."
+                ]
               }
             ]
           }
@@ -278,14 +284,27 @@
       },
       "zh": {
         "title": "更换应用名称与 Logo",
-        "summary": "修改登录页和侧边栏的名称与 Logo，并为浏览器标签页设置图标。",
+        "summary": "把默认的 Dayeye 标识换成你自己的产品名字、Logo 和浏览器标签页图标。",
         "sections": [
           {
-            "heading": "设置名称与 Logo",
+            "heading": "直接交给 Agent 改好",
             "blocks": [
               {
                 "kind": "p",
-                "text": "将 Logo 放在 `public/logo.svg`，编辑项目根目录下的 `config.toml`，并将两个文件一起提交到 Git。浏览器访问的路径不含 `public` 前缀。"
+                "text": "告诉 Agent 你想要的应用名称，再给它一张本地图片路径，或者直接描述你想让它画一个什么样的极简 SVG Logo："
+              },
+              {
+                "kind": "prompt",
+                "text": "请把这个 Dayeye 应用改名为 <应用名称>，按 <Logo 风格描述或本地图片路径> 做好应用 Logo（放到 public/logo.svg）和适配浅色、深色标签页的浏览器图标（public/favicon.svg），更新 config.toml 里的 app_name 和 app_logo。改完后打开登录页和侧边栏，帮我确认浅色和深色主题下的显示效果。"
+              }
+            ]
+          },
+          {
+            "heading": "背后的配置约定",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "Dayeye 把非敏感的品牌信息放在项目根目录的 `config.toml` 里，和代码一起提交到 Git："
               },
               {
                 "kind": "code",
@@ -293,25 +312,12 @@
                 "text": "app_name = \"<应用名称>\"\napp_logo = \"/logo.svg\""
               },
               {
-                "kind": "p",
-                "text": "保存 `config.toml` 后，`eye dev` 会自动重启后端。`eye deploy` 和 `eye build` 都会把这些设置嵌入可执行文件。如果只想在某个环境中更换名称或 Logo，可以用环境变量 `APP_NAME` 或 `APP_LOGO` 在运行时覆盖对应设置。"
-              }
-            ]
-          },
-          {
-            "heading": "调整标签页图标",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "把简化后的图标放在 `public/favicon.svg`。保留 `prefers-color-scheme` 规则，让图标在浅色和深色标签页上都清晰可见。"
-              },
-              {
-                "kind": "prompt",
-                "text": "请将 config.toml 中的 app_name 改为 <应用名称>，根据 <Logo 风格或图片路径> 制作 public/logo.svg，并设置 app_logo = \"/logo.svg\"。同步调整 public/favicon.svg，让它适配浅色和深色背景。检查标签页、登录页和侧边栏。"
-              },
-              {
-                "kind": "p",
-                "text": "修改设置或 SVG 文件后，重新构建或部署即可发布更改。"
+                "kind": "ul",
+                "items": [
+                  "`public/logo.svg` 用于登录页和侧边栏（访问路径不带 `public` 前缀）；`app_logo` 也可以填公开图片 URL 或单行 SVG。",
+                  "`public/favicon.svg` 用于浏览器标签页小图标，建议保留浅色/深色自动适配规则。",
+                  "保存 `config.toml` 后本地开发会自动生效；构建或发布时这些默认配置也会自动打进程序里。如果某个环境需要临时覆盖，可以用 `APP_NAME` 和 `APP_LOGO` 环境变量。"
+                ]
               }
             ]
           }
@@ -319,14 +325,27 @@
       },
       "ja": {
         "title": "アプリ名とロゴの変更",
-        "summary": "ログイン画面とサイドバーの表示名とロゴ、ブラウザーのタブに表示するアイコンを変更します。",
+        "summary": "デフォルトの Dayeye 表示を、自分のサービス名・ロゴ・タブアイコンに差し替えます。",
         "sections": [
           {
-            "heading": "名前とロゴを設定する",
+            "heading": "エージェントにまとめて変更してもらう",
             "blocks": [
               {
                 "kind": "p",
-                "text": "ロゴを `public/logo.svg` に置き、プロジェクト直下の `config.toml` を編集して、両方を Git にコミットします。ブラウザーから参照するパスには `public` を付けません。"
+                "text": "変更したいアプリ名と、使いたい画像のパスまたはロゴのイメージをそのまま伝えてください："
+              },
+              {
+                "kind": "prompt",
+                "text": "この Dayeye アプリの名前を <アプリ名> に変更してください。<ロゴのイメージまたはローカル画像パス> をもとに public/logo.svg と、ライト・ダーク両対応の public/favicon.svg を用意し、config.toml の app_name と app_logo を更新してください。変更後、ログイン画面とサイドバーを両テーマで確認してください。"
+              }
+            ]
+          },
+          {
+            "heading": "設定の仕組み",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "機密ではないブランド設定は、プロジェクト直下の `config.toml` に書いて Git で管理します："
               },
               {
                 "kind": "code",
@@ -334,25 +353,12 @@
                 "text": "app_name = \"<アプリ名>\"\napp_logo = \"/logo.svg\""
               },
               {
-                "kind": "p",
-                "text": "`config.toml` を保存すると、`eye dev` がバックエンドを再起動します。`eye deploy` と `eye build` はどちらも設定を実行ファイルに埋め込みます。特定の環境だけで表示を変えるには、環境変数 `APP_NAME` または `APP_LOGO` で実行時に上書きします。"
-              }
-            ]
-          },
-          {
-            "heading": "タブのアイコンを合わせる",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "`public/favicon.svg` には小さくても見分けやすい図柄を使います。明るいタブでも暗いタブでも見えるように、`prefers-color-scheme` の指定を残します。"
-              },
-              {
-                "kind": "prompt",
-                "text": "config.toml の app_name を <アプリ名> に変更してください。<ロゴのイメージまたは画像のパス> をもとに public/logo.svg を作り、app_logo = \"/logo.svg\" を設定してください。public/favicon.svg をライト・ダーク両方に対応させ、タブ、ログイン画面、サイドバーを確認してください。"
-              },
-              {
-                "kind": "p",
-                "text": "設定や SVG の変更を配布するには、再ビルドまたは再デプロイします。"
+                "kind": "ul",
+                "items": [
+                  "`public/logo.svg` はログイン画面とサイドバーに表示されます（URL には `public` を含めません）。`app_logo` には公開画像 URL や 1 行の SVG も指定できます。",
+                  "`public/favicon.svg` はブラウザーのタブアイコンです。ライト・ダーク両方のタブで見やすい配色にしておくと安心です。",
+                  "`config.toml` を保存するとローカル開発に自動反映され、ビルド時にも実行ファイルへ組み込まれます。特定の環境だけ上書きしたい場合は、実行時に `APP_NAME` と `APP_LOGO` 環境変数を使えます。"
+                ]
               }
             ]
           }
@@ -364,36 +370,40 @@
       "order": 3,
       "en": {
         "title": "Theme & Visual Style",
-        "summary": "Change shared colors in one file and check the result in both modes.",
+        "summary": "Pick a shadcn theme you like — or describe the look in plain words — and let your Agent apply it.",
         "sections": [
           {
-            "heading": "Choose a style",
+            "heading": "Pick a look you like first",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Browse [shadcn.io](https://shadcn.io/) or [tweakcn.com](https://tweakcn.com/), search for `shadcn theme <keyword>`, or describe the look you want in your own words."
-              }
-            ]
-          },
-          {
-            "heading": "Apply it to the project",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "Dayeye uses Tailwind CSS v4 and shadcn/ui tokens in `client/ui/theme.css`. Paste your reference below. Color pairs such as `--primary` and `--primary-foreground` control a button and its label together."
+                "text": "Dayeye is styled with Tailwind CSS v4 and shadcn/ui, with semantic color tokens in `client/ui/theme.css`. You don't need to write CSS yourself:"
               },
               {
-                "kind": "prompt",
-                "text": "Adapt <theme URL, CSS variables or description> to the existing light and dark tokens in client/ui/theme.css. Keep the components intact and check button labels, focus rings and selected sidebar items for contrast."
+                "kind": "ul",
+                "items": [
+                  "Browse [shadcn.io](https://shadcn.io/) or [tweakcn.com](https://tweakcn.com/) and copy the page URL, CSS variables, or install command for a theme you like.",
+                  "Or search Google / GitHub for `shadcn theme` plus a keyword, such as `shadcn theme linear`, `shadcn theme warm`, or `shadcn theme blue`.",
+                  "Or just describe the vibe in plain English (for example, \"crisp blue accent, subtle rounded corners, compact tables\")."
+                ]
               }
             ]
           },
           {
-            "heading": "Check both modes",
+            "heading": "Hand it to your Agent",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "Update this Dayeye app's theme using <paste theme URL, CSS variables, or a plain-language style description>. Make sure both light and dark modes have clean contrast, keep the existing components intact, and check both modes in the browser when done."
+              }
+            ]
+          },
+          {
+            "heading": "Check light and dark modes",
             "blocks": [
               {
                 "kind": "p",
-                "text": "In Settings, switch between Light and Dark. Try tabbing through a form and reading an error message in each mode. Choose System to follow your device again."
+                "text": "Open Settings inside your app and switch between Light, Dark, and System. If anything looks too faint or off-balance, take a screenshot and ask your Agent to adjust it."
               }
             ]
           }
@@ -401,36 +411,40 @@
       },
       "zh": {
         "title": "更换主题与配色风格",
-        "summary": "集中调整主题颜色，再检查浅色和深色模式下的显示效果。",
+        "summary": "找一套顺眼的 shadcn 主题，或者用大白话描述你想要的感觉，剩下的交给 Agent。",
         "sections": [
           {
-            "heading": "选一个喜欢的风格",
+            "heading": "先去挑一套喜欢的样式",
             "blocks": [
               {
                 "kind": "p",
-                "text": "逛逛 [shadcn.io](https://shadcn.io/) 或 [tweakcn.com](https://tweakcn.com/)，也可以搜索 `shadcn theme <关键词>`。没有合适的参考时，直接描述想要的效果就好。"
-              }
-            ]
-          },
-          {
-            "heading": "把参考交给 Agent",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "Dayeye 使用 Tailwind CSS v4 和 shadcn/ui。主题变量集中在 `client/ui/theme.css`，例如 `--primary` 和 `--primary-foreground` 分别控制主按钮的背景色和文字颜色。"
+                "text": "Dayeye 的界面基于 Tailwind CSS v4 和 shadcn/ui，全站配色、圆角和深浅模式都集中在 `client/ui/theme.css` 里。你不需要懂 CSS，直接挑喜欢的参考就行："
               },
               {
-                "kind": "prompt",
-                "text": "请参考 <主题链接、CSS 变量或风格描述>，调整 client/ui/theme.css 中的浅色和深色主题变量。保留现有组件，检查按钮文字、键盘焦点和侧边栏选中项的对比度。"
+                "kind": "ul",
+                "items": [
+                  "去 [shadcn.io](https://shadcn.io/) 或 [tweakcn.com](https://tweakcn.com/) 逛一逛，看到喜欢的配色直接复制页面链接、CSS 变量或安装命令。",
+                  "也可以在 Google 或 GitHub 搜索 `shadcn theme + 风格关键词`，比如 `shadcn theme linear`、`shadcn theme warm`、`shadcn theme blue`。",
+                  "不想找链接的话，直接用大白话告诉 Agent 想要的风格也行（比如「清爽的企业蓝主色、小圆角、表格紧凑一点」）。"
+                ]
               }
             ]
           },
           {
-            "heading": "检查两种模式",
+            "heading": "把参考发给 Agent",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "请参考 <贴入主题链接、CSS 变量，或直接描述想要的配色与圆角风格>，调整当前 Dayeye 应用的主题配色。同时照顾好浅色和深色模式的对比度，保持原有组件结构不变，改完后在浏览器里分别看看浅色和深色效果。"
+              }
+            ]
+          },
+          {
+            "heading": "切换深浅模式看一眼",
             "blocks": [
               {
                 "kind": "p",
-                "text": "在「设置」里分别切换到浅色和深色模式。用 Tab 键在表单里移动，看看焦点和错误提示是否清晰。检查完可以切回跟随系统。"
+                "text": "打开应用里的「设置」，在浅色、深色和跟随系统之间切着看看。觉得哪块颜色偏淡或不够顺眼，直接截张图发给 Agent 让它微调就行。"
               }
             ]
           }
@@ -438,36 +452,40 @@
       },
       "ja": {
         "title": "テーマと配色の変更",
-        "summary": "共通の配色を一か所で変更し、ライトモードとダークモードで見え方を確かめます。",
+        "summary": "気に入った shadcn テーマを選ぶか、言葉で雰囲気を伝えるだけでエージェントが配色を整えます。",
         "sections": [
           {
-            "heading": "好みのスタイルを選ぶ",
+            "heading": "まずは好みのスタイルを探す",
             "blocks": [
               {
                 "kind": "p",
-                "text": "[shadcn.io](https://shadcn.io/) や [tweakcn.com](https://tweakcn.com/) を見て回るか、`shadcn theme <キーワード>` で検索します。イメージを言葉で伝えるだけでも構いません。"
-              }
-            ]
-          },
-          {
-            "heading": "テーマを反映する",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "Dayeye は Tailwind CSS v4 と shadcn/ui を使っています。`client/ui/theme.css` にある `--primary` と `--primary-foreground` は、主ボタンの背景色と文字色を決めるトークンです。"
+                "text": "Dayeye は Tailwind CSS v4 と shadcn/ui を採用しており、色や角丸のトークンは `client/ui/theme.css` にまとまっています。CSS を書く必要はありません："
               },
               {
-                "kind": "prompt",
-                "text": "<テーマの URL、CSS 変数、または希望のイメージ> に合わせて、client/ui/theme.css のライト・ダーク両方のトークンを調整してください。既存のコンポーネントはそのまま使い、ボタンの文字、フォーカス枠、サイドバーの選択項目のコントラストを確認してください。"
+                "kind": "ul",
+                "items": [
+                  "[shadcn.io](https://shadcn.io/) や [tweakcn.com](https://tweakcn.com/) を見て、気に入ったテーマのページ URL・CSS 変数・インストールコマンドをコピーします。",
+                  "Google や GitHub で `shadcn theme linear`、`shadcn theme warm`、`shadcn theme blue` のようにキーワード検索するのも手軽です。",
+                  "リンクを探さず、「落ち着いた青アクセント、控えめな角丸、表はコンパクトに」と言葉で伝えるだけでも構いません。"
+                ]
               }
             ]
           },
           {
-            "heading": "両方のモードで確認する",
+            "heading": "エージェントに反映を頼む",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "<テーマの URL・CSS 変数・または希望する配色と雰囲気> を参考に、この Dayeye アプリのテーマ配色を調整してください。ライトモードとダークモードの両方でコントラストを保ち、既存のコンポーネント構成は崩さずに、変更後ブラウザーで両テーマを確認してください。"
+              }
+            ]
+          },
+          {
+            "heading": "ライトとダークを見比べる",
             "blocks": [
               {
                 "kind": "p",
-                "text": "設定でライトとダークを切り替えます。フォーム内を Tab キーで移動し、フォーカス枠やエラー表示が見えるか確かめます。端末の設定に合わせるには「システム」に戻します。"
+                "text": "アプリ内の「設定」からライト・ダーク・システム連動を切り替えて確認してください。見づらい箇所があれば、スクリーンショットをエージェントに見せて微調整を頼めます。"
               }
             ]
           }
@@ -479,45 +497,43 @@
       "order": 4,
       "en": {
         "title": "Languages & Default Locale",
-        "summary": "Choose a default language, add a translation or keep the entire app in one language.",
+        "summary": "Change the default language, lock your app to a single language, or add new locales.",
         "sections": [
           {
-            "heading": "Set a default or use one language",
+            "heading": "",
             "blocks": [
               {
                 "kind": "p",
-                "text": "The starter detects the browser language on first visit. It uses Simplified Chinese for Chinese locales and English otherwise. A choice on the sign-in screen or in Settings is saved in that browser."
-              },
-              {
-                "kind": "prompt",
-                "text": "Update client/preferences.tsx for <language> in <default or single-language> mode. For a default, keep saved choices. For one language, override old choices and hide both switchers. Test a fresh visit and a reload."
+                "text": "Dayeye ships with English and Simplified Chinese out of the box, auto-detects the browser language on first visit, and includes a language switcher on the sign-in page and in Settings."
               }
             ]
           },
           {
-            "heading": "Add a language",
+            "heading": "Change the default or keep a single language",
             "blocks": [
               {
-                "kind": "p",
-                "text": "Pick a locale code as well as a language so dates and numbers follow the right conventions."
+                "kind": "ul",
+                "items": [
+                  "**Set a default language**: first-time visitors see your chosen language, while still being able to switch later.",
+                  "**Single-language app**: ideal for an internal team tool — lock the app to one language and hide the language switchers so the UI stays clean."
+                ]
               },
               {
                 "kind": "prompt",
-                "text": "Add <language and locale code> alongside English and Simplified Chinese. Extend useLocale, browser detection, saved preferences and both switchers. Translate the screens, set the document language and test the fallback for missing text."
+                "text": "Update this Dayeye app to <set English as the default language / keep English only and hide all language switchers>. Verify both a fresh browser visit and a page refresh afterward."
               }
             ]
           },
           {
-            "heading": "Keep new pages translated",
+            "heading": "Add another language",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Ask your agent to use `useLocale` and `t` for every label, validation error, empty state and accessible name. The starter takes Chinese first, then English."
+                "text": "Need Japanese, Spanish, French, or German? Ask your Agent to add it across the app and follow the same pattern for every new page it builds later."
               },
               {
-                "kind": "code",
-                "lang": "tsx",
-                "text": "const { t } = useLocale()\nreturn <Button type=\"submit\">{t(\"保存\", \"Save\")}</Button>"
+                "kind": "prompt",
+                "text": "Add <target language, e.g. Japanese or Spanish> support alongside the existing languages in this Dayeye app. Translate the sign-in screen, navigation, settings, and existing pages, and make sure future pages stay localized too."
               }
             ]
           }
@@ -525,45 +541,43 @@
       },
       "zh": {
         "title": "多语言与默认语言",
-        "summary": "设置默认语言、固定使用一种语言，或为应用增加新的语言。",
+        "summary": "修改默认语言、改成单语言工具，或者给应用加上更多语种。",
         "sections": [
           {
-            "heading": "设置默认语言或只保留一种语言",
+            "heading": "",
             "blocks": [
               {
                 "kind": "p",
-                "text": "应用内置简体中文和英文。首次访问时，中文浏览器默认显示简体中文，其他浏览器显示英文。在登录页或「设置」中切换过语言后，浏览器会记住选择。"
-              },
-              {
-                "kind": "prompt",
-                "text": "请修改 client/preferences.tsx，把 <语言> 设为 <默认语言或唯一语言>。设为默认时保留用户之前的选择，设为唯一语言时忽略旧选择并隐藏两处语言切换入口。测试首次访问和刷新后的显示。"
+                "text": "Dayeye 开箱自带简体中文和英文，首次打开会自动按浏览器语言显示，登录页和「设置」里都带有语言切换入口。你可以按实际使用人群直接让 Agent 调整。"
               }
             ]
           },
           {
-            "heading": "增加一种语言",
+            "heading": "改默认语言，或只保留一种语言",
             "blocks": [
               {
-                "kind": "p",
-                "text": "同时提供语言和地区代码，方便 Agent 按当地习惯处理日期和数字。"
+                "kind": "ul",
+                "items": [
+                  "**改默认语言**：新用户第一次打开时默认显示你指定的语言，但依然可以手动切换。",
+                  "**只保留一种语言**：适合纯内部工具，直接固定成中文或英文，并把登录页和设置里的语言切换入口隐藏掉，界面更干净。"
+                ]
               },
               {
                 "kind": "prompt",
-                "text": "请在中英文之外增加 <语言和地区代码>，扩展 useLocale、浏览器语言识别、偏好保存和两处语言切换入口。翻译各个页面，更新网页的 lang 属性，并测试缺少翻译时的回退逻辑。"
+                "text": "请把这个 Dayeye 应用调整为：<把中文设为默认语言 / 只保留简体中文并隐藏所有语言切换入口>。改完后帮我在浏览器里验证首次访问和刷新后的显示效果。"
               }
             ]
           },
           {
-            "heading": "让新页面也支持多语言",
+            "heading": "新增其他语言",
             "blocks": [
               {
                 "kind": "p",
-                "text": "开发新页面时，让 Agent 用 `useLocale` 和 `t` 处理按钮文字、校验提示、空状态和无障碍标签。模板里的参数顺序是先中文、后英文。"
+                "text": "如果你的客户或团队需要日语、西班牙语、法语等其他语言，直接告诉 Agent 加上即可。以后让它开发新页面时，也会自动沿用这套多语言机制。"
               },
               {
-                "kind": "code",
-                "lang": "tsx",
-                "text": "const { t } = useLocale()\nreturn <Button type=\"submit\">{t(\"保存\", \"Save\")}</Button>"
+                "kind": "prompt",
+                "text": "请在中英文之外，为当前 Dayeye 应用新增 <目标语言，例如日语或西班牙语> 支持，补齐登录页、导航、设置和现有业务页面的翻译，并确保后续新增页面也能统一跟着切换。"
               }
             ]
           }
@@ -571,45 +585,43 @@
       },
       "ja": {
         "title": "多言語とデフォルト言語",
-        "summary": "初期表示の言語を選ぶほか、言語を一つに固定したり、翻訳を追加したりできます。",
+        "summary": "デフォルト言語の変更、単一言語への固定、新しい言語の追加を行います。",
         "sections": [
           {
-            "heading": "初期言語を選ぶ、または一つに固定する",
+            "heading": "",
             "blocks": [
               {
                 "kind": "p",
-                "text": "初回はブラウザーの言語が中国語なら簡体字中国語、それ以外なら英語で表示します。ログイン画面や設定で選んだ言語はブラウザーに保存されます。"
-              },
-              {
-                "kind": "prompt",
-                "text": "client/preferences.tsx を変更し、<言語> を <初期言語または固定言語> にしてください。初期言語なら保存済みの選択を優先し、固定なら以前の選択を無視して両方の切り替え欄を隠してください。初回と再読み込み後の表示を確認してください。"
+                "text": "Dayeye は初期状態で英語と簡体字中国語に対応しており、初回アクセス時にブラウザーの言語を自動判定します。ログイン画面と「設定」に言語切替メニューも用意されています。"
               }
             ]
           },
           {
-            "heading": "言語を追加する",
+            "heading": "デフォルト言語を変える、または 1 言語に固定する",
             "blocks": [
               {
-                "kind": "p",
-                "text": "日付や数値の表記も合わせられるように、言語名とロケールコードを伝えます。"
+                "kind": "ul",
+                "items": [
+                  "**デフォルト言語を変更**：初回表示だけ指定した言語にし、後からユーザーが切り替えられるようにします。",
+                  "**単一言語に固定**：社内ツールなどでは 1 言語だけ残し、ログイン画面と設定の切替 UI を非表示にするとすっきりします。"
+                ]
               },
               {
                 "kind": "prompt",
-                "text": "英語と簡体字中国語に加えて <言語名とロケールコード> に対応してください。useLocale、ブラウザーの言語判定、設定の保存、両方の切り替え欄を更新してください。各画面を翻訳し、文書の lang 属性と未翻訳時の表示を確認してください。"
+                "text": "この Dayeye アプリを <日本語をデフォルト言語にする / 日本語のみに固定して言語切替 UI を非表示にする> ように変更してください。初回アクセスと再読み込みの両方で表示を確認してください。"
               }
             ]
           },
           {
-            "heading": "新しいページも翻訳する",
+            "heading": "新しい言語を追加する",
             "blocks": [
               {
                 "kind": "p",
-                "text": "ボタン、入力エラー、データがないときの案内、読み上げ用ラベルにも `useLocale` と `t` を使うよう依頼します。テンプレートでは中国語、英語の順に渡します。"
+                "text": "日本語やスペイン語、フランス語などを追加したいときは、そのままエージェントに依頼してください。今後追加する画面も揃えて多言語対応してくれます。"
               },
               {
-                "kind": "code",
-                "lang": "tsx",
-                "text": "const { t } = useLocale()\nreturn <Button type=\"submit\">{t(\"保存\", \"Save\")}</Button>"
+                "kind": "prompt",
+                "text": "この Dayeye アプリに <追加したい言語（例：日本語・スペイン語）> を追加し、ログイン画面・ナビゲーション・設定・既存ページの文言を翻訳してください。今後追加するページも同じ仕組みで切り替えられるようにしてください。"
               }
             ]
           }
@@ -621,35 +633,39 @@
       "order": 5,
       "en": {
         "title": "Build Pages & Features",
-        "summary": "Plan one workflow, then choose components for the pages it needs.",
+        "summary": "Align on the workflow before your Agent writes code, and reuse ready-made shadcn/ui components.",
         "sections": [
           {
-            "heading": "Agree on the scope",
+            "heading": "Agree on the plan before coding",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Describe who does the work, what they record and who can see or change it."
+                "text": "The fastest way to get messy output from a Coding Agent is asking it to build ten pages at once without aligning on rules. Instead, describe the real workflow in plain language and ask your Agent to propose the pages, fields, and permissions first:"
               },
               {
                 "kind": "prompt",
-                "text": "I need <workflow and users>. Before writing code, propose the smallest set of pages, fields and permissions for each role. List open questions and wait for my approval."
+                "text": "I want to build <describe your workflow in plain words: who uses it, what they track, and who can view or edit what> in this Dayeye app. First propose the pages, data fields, and access rules, and ask me about anything unclear. Wait for my confirmation before writing code."
               },
               {
-                "kind": "p",
-                "text": "After review, start with one action from the screen through to the database. Check that the server rejects the same action from a user without permission."
+                "kind": "blockquote",
+                "text": "Build one working end-to-end flow at a time (database table, API, page, and permission checks), click through it in the browser, and then move on to the next feature."
               }
             ]
           },
           {
-            "heading": "Reuse a component",
+            "heading": "Reuse Dayeye blocks — or bring in any shadcn/ui component",
             "blocks": [
               {
                 "kind": "p",
-                "text": "The [Dayeye gallery](https://dayeye.dev/ui) is still small. Preview a block and copy its link or install command. You can also pick a shadcn/ui component from [ui.shadcn.com](https://ui.shadcn.com/), [shadcn.io](https://shadcn.io/), [21st.dev](https://21st.dev/) or [originui.com](https://originui.com/)."
+                "text": "[Dayeye UI](https://dayeye.dev/ui) collects real business blocks extracted from our own apps (app shell, data table, log viewer, environment editor, and more). You can preview desktop, tablet, and mobile widths and copy either the Agent prompt or CLI command right from the card."
+              },
+              {
+                "kind": "p",
+                "text": "Our own library is still small and growing steadily. Because Dayeye uses standard Tailwind CSS v4 and shadcn/ui, **you are never limited to our blocks** — browse [ui.shadcn.com](https://ui.shadcn.com/), [shadcn.io](https://shadcn.io/), [21st.dev](https://21st.dev/), or [originui.com](https://originui.com/), or search `shadcn <component>` (kanban, calendar, chart, stepper), and paste the link or command to your Agent:"
               },
               {
                 "kind": "prompt",
-                "text": "Review <component URL or install command> and adapt it for <page and action>. Reuse the project’s Base UI controls, theme and translations. Connect the real data and test permissions, empty states and mobile layout."
+                "text": "Review <paste component URL or install command> and integrate it into <target page or feature> in this Dayeye app. Match our existing theme, light/dark modes, and translations, wire it to real data, and check both desktop and mobile layouts."
               }
             ]
           }
@@ -657,71 +673,79 @@
       },
       "zh": {
         "title": "开发页面、功能与数据",
-        "summary": "先梳理一项业务流程，再为需要的页面选组件。",
+        "summary": "先把业务讲清楚再让 Agent 动手，遇到复杂界面直接复用现成组件。",
         "sections": [
           {
-            "heading": "先确认需求",
+            "heading": "先对齐方案，再写代码",
             "blocks": [
               {
                 "kind": "p",
-                "text": "说清楚谁来操作、要记录什么，以及哪些人可以查看或修改这些数据。"
+                "text": "小白用 Agent 做系统最容易踩的坑，是一上来就让它埋头写一堆页面，写完才发现字段和权限全猜错了。更好的节奏是先把你每天要办的事用大白话讲一遍，让 Agent 先出清单、你点头后再动工："
               },
               {
                 "kind": "prompt",
-                "text": "我的需求是 <业务流程和使用者>。请先列出完成这项工作必需的页面、字段和各角色的权限，标明还有哪些问题需要确认。等我确认后再写代码。"
+                "text": "我想在这个 Dayeye 应用里做 <用大白话描述你的业务场景，谁来用、要记录什么、谁能看和改>。请先列出需要哪些页面、数据字段和权限规则，有拿不准的地方先问我，等我确认方案后再开始写代码。"
               },
               {
-                "kind": "p",
-                "text": "确认方案后，先做通一个从页面操作到数据保存的完整流程。再换一个没有权限的账号，检查服务端能否拒绝同样的操作。"
+                "kind": "blockquote",
+                "text": "每次让 Agent 先做通一条完整的核心流程（建表、接口、页面、权限校验），在浏览器里亲自点一遍没问题，再接着加下一个功能，代码会一直保持很干净。"
               }
             ]
           },
           {
-            "heading": "复用合适的组件",
+            "heading": "复用现成组件，也随时从网上找组件",
             "blocks": [
               {
                 "kind": "p",
-                "text": "[Dayeye 组件库](https://dayeye.dev/ui)目前收录的区块还不多。可以先预览，再复制链接或安装命令。也可以去 [ui.shadcn.com](https://ui.shadcn.com/)、[shadcn.io](https://shadcn.io/)、[21st.dev](https://21st.dev/) 或 [originui.com](https://originui.com/) 挑选 shadcn/ui 组件。"
+                "text": "[Dayeye 组件库](https://dayeye.dev/ui) 里收录了我们自己在真实应用中沉淀下来的业务组件（如侧边栏壳子、数据表、日志查看器、环境变量编辑器等）。打开页面可以切换桌面、平板、手机预览，点底部的 Agent 或 CLI 复制按钮就能直接交给 Agent。"
+              },
+              {
+                "kind": "p",
+                "text": "目前 Dayeye 自己的组件库还比较小，正在陆续补充。但因为底层用的是标准的 Tailwind CSS v4 和 shadcn/ui，**你完全不局限于我们这几个组件**——可以随时去 [ui.shadcn.com](https://ui.shadcn.com/)、[shadcn.io](https://shadcn.io/)、[21st.dev](https://21st.dev/)、[originui.com](https://originui.com/) 逛一逛，或者直接搜索 `shadcn + 你想要的组件`（比如看板、日历、图表、步骤条），把页面链接或安装命令贴给 Agent 即可："
               },
               {
                 "kind": "prompt",
-                "text": "请先检查 <组件链接或安装命令>，再把组件用在 <页面和操作> 上。复用项目中的 Base UI 控件、主题和翻译，接入真实数据，测试权限、空状态和手机布局。"
+                "text": "请参考 <贴入组件页面链接或安装命令>，把它接入到当前应用的 <目标页面或功能> 里。保持和现有主题配色、深浅模式以及多语言一致，接上真实数据，改完后检查桌面和手机端显示效果。"
               }
             ]
           }
         ]
       },
       "ja": {
-        "title": "ページ・機能・データを作る",
-        "summary": "一つの業務の流れを整理し、必要な画面に合うコンポーネントを選びます。",
+        "title": "ページと機能を作る",
+        "summary": "まず業務の流れを揃えてから実装を頼み、UI は既製コンポーネントを活用します。",
         "sections": [
           {
-            "heading": "実装する範囲を決める",
+            "heading": "コードを書く前に方針を揃える",
             "blocks": [
               {
                 "kind": "p",
-                "text": "誰が何を記録し、誰に閲覧や変更を許可するかを伝えます。"
+                "text": "いきなり大量の画面を作らせると、項目や権限の認識がズレやすくなります。まずは普段の業務を自然な言葉で説明し、エージェントに画面・データ項目・権限案を出してもらってから進めましょう："
               },
               {
                 "kind": "prompt",
-                "text": "<業務の流れと利用者> に必要な最小限の画面、入力項目、役割ごとの権限を提案してください。不明点をまとめ、私が確認するまでコードは書かないでください。"
+                "text": "この Dayeye アプリに <誰が使い、何を記録し、誰が閲覧・編集できるかという業務の流れ> を作りたいです。まず必要なページ、データ項目、権限ルールを提案し、確認が必要な点があれば質問してください。私が承認してから実装を始めてください。"
               },
               {
-                "kind": "p",
-                "text": "合意したら、まず一つの操作を画面からデータ保存まで実装します。権限のない利用者が同じ操作をすると、サーバーが拒否することも確かめます。"
+                "kind": "blockquote",
+                "text": "1 つの流れ（テーブル・API・画面・権限チェック）ごとに動かして確認しながら進めると、コードがずっと見通しよく保てます。"
               }
             ]
           },
           {
-            "heading": "コンポーネントを再利用する",
+            "heading": "既存の業務ブロックと shadcn/ui エコシステムを活用する",
             "blocks": [
               {
                 "kind": "p",
-                "text": "[Dayeye のギャラリー](https://dayeye.dev/ui)はまだ小規模です。ブロックをプレビューし、URL かインストールコマンドをコピーします。[ui.shadcn.com](https://ui.shadcn.com/)、[shadcn.io](https://shadcn.io/)、[21st.dev](https://21st.dev/)、[originui.com](https://originui.com/) でも shadcn/ui のコンポーネントを探せます。"
+                "text": "[Dayeye UI](https://dayeye.dev/ui) では、実際のアプリから切り出した業務向けブロック（アプリシェル、データテーブル、ログビューアー、環境変数エディターなど）を PC・タブレット・スマホ幅でプレビューでき、Agent 用プロンプトや CLI コマンドをワンクリックでコピーできます。"
+              },
+              {
+                "kind": "p",
+                "text": "Dayeye 自身のブロックはまだ少数で順次追加中ですが、土台は標準の Tailwind CSS v4 と shadcn/ui なので**ここに限る必要はありません**。[ui.shadcn.com](https://ui.shadcn.com/)、[shadcn.io](https://shadcn.io/)、[21st.dev](https://21st.dev/)、[originui.com](https://originui.com/) を探したり、`shadcn <欲しいコンポーネント>` で検索して、リンクやインストールコマンドをそのままエージェントへ渡せます："
               },
               {
                 "kind": "prompt",
-                "text": "<コンポーネントの URL またはインストールコマンド> の内容を確認し、<画面と操作> に組み込んでください。既存の Base UI 部品、テーマ、翻訳を使い、実データに接続してください。権限、データが空のときの表示、スマートフォンでのレイアウトを確認してください。"
+                "text": "<コンポーネントの URL またはインストールコマンド> を確認して、この Dayeye アプリの <対象ページ・機能> に組み込んでください。現在のテーマ配色・ライト/ダーク対応・多言語に合わせ、実データをつないで PC とスマホの両方で表示を確認してください。"
               }
             ]
           }
@@ -732,52 +756,64 @@
       "slug": "auth",
       "order": 6,
       "en": {
-        "title": "Sign-In, SSO & Security",
-        "summary": "Choose who can register and how users prove their identity.",
+        "title": "Sign-In & Account Security",
+        "summary": "Control who can sign up, wire official SSO or 2FA packages on demand, or add your own provider.",
         "sections": [
           {
-            "heading": "Control registration",
+            "heading": "Sign-up controls and email verification",
             "blocks": [
               {
                 "kind": "p",
-                "text": "The starter includes first administrator setup and password sign-in. When adding registration, connect the server to the built-in `auth.Policy` in Dayeye Core. Setting variables alone won’t create a registration page."
+                "text": "The starter includes initial administrator setup and email/password sign-in. Tell your Agent how accounts should be controlled:"
               },
               {
                 "kind": "ul",
                 "items": [
-                  "`ALLOW_SIGNUP` controls whether users can register themselves.",
-                  "`REQUIRE_EMAIL_VERIFICATION` requires a verified address for protected actions."
+                  "`ALLOW_SIGNUP`: allow open self-registration, or keep it off for invite-only internal tools.",
+                  "`REQUIRE_EMAIL_VERIFICATION`: require users to verify their email before using protected features."
                 ]
               }
             ]
           },
           {
-            "heading": "Use official packages",
+            "heading": "Add official packages on demand",
             "blocks": [
+              {
+                "kind": "p",
+                "text": "Dayeye keeps optional auth and security modules out of the blank starter until you actually need them:"
+              },
               {
                 "kind": "ul",
                 "items": [
-                  "`packages/sso` supports GitHub, Google and OpenID Connect (OIDC).",
-                  "`packages/mail` delivers messages. `packages/verify` generates single-use links and codes.",
-                  "`packages/mfa/totp` supports authenticator apps."
+                  "`packages/sso`: GitHub, Google, and standard OIDC providers (Auth0, Okta, Keycloak, Authing, etc.).",
+                  "`packages/mail` + `packages/verify`: email delivery via SMTP or Resend, plus expiring verification links and numeric OTP codes.",
+                  "`packages/mfa/totp`: authenticator-app two-factor authentication (2FA) with backup recovery codes."
                 ]
               },
               {
                 "kind": "prompt",
-                "text": "Add <sign-in or verification method> using only the necessary Dayeye packages. Apply <registration and email verification rules> on the server. Keep administrator access working and test successful and rejected attempts."
+                "text": "Use Dayeye's official packages to add <e.g. Google sign-in / GitHub sign-in / email verification / authenticator 2FA> to this app, with sign-up set to <invite-only / open registration>. Tell me which environment variables I need to configure, and keep all secrets out of code."
               }
             ]
           },
           {
-            "heading": "Add another provider",
+            "heading": "Need a login provider that isn't built in yet?",
             "blocks": [
               {
                 "kind": "p",
-                "text": "For Feishu/Lark, WeCom, DingTalk, SMS OTP or passkeys, build the integration in your repository or request it in [GitHub Issues](https://github.com/2013xile/dayeye/issues). To share it, contribute a module under `dayeye/packages/` via a pull request."
+                "text": "If you need Feishu/Lark, WeCom, DingTalk, WeChat, SMS OTP, or Passkey, you have three clean paths:"
+              },
+              {
+                "kind": "ol",
+                "items": [
+                  "**Ask your Agent to build it directly in your app**: you own 100% of the source code.",
+                  "**Request it**: open a feature request in [GitHub Issues](https://github.com/2013xile/dayeye/issues).",
+                  "**Contribute it back**: ask your Agent to organize the reusable logic under `dayeye/packages/` conventions and open a Pull Request."
+                ]
               },
               {
                 "kind": "prompt",
-                "text": "Implement <provider or sign-in method> in this repository using its official documentation. List the required configuration keys, keep secrets on the server and test account linking, cancellation and replay attempts."
+                "text": "Follow the official documentation for <provider, e.g. Feishu / DingTalk / Passkey> and add it as a sign-in option in this Dayeye app. List the callback URL and environment variables I need to set, and keep secrets strictly in environment variables. Keep the integration modular in case we want to contribute it back to Dayeye."
               }
             ]
           }
@@ -785,51 +821,63 @@
       },
       "zh": {
         "title": "接入登录方式与账号安全",
-        "summary": "决定谁能注册，再选择登录和身份验证方式。",
+        "summary": "控制谁能注册、按需接入官方登录与安全模块，或让 Agent 补上团队常用的登录方式。",
         "sections": [
           {
-            "heading": "控制注册和邮箱验证",
+            "heading": "注册控制与邮箱验证",
             "blocks": [
               {
                 "kind": "p",
-                "text": "模板提供首个管理员设置和密码登录。添加注册功能时，让 Agent 在服务端接入 Dayeye Core 内置的 `auth.Policy`。只设置变量不会自动生成注册页面。"
+                "text": "应用默认自带初始管理员创建和邮箱密码登录。你可以按团队需要决定是否开放自主注册，或开启邮箱验证："
               },
               {
                 "kind": "ul",
                 "items": [
-                  "`ALLOW_SIGNUP` 控制是否允许用户自行注册。",
-                  "`REQUIRE_EMAIL_VERIFICATION` 控制执行受保护的操作前是否必须验证邮箱。"
+                  "`ALLOW_SIGNUP`：控制是否允许新用户自行注册（纯内部工具通常保持关闭，由管理员邀请或创建账号）。",
+                  "`REQUIRE_EMAIL_VERIFICATION`：控制用户是否需要先验证邮箱。"
                 ]
               }
             ]
           },
           {
-            "heading": "按需接入官方包",
+            "heading": "按需接入官方扩展包",
             "blocks": [
+              {
+                "kind": "p",
+                "text": "Dayeye 把常用的认证与安全能力做成了按需引入的官方模块，空白项目默认不塞这些负担，需要哪块直接让 Agent 接上就行："
+              },
               {
                 "kind": "ul",
                 "items": [
-                  "`packages/sso` 支持 GitHub、Google 和 OpenID Connect（OIDC）。",
-                  "`packages/mail` 负责发邮件，`packages/verify` 生成一次性链接和验证码。",
-                  "`packages/mfa/totp` 支持身份验证器应用生成的动态口令。"
+                  "`packages/sso`：GitHub、Google 以及标准 OIDC 单点登录（如 Auth0、Okta、Keycloak、Authing 等）。",
+                  "`packages/mail` + `packages/verify`：通过 SMTP 或 Resend 发邮件，以及有时效的邮箱验证链接和数字验证码。",
+                  "`packages/mfa/totp`：基于身份验证器 App 的双重验证（2FA）和备用恢复码。"
                 ]
               },
               {
                 "kind": "prompt",
-                "text": "请按需使用 Dayeye 官方包接入 <登录或验证方式>，在服务端执行 <注册和邮箱验证规则>。保留管理员登录入口，测试允许和拒绝两种情况。"
+                "text": "请使用 Dayeye 官方扩展包，为当前应用接入 <例如 Google 登录 / GitHub 登录 / 邮箱验证 / 身份验证器 2FA>，并把注册策略设为 <仅管理员邀请 / 开放注册>。告诉我需要配置哪些环境变量，不要把密钥写进代码。"
               }
             ]
           },
           {
-            "heading": "接入其他登录方式",
+            "heading": "需要的登录方式还没内置？",
             "blocks": [
               {
                 "kind": "p",
-                "text": "需要飞书（Feishu/Lark）、企业微信（WeCom）、钉钉（DingTalk）、短信验证码（SMS OTP）或通行密钥（Passkey）时，可以让 Agent 在自己的仓库里实现，也可以去 [GitHub Issues](https://github.com/2013xile/dayeye/issues) 提需求。想把实现分享给其他项目，可以整理成独立模块，向 `dayeye/packages/` 提交 PR。"
+                "text": "如果你需要飞书（Lark）、企业微信、钉钉、微信扫码、短信验证码或 Passkey，有三种方式都可以走通："
+              },
+              {
+                "kind": "ol",
+                "items": [
+                  "**直接让 Agent 在你的项目里实现**：完整源码 100% 归你所有，不受框架限制。",
+                  "**给我们提需求**：欢迎到 [GitHub Issues](https://github.com/2013xile/dayeye/issues) 告诉我们你的使用场景。",
+                  "**让 Agent 整理成模块提 PR 贡献回来**：如果你愿意分享给社区，可以让 Agent 按 `dayeye/packages/` 的结构抽离干净并提交 Pull Request。"
+                ]
               },
               {
                 "kind": "prompt",
-                "text": "请参考官方文档，在当前仓库实现 <登录服务或方式>。列出需要配置的键名，密钥只在服务端读取。测试账号绑定、取消登录和重复提交同一凭证的情况。"
+                "text": "请参考 <飞书 / 钉钉 / 企业微信 / Passkey 等> 官方文档，在当前 Dayeye 应用里接入这种登录方式。把需要填写的回调地址和环境变量列给我，密钥只保存在环境变量中。如果实现比较通用，请保持模块独立，方便后续整理成 PR 贡献给 Dayeye。"
               }
             ]
           }
@@ -837,51 +885,63 @@
       },
       "ja": {
         "title": "ログイン方式とセキュリティ",
-        "summary": "登録を許可する範囲を決め、ログインと本人確認の方法を選びます。",
+        "summary": "登録制御の設定や公式 SSO・2FA パッケージの追加、独自ログイン方式の組み込み方です。",
         "sections": [
           {
-            "heading": "登録とメール認証を制御する",
+            "heading": "ユーザー登録とメール確認の制御",
             "blocks": [
               {
                 "kind": "p",
-                "text": "テンプレートには初回の管理者登録とパスワードログインが用意されています。ユーザー登録を追加するときは、サーバー側で Dayeye Core 標準の `auth.Policy` を使います。変数を設定するだけでは登録画面は追加されません。"
+                "text": "スターターには初期管理者作成とメール＋パスワードログインが入っています。運用方針に合わせてエージェントに伝えてください："
               },
               {
                 "kind": "ul",
                 "items": [
-                  "`ALLOW_SIGNUP` でユーザー自身による登録を許可するかどうかを決めます。",
-                  "`REQUIRE_EMAIL_VERIFICATION` で保護された操作の前にメール認証を求めるかどうかを決めます。"
+                  "`ALLOW_SIGNUP`：誰でも新規登録できるか、招待制・管理者作成のみにするかを切り替えます。",
+                  "`REQUIRE_EMAIL_VERIFICATION`：保護された機能を使う前にメール確認を必須にするかを切り替えます。"
                 ]
               }
             ]
           },
           {
-            "heading": "公式パッケージを選ぶ",
+            "heading": "公式パッケージを必要な分だけ追加する",
             "blocks": [
+              {
+                "kind": "p",
+                "text": "Dayeye は認証・セキュリティ機能をオプションの公式パッケージに分けているため、必要なものだけを後から組み込めます："
+              },
               {
                 "kind": "ul",
                 "items": [
-                  "`packages/sso` は GitHub、Google、OpenID Connect（OIDC）に対応します。",
-                  "`packages/mail` はメールを送信し、`packages/verify` は一度限りのリンクや確認コードを発行します。",
-                  "`packages/mfa/totp` で認証アプリのワンタイムパスワードを利用できます。"
+                  "`packages/sso`：GitHub、Google、標準 OIDC（Auth0、Okta、Keycloak、Authing など）。",
+                  "`packages/mail` + `packages/verify`：SMTP / Resend によるメール送信と、有効期限付きの確認リンク・ワンタイムコード。",
+                  "`packages/mfa/totp`：認証アプリによる二要素認証（2FA）とバックアップ用リカバリーコード。"
                 ]
               },
               {
                 "kind": "prompt",
-                "text": "必要な Dayeye 公式パッケージだけを使って <ログインまたは認証方式> を追加し、サーバー側で <登録とメール認証のルール> を適用してください。管理者のログイン手段を残し、許可と拒否の両方をテストしてください。"
+                "text": "Dayeye 公式パッケージを使って、このアプリに <例：Google ログイン / GitHub ログイン / メール確認 / 認証アプリ 2FA> を追加してください。新規登録は <招待制 / 公開登録> にします。必要な環境変数の一覧を教えてもらい、シークレットはコードに書かないでください。"
               }
             ]
           },
           {
-            "heading": "ほかの認証方式を追加する",
+            "heading": "使いたいログイン方式がまだない場合",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Feishu/Lark、WeCom、DingTalk、SMS OTP、パスキー（Passkey）は自分のリポジトリで実装するか、[GitHub Issues](https://github.com/2013xile/dayeye/issues) で要望を出せます。ほかのアプリでも使える形にまとめたら、`dayeye/packages/` にプルリクエストを送れます。"
+                "text": "Feishu/Lark、WeCom、DingTalk、SMS OTP、Passkey などが必要な場合も、3 つの進め方があります："
+              },
+              {
+                "kind": "ol",
+                "items": [
+                  "**エージェントにアプリ内へ直接実装してもらう**：ソースコードは 100% あなたのものなので自由に拡張できます。",
+                  "**要望を出す**：[GitHub Issues](https://github.com/2013xile/dayeye/issues) でユースケースを共有してください。",
+                  "**モジュール化して PR で貢献する**：汎用的に使える実装なら、`dayeye/packages/` の構成に沿ってエージェントに整理してもらい Pull Request を送れます。"
+                ]
               },
               {
                 "kind": "prompt",
-                "text": "公式ドキュメントを参照し、このリポジトリに <サービス名またはログイン方式> を実装してください。必要な設定キーを列挙し、秘密情報はサーバーだけで読み取ってください。アカウント連携、キャンセル、同じ認証情報の再送をテストしてください。"
+                "text": "<Feishu / DingTalk / Passkey など> の公式ドキュメントを参照して、この Dayeye アプリにログイン方式を追加してください。必要なコールバック URL と環境変数名を教えてもらい、シークレットは環境変数のみで管理してください。再利用しやすいよう独立した構成にしてください。"
               }
             ]
           }
@@ -893,89 +953,95 @@
       "order": 7,
       "en": {
         "title": "Databases & Extensions",
-        "summary": "Choose a database, record changes and connect external services.",
+        "summary": "Start zero-config with SQLite, move to PostgreSQL or MySQL anytime, or wire audit logs, mail, and AI APIs.",
         "sections": [
           {
-            "heading": "Keep SQLite or switch databases",
+            "heading": "Start with SQLite, move to PostgreSQL or MySQL anytime",
             "blocks": [
               {
                 "kind": "p",
-                "text": "SQLite works out of the box and stores records in `data/app.sqlite`. For PostgreSQL or MySQL, add the matching driver in `server/database.go`, rebuild and set `DATABASE_URL` in `.env`. Changing the URL leaves existing records in SQLite."
+                "text": "Dayeye starts with SQLite (`data/app.sqlite`) so you can run with zero setup. For most internal tools and small-to-medium team apps, SQLite is fast, simple, and plenty."
+              },
+              {
+                "kind": "p",
+                "text": "When you need a managed database, shared instances, or an existing enterprise database, ask your Agent to switch to PostgreSQL or MySQL via `DATABASE_URL`:"
               },
               {
                 "kind": "prompt",
-                "text": "Prepare a switch to <PostgreSQL or MySQL> using an empty test database. Add the driver and verify migrations with DATABASE_URL. Show me how to back up, transfer and compare records before changing the original database."
+                "text": "Configure this Dayeye app to support <PostgreSQL or MySQL> via DATABASE_URL. Show me a safe plan to verify the connection and migrate any existing data before touching our current database."
               }
             ]
           },
           {
-            "heading": "Record changes and send email",
+            "heading": "Audit logs, email, and external APIs / LLMs",
             "blocks": [
               {
-                "kind": "p",
-                "text": "Use the official `packages/audit` to record who changed a record in the same transaction. Send notifications with `packages/mail` after the transaction succeeds."
+                "kind": "ul",
+                "items": [
+                  "**Audit logs & email**: ask your Agent to wire official `packages/audit` (track who changed what and when) and `packages/mail` (transactional notifications).",
+                  "**External APIs or LLMs**: keep keys like `OPENAI_API_KEY` in `.env` and call them strictly from the backend — never paste secrets into chat or frontend code."
+                ]
+              },
+              {
+                "kind": "prompt",
+                "text": "Integrate <external API or LLM and what it should do> into the backend of this Dayeye app. Read the key from <ENV_VAR_NAME> without hardcoding secrets, wire the UI and error states cleanly, and verify the end-to-end flow."
               }
             ]
           },
           {
-            "heading": "Connect an API or language model",
+            "heading": "Need something else?",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Keep credentials such as `LLM_API_KEY` in an untracked `.env` file. Read them only on the server and keep them out of chat, browser code and logs."
-              },
-              {
-                "kind": "prompt",
-                "text": "Connect <API or model> to <action> on the server. Read the key from <variable name>, send only the required fields and set a timeout. Test success, errors and timeouts with mock responses."
-              },
-              {
-                "kind": "p",
-                "text": "For other capabilities, ask your agent to implement the first use case locally, open a [GitHub Issue](https://github.com/2013xile/dayeye/issues) or submit a reusable package with tests in a pull request."
+                "text": "Whether it's file uploads, granular RBAC, scheduled jobs, approval flows, or webhooks, ask your Agent to build it right in your repo — or open a request in [GitHub Issues](https://github.com/2013xile/dayeye/issues) or submit a PR for a reusable package."
               }
             ]
           }
         ]
       },
       "zh": {
-        "title": "连接数据库与更多能力",
-        "summary": "选择数据库，记录操作历史，或接入外部服务。",
+        "title": "数据库与更多能力",
+        "summary": "默认 SQLite 零配置起步，需要时随时换 PostgreSQL/MySQL，或接入审计、邮件与大模型。",
         "sections": [
           {
-            "heading": "使用 SQLite 或切换数据库",
+            "heading": "从 SQLite 切换到 PostgreSQL 或 MySQL",
             "blocks": [
               {
                 "kind": "p",
-                "text": "默认使用 SQLite，数据保存在 `data/app.sqlite`。切换到 PostgreSQL 或 MySQL 时，需要在 `server/database.go` 中引入对应驱动，重新构建，并在 `.env` 里设置 `DATABASE_URL`。修改连接地址不会搬迁原有数据。"
+                "text": "Dayeye 默认使用 SQLite，数据存在本地 `data/app.sqlite` 里，不用装任何数据库服务就能跑起来，对于大多数内部工具和中小团队应用已经完全够用。"
+              },
+              {
+                "kind": "p",
+                "text": "如果你后面需要托管数据库、多实例共享或对接公司现有的 PostgreSQL / MySQL，直接让 Agent 切换驱动并通过 `DATABASE_URL` 连接即可："
               },
               {
                 "kind": "prompt",
-                "text": "请用空的测试库验证切换到 <PostgreSQL 或 MySQL> 的步骤。接入驱动，通过 DATABASE_URL 连接并验证表结构迁移。先给我备份、迁移和核对记录的方案，暂时不要改动原库。"
+                "text": "请帮我把当前 Dayeye 应用的数据库配置成支持 <PostgreSQL 或 MySQL>，通过 DATABASE_URL 连接，并给我一份安全的切换和旧数据迁移步骤，在我确认前不要改动现有数据。"
               }
             ]
           },
           {
-            "heading": "记录操作和发送邮件",
+            "heading": "审计日志、邮件与外部大模型 / API",
             "blocks": [
               {
-                "kind": "p",
-                "text": "用官方的 `packages/audit` 在同一笔事务中记录谁修改了哪些数据。事务提交成功后，再用 `packages/mail` 发送通知。"
+                "kind": "ul",
+                "items": [
+                  "**审计日志与邮件通知**：可以直接让 Agent 引入官方的 `packages/audit`（记录谁在什么时候改了哪些数据）和 `packages/mail`（发送业务通知邮件）。",
+                  "**接入外部 API 或大模型**：把 `OPENAI_API_KEY` 等密钥放在本地 `.env` 里，只在后端调用，不要把密钥贴进对话或暴露到前端代码里。"
+                ]
+              },
+              {
+                "kind": "prompt",
+                "text": "请在当前应用的后端接入 <外部 API 或大模型，以及要实现的功能>，从 <环境变量名> 读取密钥，不要硬编码在代码里。把界面入口和错误提示一起做好，并帮我验证整个流程。"
               }
             ]
           },
           {
-            "heading": "接入外部 API 或大模型",
+            "heading": "还缺其他能力？",
             "blocks": [
               {
                 "kind": "p",
-                "text": "把 `LLM_API_KEY` 等密钥放在不提交到 Git 的 `.env` 文件中，仅由服务端读取。不要把密钥贴进对话、前端代码或日志。"
-              },
-              {
-                "kind": "prompt",
-                "text": "请在服务端为 <业务操作> 接入 <API 或模型>。从 <环境变量名> 读取密钥，只发送必要字段，并设置超时。用模拟响应测试成功、报错和超时三种情况。"
-              },
-              {
-                "kind": "p",
-                "text": "还缺其他能力时，可以让 Agent 先在本地实现，也可以去 [GitHub Issues](https://github.com/2013xile/dayeye/issues) 提需求，或把可复用的代码和测试整理成独立包，提交 PR。"
+                "text": "比如文件上传、角色权限细化、定时任务、审批流或 Webhook，你随时可以让 Agent 直接在你的代码库里开发；也欢迎去 [GitHub Issues](https://github.com/2013xile/dayeye/issues) 提需求，或把通用模块提 PR 贡献给社区。"
               }
             ]
           }
@@ -983,44 +1049,47 @@
       },
       "ja": {
         "title": "データベースと拡張機能",
-        "summary": "データベースを選び、変更履歴の記録や外部サービスとの連携を追加します。",
+        "summary": "まずはゼロ設定の SQLite で始め、必要に応じて PostgreSQL/MySQL や監査ログ・外部 API をつなぎます。",
         "sections": [
           {
-            "heading": "SQLite を使うか、別のデータベースに切り替える",
+            "heading": "SQLite で始め、必要になったら PostgreSQL や MySQL へ",
             "blocks": [
               {
                 "kind": "p",
-                "text": "標準の SQLite は `data/app.sqlite` にデータを保存します。PostgreSQL または MySQL を使うには、`server/database.go` に対応するドライバーを追加し、再ビルドして `.env` に `DATABASE_URL` を設定します。接続先を変えても既存データは移りません。"
+                "text": "Dayeye は初期状態で SQLite（`data/app.sqlite`）を使うため、データベースのセットアップ不要ですぐ動きます。多くの社内ツールや中小規模の業務アプリなら、そのまま十分快適です。"
+              },
+              {
+                "kind": "p",
+                "text": "マネージド DB や既存の本番データベースにつなぎたくなったら、`DATABASE_URL` で PostgreSQL や MySQL へ切り替えられます："
               },
               {
                 "kind": "prompt",
-                "text": "空のテスト用データベースで <PostgreSQL または MySQL> への切り替えを試してください。ドライバーを追加し、DATABASE_URL で接続してマイグレーションを確認してください。元のデータには触れず、バックアップ、移行、照合の手順を示してください。"
+                "text": "この Dayeye アプリで <PostgreSQL または MySQL> を DATABASE_URL 経由で使えるように構成してください。既存のデータを触る前に、接続確認と移行手順のプランを提示してください。"
               }
             ]
           },
           {
-            "heading": "変更履歴を残してメールを送る",
+            "heading": "監査ログ・メール・外部 API / LLM 連携",
             "blocks": [
               {
-                "kind": "p",
-                "text": "公式の `packages/audit` を使い、データの変更と同じトランザクションで操作者と変更内容を記録します。コミット後に `packages/mail` で通知を送ります。"
+                "kind": "ul",
+                "items": [
+                  "**監査ログと通知**：公式の `packages/audit`（誰がいつ何を変更したか記録）や `packages/mail`（通知メール送信）をエージェントに組み込めます。",
+                  "**外部 API や LLM**：`OPENAI_API_KEY` などのキーは `.env` に置き、必ずバックエンド側だけで呼び出します。チャットやフロントエンドにシークレットを入れないでください。"
+                ]
+              },
+              {
+                "kind": "prompt",
+                "text": "この Dayeye アプリのバックエンドに <外部 API や LLM と実現したい処理> を組み込んでください。キーは <環境変数名> から読み取り、ハードコードしないでください。UI とエラー表示も整えて一連の動作を確認してください。"
               }
             ]
           },
           {
-            "heading": "外部 API や言語モデルを使う",
+            "heading": "他にも機能が必要になったら",
             "blocks": [
               {
                 "kind": "p",
-                "text": "`LLM_API_KEY` などの秘密情報は Git の管理対象外の `.env` に置き、サーバー側だけで読み取ります。チャット、フロントエンドのコード、ログには残さないでください。"
-              },
-              {
-                "kind": "prompt",
-                "text": "<操作> に <API またはモデル> をサーバー側で連携してください。<環境変数名> からキーを読み取り、必要な項目だけを送信してください。タイムアウトを設定し、モックで成功、エラー、タイムアウトをテストしてください。"
-              },
-              {
-                "kind": "p",
-                "text": "ほかの機能も手元のプロジェクトで実装できます。[GitHub Issues](https://github.com/2013xile/dayeye/issues) で要望を出したり、再利用できるパッケージにテストを添えてプルリクエストを送ったりすることもできます。"
+                "text": "ファイルアップロード、細かい権限管理、定期バッチ、承認ワークフロー、Webhook なども、そのままエージェントに実装を頼めます。[GitHub Issues](https://github.com/2013xile/dayeye/issues) への要望や、汎用パッケージの PR も歓迎しています。"
               }
             ]
           }
@@ -1032,38 +1101,30 @@
       "order": 8,
       "en": {
         "title": "Deploy & Configuration",
-        "summary": "Configure each environment, publish a preview or host the app yourself, then connect an external agent.",
+        "summary": "Keep config clean across environments, publish to Dayeye Cloud in one command, or self-host a single binary anywhere.",
         "sections": [
           {
-            "heading": "What belongs in Git?",
+            "heading": "Two layers of configuration",
             "blocks": [
               {
                 "kind": "ul",
                 "items": [
-                  "Shared settings belong in `config.toml`. Commit non-sensitive values such as `app_name` and `app_logo`. Both `eye deploy` and `eye build` embed the file in the executable.",
-                  "Secrets and environment-specific overrides stay out of Git. Use an untracked `.env` locally, `eye env` on Dayeye Cloud and server environment variables or a private `CONFIG` file when self-hosting."
+                  "**Non-sensitive app config goes in `config.toml`**: settings like `app_name` and `app_logo` are committed to Git and embedded automatically by both `eye deploy` and `eye build`. Change them once and they work everywhere.",
+                  "**Secrets and environment overrides stay out of Git**: keep database URLs, SMTP passwords, SSO secrets, and API keys in `.env` locally, manage them with `eye env` on Dayeye Cloud, or pass server environment variables (or `CONFIG=/path/to/file.toml`) when self-hosting."
                 ]
               },
               {
                 "kind": "p",
-                "text": "Use one `KEY=VALUE` per line in `.env` and restart `eye dev` after editing it. Process variables override `.env`, which overrides disk settings, which override embedded defaults."
+                "text": "Precedence from highest to lowest: process environment variables > `.env` > config file on disk > embedded `config.toml`."
               }
             ]
           },
           {
-            "heading": "Publish to Dayeye Cloud",
+            "heading": "Deploy to Dayeye Cloud in one command",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Sign in once with `eye login <cloud-url>`. Stop `eye dev`, run tests and back up data before migrations."
-              },
-              {
-                "kind": "prompt",
-                "text": "Check the deployment target for <project name>. Tell me which app will be updated or whether Eye will create one. Run tests, review migrations and list required variable names without values. Wait for my approval before deploying."
-              },
-              {
-                "kind": "p",
-                "text": "From the project root, run one command."
+                "text": "If you haven't signed in yet, run `eye login <cloud-url>` and approve in your browser. Then, from your project folder:"
               },
               {
                 "kind": "code",
@@ -1071,35 +1132,38 @@
                 "text": "eye deploy"
               },
               {
-                "kind": "p",
-                "text": "On first deploy, Eye creates an app from the template in `.dayeye/project.json` and saves the binding in `.dayeye/cloud.json`. Subsequent deploys and projects linked by `eye pull` update the same app, preserving its database and variables. To target an existing app from an unbound project, use `eye deploy --bind <app-id>`. Follow logs with `eye logs -f` and press `Ctrl+C` to stop."
-              }
-            ]
-          },
-          {
-            "heading": "Manage Cloud variables",
-            "blocks": [
+                "kind": "ul",
+                "items": [
+                  "On the first run, Eye reads `.dayeye/project.json`, creates a Cloud app automatically, and saves the binding in `.dayeye/cloud.json`.",
+                  "Subsequent runs update the same app in place while keeping your Cloud database and secrets intact. To target an existing Cloud instance instead, run `eye deploy --bind <app-id>`.",
+                  "Stream live logs anytime with `eye logs -f` (press `Ctrl+C` to stop)."
+                ]
+              },
               {
                 "kind": "p",
-                "text": "In the linked project, use a private file for secrets to keep them out of shell history. Include only variables intended for this app. Cloud reserves keys such as `DATABASE_URL`."
+                "text": "Manage Cloud secrets and runtime overrides with `eye env` (values are never printed back, and changes restart the running app cleanly):"
               },
               {
                 "kind": "code",
                 "lang": "sh",
-                "text": "eye env set --from-file ~/.config/my-app.env\neye env list\neye env unset APP_NAME"
+                "text": "eye env set KEY=VALUE\neye env set --from-file .env\neye env list\neye env unset KEY"
               },
               {
-                "kind": "p",
-                "text": "Listings show only names and update times. Changes restart a running preview. Removing an override restores the default. Check the outbound allowlist before calling external APIs. Outbound access may be disabled."
+                "kind": "blockquote",
+                "text": "For safety, Dayeye Cloud previews restrict outbound requests to an allowlist — if your app calls external APIs, check the allowed domains in Cloud App Settings."
+              },
+              {
+                "kind": "prompt",
+                "text": "Review my latest changes in <project-name>, run the tests to make sure everything passes, list any environment variables that need to be set in Cloud, and wait for my confirmation before running eye deploy."
               }
             ]
           },
           {
-            "heading": "Host the app yourself",
+            "heading": "Self-host anywhere with a single binary",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Build for the server’s OS and CPU. The executable includes the frontend and shared settings."
+                "text": "Zero Cloud lock-in. Build one self-contained executable (Go backend, React UI, and embedded `config.toml`):"
               },
               {
                 "kind": "code",
@@ -1108,16 +1172,16 @@
               },
               {
                 "kind": "p",
-                "text": "At startup, a `config.toml` in the working directory overrides embedded values. To select a different file, export `CONFIG=/etc/my-app/settings.toml`. The selected file must exist and be readable. Set `ORIGIN` to the public URL, use Caddy for HTTPS and back up `DATA_DIR`. In Docker, persist that directory outside the container."
+                "text": "Drop it onto any Linux VPS or Docker container, set `ORIGIN` to your public URL, put Caddy or Nginx in front for HTTPS, and back up `DATA_DIR` (or your external database). To override settings from a server file, set `CONFIG=/etc/my-app/config.toml`."
               }
             ]
           },
           {
-            "heading": "Connect an external AI agent",
+            "heading": "Let other AI Agents use your app",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Give the agent the running app’s `/openapi.json` for typed operations or let it use the built-in CLI. Set `API_URL` and `ORIGIN` for a remote app."
+                "text": "Every API your Agent builds is automatically documented at `/openapi.json` and exposed through your app's built-in CLI, so external Agents and scripts can operate your live app directly:"
               },
               {
                 "kind": "code",
@@ -1125,8 +1189,8 @@
                 "text": "./bin/my-app cli --help\n./bin/my-app cli system health --json"
               },
               {
-                "kind": "blockquote",
-                "text": "Start with a read. For private operations, provide a limited account’s `SESSION` through the environment and review writes before execution."
+                "kind": "p",
+                "text": "Pass `API_URL` and `ORIGIN` when calling a remote instance."
               }
             ]
           }
@@ -1134,38 +1198,30 @@
       },
       "zh": {
         "title": "配置与部署",
-        "summary": "分别管理各环境的配置，发布预览或自行部署，再让外部 Agent 调用应用。",
+        "summary": "像管理现代云应用一样管好配置，一键发到 Dayeye Cloud，或编成单二进制部署到自己的服务器。",
         "sections": [
           {
-            "heading": "哪些配置应该提交到 Git？",
+            "heading": "两类配置，分开放最省心",
             "blocks": [
               {
                 "kind": "ul",
                 "items": [
-                  "应用的通用设置写在 `config.toml` 中。将 `app_name`、`app_logo` 等非敏感配置提交到 Git。`eye deploy` 和 `eye build` 都会把这个文件嵌入可执行文件。",
-                  "密钥和各环境的专用配置不要提交到 Git。本地用未跟踪的 `.env`，Dayeye Cloud 用 `eye env`，自行部署时用服务器环境变量或通过 `CONFIG` 指定私有配置文件。"
+                  "**普通非敏感配置写进 `config.toml`**：比如 `app_name`、`app_logo` 等，直接提交到 Git。`eye deploy` 和 `eye build` 都会把 `config.toml` 自动打进可执行文件里，本地、云端和自托管一次生效。",
+                  "**密钥与环境差异放环境变量**：比如数据库密码、SMTP 密钥、SSO Secret、大模型 API Key，**绝不提交到 Git**。本地开发放在 `.env` 里，云端用 `eye env` 管理，自托管时用服务器环境变量或外部 `CONFIG` 文件传入。"
                 ]
               },
               {
                 "kind": "p",
-                "text": "在 `.env` 里每行写一项 `KEY=VALUE`，修改后重启 `eye dev`。同一项配置的优先级从高到低依次为进程环境变量、`.env`、磁盘配置文件、内嵌默认值。"
+                "text": "同一项配置的优先级从高到低是：进程环境变量 > `.env` > 磁盘配置文件 > 随程序打包的 `config.toml`。"
               }
             ]
           },
           {
-            "heading": "发布到 Dayeye Cloud",
+            "heading": "一键发布到 Dayeye Cloud",
             "blocks": [
               {
                 "kind": "p",
-                "text": "首次使用时运行 `eye login <Cloud 地址>` 登录。发布前停止 `eye dev` 并运行测试，迁移数据库前先备份。"
-              },
-              {
-                "kind": "prompt",
-                "text": "请检查 <项目名称> 的部署目标，说明这次会更新哪个应用，还是会新建应用。运行测试，检查待执行的数据库迁移，列出所需的环境变量名，不要显示值。等我确认后再部署。"
-              },
-              {
-                "kind": "p",
-                "text": "在项目根目录运行一条命令即可发布。"
+                "text": "如果你还没登录过 Cloud，先在终端运行 `eye login <Cloud 地址>` 并在浏览器点一下确认。之后在项目目录里只需一条命令："
               },
               {
                 "kind": "code",
@@ -1173,35 +1229,38 @@
                 "text": "eye deploy"
               },
               {
-                "kind": "p",
-                "text": "首次部署时，Eye 根据 `.dayeye/project.json` 中的模板自动创建应用，并将关联信息写入 `.dayeye/cloud.json`。再次部署或在通过 `eye pull` 关联的项目中部署时，Eye 会更新原应用，保留数据库和环境变量。若要将未关联的项目部署到已有应用，请使用 `eye deploy --bind <应用 ID>`。运行 `eye logs -f` 查看实时日志，按 `Ctrl+C` 停止。"
-              }
-            ]
-          },
-          {
-            "heading": "管理 Cloud 环境变量",
-            "blocks": [
+                "kind": "ul",
+                "items": [
+                  "首次运行时，Eye 会按 `.dayeye/project.json` 自动为你创建一个 Cloud 应用，并把绑定关系记在 `.dayeye/cloud.json`。",
+                  "之后每次运行 `eye deploy` 都会直接更新同一个应用，原有数据库和云端环境变量完整保留。如果想发布到已有的云端实例，用 `eye deploy --bind <应用 ID>`。",
+                  "运行 `eye logs -f` 可以实时查看线上日志（按 `Ctrl+C` 退出）。"
+                ]
+              },
               {
                 "kind": "p",
-                "text": "在已关联的项目中，从私有文件导入密钥，避免将密钥写入命令历史。文件中只放当前应用需要的变量，排除 `DATABASE_URL` 等保留项。"
+                "text": "管理云端密钥或环境覆盖项，用 `eye env` 即可（不会在终端打印明文值，改完会自动重启生效）："
               },
               {
                 "kind": "code",
                 "lang": "sh",
-                "text": "eye env set --from-file ~/.config/my-app.env\neye env list\neye env unset APP_NAME"
+                "text": "eye env set KEY=VALUE\neye env set --from-file .env\neye env list\neye env unset KEY"
               },
               {
-                "kind": "p",
-                "text": "列表只显示变量名和更新时间。修改变量会重启运行中的预览。删除覆盖项后，应用会恢复默认值。调用外部 API 前，检查预览是否允许出站访问，以及目标地址是否在允许列表中。"
+                "kind": "blockquote",
+                "text": "为了安全，Dayeye Cloud 预览环境默认限制了对外访问域名，如果应用要调用外部 API，可以在 Cloud 应用设置里查看允许访问的白名单。"
+              },
+              {
+                "kind": "prompt",
+                "text": "请帮我检查当前项目 <应用名称> 的改动，跑一遍测试确认没有问题后，告诉我线上需要配置哪些环境变量，等我确认后帮我用 eye deploy 发布到 Dayeye Cloud。"
               }
             ]
           },
           {
-            "heading": "部署到自己的服务器",
+            "heading": "单二进制自托管，零云端锁定",
             "blocks": [
               {
                 "kind": "p",
-                "text": "为目标系统和 CPU 架构构建可执行文件。前端和通用设置都已包含在内。"
+                "text": "不想依赖任何托管平台时，一条命令把后端、前端和默认 `config.toml` 编成单个可执行文件："
               },
               {
                 "kind": "code",
@@ -1210,16 +1269,16 @@
               },
               {
                 "kind": "p",
-                "text": "启动时，工作目录下的 `config.toml` 会覆盖内嵌的默认值。也可以导出环境变量 `CONFIG=/etc/my-app/settings.toml` 来指定其他文件，该文件必须存在且可读。将 `ORIGIN` 设为对外网址，用 Caddy 提供 HTTPS，定期备份 `DATA_DIR`。使用 Docker 时，将该目录挂载到容器外。"
+                "text": "把这个文件放到任意 Linux 服务器或 Docker 容器里即可运行。上线前把 `ORIGIN` 设为你的正式域名、用 Caddy 或 Nginx 配好 HTTPS，再定期备份 `DATA_DIR` 或外部数据库。如果需要在服务器上使用独立的配置文件，可以通过 `CONFIG=/etc/my-app/config.toml` 指定。"
               }
             ]
           },
           {
-            "heading": "让外部 AI Agent 调用应用",
+            "heading": "让外部 AI Agent 调用你的应用",
             "blocks": [
               {
                 "kind": "p",
-                "text": "将运行中应用的 `/openapi.json` 地址交给 Agent 查看接口定义，也可以让它使用应用内置的 CLI。远程调用时设置 `API_URL` 和 `ORIGIN`。"
+                "text": "你在 Dayeye 里写的业务接口会自动生成 OpenAPI 文档（`/openapi.json`）以及内置 CLI，不需要折腾浏览器自动化就能让其他 Agent 或脚本操作你的系统："
               },
               {
                 "kind": "code",
@@ -1227,8 +1286,8 @@
                 "text": "./bin/my-app cli --help\n./bin/my-app cli system health --json"
               },
               {
-                "kind": "blockquote",
-                "text": "先尝试只读操作。需要登录时，通过环境变量传入低权限账号的 `SESSION`，写入前先确认。"
+                "kind": "p",
+                "text": "远程调用时配上 `API_URL` 和 `ORIGIN` 即可。"
               }
             ]
           }
@@ -1236,38 +1295,30 @@
       },
       "ja": {
         "title": "設定とデプロイ",
-        "summary": "環境ごとに設定を管理し、プレビューや自分のサーバーに公開して外部エージェントと連携します。",
+        "summary": "設定をすっきり整理し、Dayeye Cloud へ 1 コマンド公開、または単一バイナリで自社サーバーに配備します。",
         "sections": [
           {
-            "heading": "Git に含める設定",
+            "heading": "設定は 2 種類に分ける",
             "blocks": [
               {
                 "kind": "ul",
                 "items": [
-                  "共通設定は `config.toml` に書きます。`app_name` や `app_logo` など、公開できる値を Git にコミットします。`eye deploy` と `eye build` はこのファイルを実行ファイルに埋め込みます。",
-                  "秘密情報と環境ごとの上書き設定は Git の管理対象から外します。ローカルでは `.env`、Dayeye Cloud では `eye env`、自分のサーバーでは環境変数か `CONFIG` で指定した非公開ファイルを使います。"
+                  "**機密ではないアプリ設定は `config.toml` に書く**：`app_name` や `app_logo` などは Git にコミットしておくと、`eye deploy` でも `eye build` でも自動的にバイナリへ組み込まれ、どの環境でも同じ設定で動きます。",
+                  "**シークレットや環境ごとの値は Git に入れない**：DB パスワード、SMTP 認証情報、SSO シークレット、API キーはローカルでは `.env`、Dayeye Cloud では `eye env`、セルフホスト時はサーバー環境変数または `CONFIG` ファイルで渡します。"
                 ]
               },
               {
                 "kind": "p",
-                "text": "`.env` に `KEY=VALUE` を一行ずつ書き、変更後に `eye dev` を再起動します。プロセスの環境変数、`.env`、ディスク上の設定ファイル、埋め込みの既定値の順に優先されます。"
+                "text": "優先順位は高い順に、プロセス環境変数 > `.env` > ディスク上の設定ファイル > 組み込み `config.toml` です。"
               }
             ]
           },
           {
-            "heading": "Dayeye Cloud に公開する",
+            "heading": "Dayeye Cloud へ 1 コマンドで公開",
             "blocks": [
               {
                 "kind": "p",
-                "text": "初回は `eye login <Cloud の URL>` でログインします。`eye dev` を停止し、テストを実行します。マイグレーションの前にバックアップを取ります。"
-              },
-              {
-                "kind": "prompt",
-                "text": "<プロジェクト名> のデプロイ先を調べ、どのアプリを更新するか、新規作成になるかを教えてください。テストを実行し、未適用のマイグレーションを確認して、必要な環境変数の名前だけを挙げてください。私が承認するまでデプロイは待ってください。"
-              },
-              {
-                "kind": "p",
-                "text": "プロジェクト直下で次のコマンドを実行します。"
+                "text": "未ログインなら最初に `eye login <Cloud URL>` を実行してブラウザーで承認します。あとはプロジェクトフォルダーで 1 コマンドだけです："
               },
               {
                 "kind": "code",
@@ -1275,35 +1326,38 @@
                 "text": "eye deploy"
               },
               {
-                "kind": "p",
-                "text": "初回は `.dayeye/project.json` のテンプレートからアプリを自動作成し、連携情報を `.dayeye/cloud.json` に保存します。次回以降や `eye pull` で連携済みの場合は、データベースと環境変数を保持したまま同じアプリを更新します。未連携のプロジェクトから既存のアプリに公開するには `eye deploy --bind <アプリ ID>` を使います。`eye logs -f` でログを追跡し、`Ctrl+C` で終了します。"
-              }
-            ]
-          },
-          {
-            "heading": "Cloud の環境変数を管理する",
-            "blocks": [
+                "kind": "ul",
+                "items": [
+                  "初回は `.dayeye/project.json` をもとに Cloud アプリを自動作成し、紐づけを `.dayeye/cloud.json` に保存します。",
+                  "2 回目以降は同じアプリを更新し、データベースと環境変数はそのまま残ります。既存の Cloud インスタンスへ配備したい場合は `eye deploy --bind <アプリ ID>` を使います。",
+                  "稼働ログは `eye logs -f` でリアルタイム確認できます（`Ctrl+C` で終了）。"
+                ]
+              },
               {
                 "kind": "p",
-                "text": "連携済みのプロジェクトで、シェルの履歴に秘密情報を残さないように非公開ファイルから読み込みます。このアプリに必要な変数だけを含め、`DATABASE_URL` などの予約キーは除きます。"
+                "text": "Cloud の環境変数やシークレットは `eye env` で管理します（値は画面に表示されず、更新時はアプリが自動で再起動します）："
               },
               {
                 "kind": "code",
                 "lang": "sh",
-                "text": "eye env set --from-file ~/.config/my-app.env\neye env list\neye env unset APP_NAME"
+                "text": "eye env set KEY=VALUE\neye env set --from-file .env\neye env list\neye env unset KEY"
               },
               {
-                "kind": "p",
-                "text": "一覧には名前と更新日時だけが表示されます。変更すると稼働中のプレビューが再起動し、上書き設定を削除すると既定値に戻ります。外部 API を使う前に、外部通信が有効で接続先が許可リストにあるか確認します。"
+                "kind": "blockquote",
+                "text": "安全のため、Dayeye Cloud プレビューでは外部への通信先が許可リストに制限されています。外部 API を呼ぶ場合は Cloud のアプリ設定で許可ドメインを確認してください。"
+              },
+              {
+                "kind": "prompt",
+                "text": "<プロジェクト名> の最新の変更を確認してテストを実行し、Cloud 側で設定が必要な環境変数があれば一覧で教えてください。私が確認してから eye deploy で公開してください。"
               }
             ]
           },
           {
-            "heading": "自分のサーバーで運用する",
+            "heading": "単一バイナリで好きなサーバーへセルフホスト",
             "blocks": [
               {
                 "kind": "p",
-                "text": "対象の OS と CPU に合わせてビルドします。実行ファイルにはフロントエンドと共通設定が含まれます。"
+                "text": "クラウドへのロックインはありません。1 コマンドでバックエンド・フロントエンド・既定の `config.toml` を 1 つの実行ファイルにまとめられます："
               },
               {
                 "kind": "code",
@@ -1312,16 +1366,16 @@
               },
               {
                 "kind": "p",
-                "text": "起動時に作業ディレクトリの `config.toml` があれば、埋め込みの既定値を上書きします。別のファイルを使うには環境変数 `CONFIG=/etc/my-app/settings.toml` を設定します。指定したファイルが存在し、読み取れる必要があります。`ORIGIN` に公開 URL を設定し、Caddy で HTTPS を提供します。`DATA_DIR` は定期的にバックアップし、Docker ではコンテナの外に永続化します。"
+                "text": "Linux VPS や Docker コンテナーに配置し、`ORIGIN` に公開 URL を設定、前段に Caddy や Nginx で HTTPS を付け、`DATA_DIR`（または外部 DB）を定期的にバックアップしてください。サーバー上の別ファイルを使う場合は `CONFIG=/etc/my-app/config.toml` を指定します。"
               }
             ]
           },
           {
-            "heading": "外部の AI エージェントから呼び出す",
+            "heading": "外部の AI エージェントからアプリを操作する",
             "blocks": [
               {
                 "kind": "p",
-                "text": "稼働中のアプリの `/openapi.json` を渡すと、エージェントが API の定義を確認できます。アプリ内蔵の CLI も利用できます。リモート接続には `API_URL` と `ORIGIN` を設定します。"
+                "text": "実装した API は自動で `/openapi.json` と組み込み CLI に公開されるため、他のエージェントやスクリプトから直接アプリを操作できます："
               },
               {
                 "kind": "code",
@@ -1329,8 +1383,8 @@
                 "text": "./bin/my-app cli --help\n./bin/my-app cli system health --json"
               },
               {
-                "kind": "blockquote",
-                "text": "まずは読み取りから試します。認証が必要なら権限を絞ったアカウントの `SESSION` を環境変数で渡し、書き込み前に内容を確認します。"
+                "kind": "p",
+                "text": "リモートのアプリを呼ぶときは `API_URL` と `ORIGIN` を指定してください。"
               }
             ]
           }

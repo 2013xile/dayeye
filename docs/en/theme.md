@@ -2,21 +2,23 @@
 slug: theme
 order: 3
 title: Theme & Visual Style
-summary: Change shared colors in one file and check the result in both modes.
+summary: Pick a shadcn theme you like — or describe the look in plain words — and let your Agent apply it.
 ---
 
-## Choose a style
+## Pick a look you like first
 
-Browse [shadcn.io](https://shadcn.io/) or [tweakcn.com](https://tweakcn.com/), search for `shadcn theme <keyword>`, or describe the look you want in your own words.
+Dayeye is styled with Tailwind CSS v4 and shadcn/ui, with semantic color tokens in `client/ui/theme.css`. You don't need to write CSS yourself:
 
-## Apply it to the project
+- Browse [shadcn.io](https://shadcn.io/) or [tweakcn.com](https://tweakcn.com/) and copy the page URL, CSS variables, or install command for a theme you like.
+- Or search Google / GitHub for `shadcn theme` plus a keyword, such as `shadcn theme linear`, `shadcn theme warm`, or `shadcn theme blue`.
+- Or just describe the vibe in plain English (for example, "crisp blue accent, subtle rounded corners, compact tables").
 
-Dayeye uses Tailwind CSS v4 and shadcn/ui tokens in `client/ui/theme.css`. Paste your reference below. Color pairs such as `--primary` and `--primary-foreground` control a button and its label together.
+## Hand it to your Agent
 
 ```prompt
-Adapt <theme URL, CSS variables or description> to the existing light and dark tokens in client/ui/theme.css. Keep the components intact and check button labels, focus rings and selected sidebar items for contrast.
+Update this Dayeye app's theme using <paste theme URL, CSS variables, or a plain-language style description>. Make sure both light and dark modes have clean contrast, keep the existing components intact, and check both modes in the browser when done.
 ```
 
-## Check both modes
+## Check light and dark modes
 
-In Settings, switch between Light and Dark. Try tabbing through a form and reading an error message in each mode. Choose System to follow your device again.
+Open Settings inside your app and switch between Light, Dark, and System. If anything looks too faint or off-balance, take a screenshot and ask your Agent to adjust it.

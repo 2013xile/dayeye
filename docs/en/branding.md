@@ -2,26 +2,26 @@
 slug: branding
 order: 2
 title: App Name & Logo
-summary: Set the name and logo on the sign-in screen and sidebar, then update the browser tab.
+summary: Replace the default Dayeye branding with your own product name, logo, and browser tab icon.
 ---
 
-## Set the name and logo
+## Let your Agent update it in one go
 
-Save your logo as `public/logo.svg`. Edit `config.toml` in the project root and commit both files. Use the path the browser requests, without the `public` prefix.
+Tell your Agent what your app should be called, and either point it to an existing image or describe the minimal SVG logo you want:
+
+```prompt
+Rename this Dayeye app to <app-name>. Create or install our logo at public/logo.svg based on <logo style or local image path>, add an adaptive light/dark browser tab icon at public/favicon.svg, and update app_name and app_logo in config.toml. Then open the sign-in screen and sidebar to verify both light and dark modes.
+```
+
+## How branding is stored
+
+Non-sensitive branding settings live in `config.toml` at your project root and are committed to Git:
 
 ```toml
-app_name = "<app name>"
+app_name = "<app-name>"
 app_logo = "/logo.svg"
 ```
 
-Saving `config.toml` restarts the backend under `eye dev`. Both `eye deploy` and `eye build` embed these settings in the executable. Use `APP_NAME` or `APP_LOGO` to override a value at runtime for one environment.
-
-## Match the tab icon
-
-Use `public/favicon.svg` for a simplified icon. Keep its `prefers-color-scheme` rule so it stays visible on light and dark tabs.
-
-```prompt
-Set app_name to <app name> in config.toml. Use <logo style or image path> for public/logo.svg and set app_logo = "/logo.svg". Adapt public/favicon.svg for light and dark tabs. Check the title, sign-in screen and sidebar.
-```
-
-Rebuild or redeploy to include updated settings and SVG files.
+- `public/logo.svg` is used on the sign-in screen and sidebar (the URL path omits `public`). `app_logo` can also be a public image URL or a single-line SVG.
+- `public/favicon.svg` is used as the browser tab icon; keep light/dark adaptation so it stays crisp on any tab bar.
+- Saving `config.toml` applies automatically in local dev, and those defaults are embedded into your builds too. If you ever need an environment-specific override at runtime, `APP_NAME` and `APP_LOGO` take precedence.

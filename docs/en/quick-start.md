@@ -2,41 +2,41 @@
 slug: quick-start
 order: 1
 title: Quick Start
-summary: Create a local Dayeye app or continue working on an existing preview.
+summary: All you need is a Coding Agent — get your first Dayeye app running in minutes.
 ---
 
-Open an empty folder in your coding agent. Replace `<project-name>` with a folder name such as `my-app`.
+## Let your Agent set everything up
+
+Open Claude Code, Codex, Cursor, or OpenCode in an empty folder and send this prompt (replace `<project-name>` with a lowercase name like `my-app`):
 
 ```prompt
-Check Go, Node.js, pnpm and the eye CLI against the Dayeye README. Help me install missing tools, create <project-name> with eye new and start eye dev in that folder. Verify the local URL and show me where to create the first administrator.
+Read https://dayeye.dev/llm.txt first. Check whether Go, Node.js, pnpm, and the eye CLI are installed on my machine and help install anything missing. Then run eye new <project-name>, start eye dev inside the project, confirm the local app opens cleanly, and tell me the URL to create my first admin account.
 ```
 
-## Prepare the tools yourself
+## Or run the commands yourself
 
-- Use Go 1.27.5, Node.js 22 or 24 and pnpm 11 or 12.
-- Install the `eye` CLI on macOS or Linux with the commands below. If a release is unavailable, follow the [source setup](https://github.com/2013xile/dayeye#quick-start).
+Make sure you have these ready first:
+
+- Go, Node.js, and pnpm
+- The `eye` CLI (installed by the first command below on macOS / Linux)
 
 ```sh
 curl -fsSL https://dayeye.dev/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
-eye version
-```
-
-## Start a new app
-
-```sh
 eye new my-app
 cd my-app
 eye dev
 ```
 
-1. Open [the local app](http://127.0.0.1:5173) and create the first administrator.
-2. Sign in and press `?` to open the guide. Press `Esc` to close it.
-3. Stop the servers with `Ctrl+C`. Run `eye dev` in the same folder to restart.
+1. Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and create your first administrator account.
+2. Once signed in, press `?` (or click Guide) anytime to open this handbook inside your app.
+3. Press `Ctrl+C` in the terminal to stop the dev server, and run `eye dev` again whenever you want to resume.
 
-## Continue a Dayeye Cloud preview locally
+> If a prebuilt `eye` binary is not yet published for your machine, ask your Agent to build it from source following the [GitHub README](https://github.com/2013xile/dayeye#quick-start).
 
-For an existing preview, skip `eye new`. Copy the console URL and app ID, choose a new folder and approve the login in your browser.
+## Continue from a Dayeye Cloud preview
+
+If you started with a blank app in Dayeye Cloud, pull the full source and data snapshot onto your computer so your Agent can build on it. Copy the control URL and app ID from the console:
 
 ```sh
 eye login <cloud-url>
@@ -45,6 +45,8 @@ cd my-app
 eye dev
 ```
 
-> The download contains the original template source and a current SQLite snapshot. Use your existing account and keep the snapshot out of Git.
+`eye login` prints a verification URL and code — open it in your browser and click approve.
 
-See [Deploy & Configuration](/docs/deploy) when you’re ready to publish changes.
+> `eye pull` downloads the starter source plus a snapshot of your Cloud SQLite database. Sign in with the same admin account, and keep the local database snapshot out of Git.
+
+When you are ready to ship, continue to [Deploy & Configuration](/docs/deploy).

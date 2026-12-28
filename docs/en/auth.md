@@ -1,31 +1,37 @@
 ---
 slug: auth
 order: 6
-title: Sign-In, SSO & Security
-summary: Choose who can register and how users prove their identity.
+title: Sign-In & Account Security
+summary: Control who can sign up, wire official SSO or 2FA packages on demand, or add your own provider.
 ---
 
-## Control registration
+## Sign-up controls and email verification
 
-The starter includes first administrator setup and password sign-in. When adding registration, connect the server to the built-in `auth.Policy` in Dayeye Core. Setting variables alone won’t create a registration page.
+The starter includes initial administrator setup and email/password sign-in. Tell your Agent how accounts should be controlled:
 
-- `ALLOW_SIGNUP` controls whether users can register themselves.
-- `REQUIRE_EMAIL_VERIFICATION` requires a verified address for protected actions.
+- `ALLOW_SIGNUP`: allow open self-registration, or keep it off for invite-only internal tools.
+- `REQUIRE_EMAIL_VERIFICATION`: require users to verify their email before using protected features.
 
-## Use official packages
+## Add official packages on demand
 
-- `packages/sso` supports GitHub, Google and OpenID Connect (OIDC).
-- `packages/mail` delivers messages. `packages/verify` generates single-use links and codes.
-- `packages/mfa/totp` supports authenticator apps.
+Dayeye keeps optional auth and security modules out of the blank starter until you actually need them:
+
+- `packages/sso`: GitHub, Google, and standard OIDC providers (Auth0, Okta, Keycloak, Authing, etc.).
+- `packages/mail` + `packages/verify`: email delivery via SMTP or Resend, plus expiring verification links and numeric OTP codes.
+- `packages/mfa/totp`: authenticator-app two-factor authentication (2FA) with backup recovery codes.
 
 ```prompt
-Add <sign-in or verification method> using only the necessary Dayeye packages. Apply <registration and email verification rules> on the server. Keep administrator access working and test successful and rejected attempts.
+Use Dayeye's official packages to add <e.g. Google sign-in / GitHub sign-in / email verification / authenticator 2FA> to this app, with sign-up set to <invite-only / open registration>. Tell me which environment variables I need to configure, and keep all secrets out of code.
 ```
 
-## Add another provider
+## Need a login provider that isn't built in yet?
 
-For Feishu/Lark, WeCom, DingTalk, SMS OTP or passkeys, build the integration in your repository or request it in [GitHub Issues](https://github.com/2013xile/dayeye/issues). To share it, contribute a module under `dayeye/packages/` via a pull request.
+If you need Feishu/Lark, WeCom, DingTalk, WeChat, SMS OTP, or Passkey, you have three clean paths:
+
+1. **Ask your Agent to build it directly in your app**: you own 100% of the source code.
+2. **Request it**: open a feature request in [GitHub Issues](https://github.com/2013xile/dayeye/issues).
+3. **Contribute it back**: ask your Agent to organize the reusable logic under `dayeye/packages/` conventions and open a Pull Request.
 
 ```prompt
-Implement <provider or sign-in method> in this repository using its official documentation. List the required configuration keys, keep secrets on the server and test account linking, cancellation and replay attempts.
+Follow the official documentation for <provider, e.g. Feishu / DingTalk / Passkey> and add it as a sign-in option in this Dayeye app. List the callback URL and environment variables I need to set, and keep secrets strictly in environment variables. Keep the integration modular in case we want to contribute it back to Dayeye.
 ```

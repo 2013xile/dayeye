@@ -26,10 +26,14 @@ function search(chapters: Chapter[], query: string) {
 function inline(text: string, openChapter: (id: string) => void) {
   return text
     .split(
-      /(`[^`]+`|\[[^\]]+\]\((?:https?:\/\/|\/(?:zh\/|ja\/)?docs\/)[^\s)]+\))/g,
+      /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\((?:https?:\/\/|\/(?:zh\/|ja\/)?docs\/)[^\s)]+\))/g,
     )
     .map((part, index) => {
       if (index % 2 === 0) return part;
+      if (part.startsWith("**"))
+        return (
+          <strong key={index}>{inline(part.slice(2, -2), openChapter)}</strong>
+        );
       if (part.startsWith("`"))
         return <code key={index}>{part.slice(1, -1)}</code>;
       const split = part.indexOf("](");

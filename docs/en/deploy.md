@@ -2,62 +2,61 @@
 slug: deploy
 order: 8
 title: Deploy & Configuration
-summary: Configure each environment, publish a preview or host the app yourself, then connect an external agent.
+summary: Keep config clean across environments, publish to Dayeye Cloud in one command, or self-host a single binary anywhere.
 ---
 
-## What belongs in Git?
+## Two layers of configuration
 
-- Shared settings belong in `config.toml`. Commit non-sensitive values such as `app_name` and `app_logo`. Both `eye deploy` and `eye build` embed the file in the executable.
-- Secrets and environment-specific overrides stay out of Git. Use an untracked `.env` locally, `eye env` on Dayeye Cloud and server environment variables or a private `CONFIG` file when self-hosting.
+- **Non-sensitive app config goes in `config.toml`**: settings like `app_name` and `app_logo` are committed to Git and embedded automatically by both `eye deploy` and `eye build`. Change them once and they work everywhere.
+- **Secrets and environment overrides stay out of Git**: keep database URLs, SMTP passwords, SSO secrets, and API keys in `.env` locally, manage them with `eye env` on Dayeye Cloud, or pass server environment variables (or `CONFIG=/path/to/file.toml`) when self-hosting.
 
-Use one `KEY=VALUE` per line in `.env` and restart `eye dev` after editing it. Process variables override `.env`, which overrides disk settings, which override embedded defaults.
+Precedence from highest to lowest: process environment variables > `.env` > config file on disk > embedded `config.toml`.
 
-## Publish to Dayeye Cloud
+## Deploy to Dayeye Cloud in one command
 
-Sign in once with `eye login <cloud-url>`. Stop `eye dev`, run tests and back up data before migrations.
-
-```prompt
-Check the deployment target for <project name>. Tell me which app will be updated or whether Eye will create one. Run tests, review migrations and list required variable names without values. Wait for my approval before deploying.
-```
-
-From the project root, run one command.
+If you haven't signed in yet, run `eye login <cloud-url>` and approve in your browser. Then, from your project folder:
 
 ```sh
 eye deploy
 ```
 
-On first deploy, Eye creates an app from the template in `.dayeye/project.json` and saves the binding in `.dayeye/cloud.json`. Subsequent deploys and projects linked by `eye pull` update the same app, preserving its database and variables. To target an existing app from an unbound project, use `eye deploy --bind <app-id>`. Follow logs with `eye logs -f` and press `Ctrl+C` to stop.
+- On the first run, Eye reads `.dayeye/project.json`, creates a Cloud app automatically, and saves the binding in `.dayeye/cloud.json`.
+- Subsequent runs update the same app in place while keeping your Cloud database and secrets intact. To target an existing Cloud instance instead, run `eye deploy --bind <app-id>`.
+- Stream live logs anytime with `eye logs -f` (press `Ctrl+C` to stop).
 
-## Manage Cloud variables
-
-In the linked project, use a private file for secrets to keep them out of shell history. Include only variables intended for this app. Cloud reserves keys such as `DATABASE_URL`.
+Manage Cloud secrets and runtime overrides with `eye env` (values are never printed back, and changes restart the running app cleanly):
 
 ```sh
-eye env set --from-file ~/.config/my-app.env
+eye env set KEY=VALUE
+eye env set --from-file .env
 eye env list
-eye env unset APP_NAME
+eye env unset KEY
 ```
 
-Listings show only names and update times. Changes restart a running preview. Removing an override restores the default. Check the outbound allowlist before calling external APIs. Outbound access may be disabled.
+> For safety, Dayeye Cloud previews restrict outbound requests to an allowlist — if your app calls external APIs, check the allowed domains in Cloud App Settings.
 
-## Host the app yourself
+```prompt
+Review my latest changes in <project-name>, run the tests to make sure everything passes, list any environment variables that need to be set in Cloud, and wait for my confirmation before running eye deploy.
+```
 
-Build for the server’s OS and CPU. The executable includes the frontend and shared settings.
+## Self-host anywhere with a single binary
+
+Zero Cloud lock-in. Build one self-contained executable (Go backend, React UI, and embedded `config.toml`):
 
 ```sh
 eye build
 ./bin/my-app serve
 ```
 
-At startup, a `config.toml` in the working directory overrides embedded values. To select a different file, export `CONFIG=/etc/my-app/settings.toml`. The selected file must exist and be readable. Set `ORIGIN` to the public URL, use Caddy for HTTPS and back up `DATA_DIR`. In Docker, persist that directory outside the container.
+Drop it onto any Linux VPS or Docker container, set `ORIGIN` to your public URL, put Caddy or Nginx in front for HTTPS, and back up `DATA_DIR` (or your external database). To override settings from a server file, set `CONFIG=/etc/my-app/config.toml`.
 
-## Connect an external AI agent
+## Let other AI Agents use your app
 
-Give the agent the running app’s `/openapi.json` for typed operations or let it use the built-in CLI. Set `API_URL` and `ORIGIN` for a remote app.
+Every API your Agent builds is automatically documented at `/openapi.json` and exposed through your app's built-in CLI, so external Agents and scripts can operate your live app directly:
 
 ```sh
 ./bin/my-app cli --help
 ./bin/my-app cli system health --json
 ```
 
-> Start with a read. For private operations, provide a limited account’s `SESSION` through the environment and review writes before execution.
+Pass `API_URL` and `ORIGIN` when calling a remote instance.

@@ -297,33 +297,24 @@ async function guide(p, shot, _restart, demo) {
   }
   assert(await article.evaluate((el) => el.scrollWidth <= el.clientWidth));
   assert.equal(
-    await article
-      .locator(".guide-section:first-of-type > p + .guide-card")
-      .count(),
+    await article.locator(".guide-section:first-of-type .guide-card").count(),
     1,
-  );
-  assert.equal(
-    await article.locator(".guide-section:first-of-type h3").count(),
-    0,
   );
   await shot("start");
   await article.getByRole("button", { name: "配置与部署" }).click();
   await article.getByRole("heading", { name: "配置与部署" }).waitFor();
-  await search.fill("Logo 风格或图片路径");
+  assert((await article.locator("strong").count()) >= 1);
+  assert.equal((await article.innerText()).includes("**"), false);
+  await search.fill("public/logo.svg");
   await article.getByRole("heading", { name: "更换应用名称与 Logo" }).waitFor();
-  assert.equal(
-    await article.locator(".guide-section > p + .guide-card + p").count(),
-    1,
-  );
+  assert.equal(await article.locator(".guide-section .guide-card").count(), 1);
   assert.equal((await drawer.boundingBox()).width, mobile ? 390 : 700);
   await search.fill("no-such-chapter");
   await article.getByText("无匹配项。").waitFor();
   await search.press("?");
   await drawer.waitFor();
   await search.fill("PostgreSQL");
-  await article
-    .getByRole("heading", { name: "连接数据库与更多能力" })
-    .waitFor();
+  await article.getByRole("heading", { name: "数据库与更多能力" }).waitFor();
   assert.equal(await drawer.locator("nav button").count(), 1);
   await search.fill("");
   if (mobile) {
@@ -353,7 +344,7 @@ async function guide(p, shot, _restart, demo) {
   const cards = article.locator(".guide-section > .guide-card");
   assert.equal(await cards.count(), 2);
   assert.equal(await article.locator("ul + .guide-card").count(), 1);
-  assert.equal(await article.locator("p + .guide-card").count(), 1);
+  assert.equal(await article.locator("ol + .guide-card").count(), 1);
   for (const card of await cards.all()) {
     const button = card.getByRole("button");
     await button.click();
