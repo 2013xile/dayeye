@@ -31,3 +31,5 @@ Make the dark version comfortable for the night shift.
 ```
 
 > Check an empty field, a selected row and an error message. If one disappears against the background, send your agent a screenshot and name the theme.
+
+See [Deploy & Env](/docs/deploy) for where to set variables and how to publish changes.

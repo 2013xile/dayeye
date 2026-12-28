@@ -19,9 +19,10 @@ prompts:
 
 スターターでは最初の管理者を作成し、メールアドレスとパスワードでログインできます。ほかの利用者を迎えるには、登録や招待の流れを作り、[Core のアカウントポリシー](https://github.com/2013xile/dayeye/tree/main/core/auth)を組み込むよう依頼します。アプリ側で判定を行うと、次の設定が有効になります。
 
-```dotenv
-ALLOW_SIGNUP=false
-REQUIRE_EMAIL_VERIFICATION=true
+メールの配信をテストしたら、連携先の Cloud アプリに両方の設定を反映します。
+
+```sh
+eye env set ALLOW_SIGNUP=false REQUIRE_EMAIL_VERIFICATION=true
 ```
 
 - 誰でも登録できるようにするには `ALLOW_SIGNUP` を `true` にします。招待制なら `false` にして、管理者用の招待機能を用意します。
@@ -45,3 +46,5 @@ Feishu / Lark、WeCom、DingTalk、WeChat、SMS 認証、パスキーなどを�
 1. ソースはすべて手元にあるので、自分のアプリに直接追加するようエージェントに頼みます。
 2. [GitHub Issues](https://github.com/2013xile/dayeye/issues) で利用場面をお知らせください。
 3. 共有する場合は `packages/` の規約に沿って実装とテストをまとめてもらい、確認してからプルリクエストを送ります。
+
+変数の設定場所と公開手順は[設定とデプロイ](/ja/docs/deploy)をご覧ください。

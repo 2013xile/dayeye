@@ -1,6 +1,34 @@
 import { Button as BaseButton } from "@base-ui/react/button";
+import { Monitor, Moon, Sun } from "lucide-react";
 import type { ReactNode } from "react";
+import { Button } from "../components/button";
+
 export type ThemeMode = "system" | "light" | "dark";
+
+export function ThemeToggle({
+  label,
+  theme,
+  onChange,
+}: {
+  label: string;
+  theme: ThemeMode;
+  onChange: (mode: ThemeMode) => void;
+}) {
+  const Icon = { system: Monitor, light: Sun, dark: Moon }[theme];
+  const next = { system: "light", light: "dark", dark: "system" } as const;
+  return (
+    <Button
+      aria-label={label}
+      data-theme={theme}
+      size="icon-sm"
+      variant="ghost"
+      onClick={() => onChange(next[theme])}
+    >
+      <Icon size={16} />
+    </Button>
+  );
+}
+
 export function SettingsPanel({
   contained = false,
   title,

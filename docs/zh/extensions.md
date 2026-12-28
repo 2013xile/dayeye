@@ -38,10 +38,12 @@ DATABASE_URL=postgres://USER:PASSWORD@HOST:5432/DB_NAME
 
 ## 接外部接口或大模型
 
-让 Agent 告诉你变量名，自己把密钥填进不提交到 Git 的 `.env` 或 Cloud 的「环境变量与密钥」。从后端调用服务，别把密钥写进代码、发给浏览器或贴进聊天框。
+请 Agent 在后端读取 `LLM_API_KEY`。把这一项单独写进私密文件，用 `eye env set --from-file ~/.config/my-app.env` 同步到 Cloud。不要把密钥贴进聊天框、发给浏览器或写进日志。
 
 先到 Cloud 的应用设置里看「公网出网白名单」。预览环境只能访问获准的地址，有些环境会完全关闭出网。可以先让 Agent 在本地模拟接口返回的结果。
 
 ## 还想加别的功能
 
 文件存储、按角色分配权限（RBAC）、审批流程、定时任务，都可以先让 Agent 在自己的项目里做一个用得上的版本。也欢迎到 [GitHub 提需求](https://github.com/2013xile/dayeye/issues)，或把通用部分整理成包，提交 Pull Request。
+
+变量设置和发布步骤见[配置与部署](/zh/docs/deploy)。

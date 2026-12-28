@@ -5,6 +5,7 @@ import { Button } from "../ui/components/button";
 import { Input } from "../ui/components/input";
 import { Brand } from "../layouts/shell";
 import { AuthLayout } from "../ui/blocks/auth-layout";
+import { ThemeToggle } from "../ui/blocks/preferences";
 import { Language } from "./settings";
 import { api, ApiError, useLocale } from "../lib";
 export type Setup = {
@@ -96,11 +97,17 @@ export function Auth({ setup }: { setup: Setup }) {
               "Enter your email and password to continue.",
             )
       }
-      theme={theme}
-      onThemeChange={setTheme}
-      toggleLabel={t("切换主题", "Switch theme")}
+      topRight={
+        <>
+          <ThemeToggle
+            label={t("切换主题", "Switch theme")}
+            theme={theme}
+            onChange={setTheme}
+          />
+          <Language compact />
+        </>
+      }
       brand={<Brand name={setup.appName} logo={setup.appLogo} />}
-      language={<Language compact />}
     >
       <form className="grid gap-4" noValidate onSubmit={submit}>
         {(Object.keys(fields) as (keyof Data)[])

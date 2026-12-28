@@ -104,6 +104,19 @@ Set `DAYEYE_CLOUD` to override the saved control URL. Without a configured or sa
 
 For a locally created project, use `eye deploy --new default` (or `--new crm`) to create and bind an application, or `eye deploy --bind INSTANCE_ID` to target an existing application. Both commands deploy the current project.
 
+### Manage Cloud environment variables
+
+Run these commands inside a bound project. Each set saves one batch and restarts a running app once. Each removal restarts it separately. Listings show only names and update times.
+
+```sh
+eye env list --json
+eye env set APP_NAME="Team Desk" APP_LOGO=/assets/logo.svg
+eye env set --from-file ~/.config/my-app.env
+eye env unset APP_LOGO
+```
+
+For secrets, use a private, untracked file or pipe it to `eye env set --from-file -` to keep values out of shell history. Use one nonempty `KEY=VALUE` per line. Blank lines and comment lines are ignored. Optional `export` prefixes and matching quotes are stripped. Duplicate or reserved keys reject the whole batch.
+
 ### Use the Cloud API
 
 Eye generates the `cloud` commands from the [embedded OpenAPI 3.1 snapshot](apps/eye/catalog/cloud-openapi.json). Help and completion work offline. API calls require a running control service and the permissions of the selected endpoint.
@@ -139,7 +152,7 @@ Run `node scripts/sync-ui.mjs` to refresh the standalone copies, then `node scri
 
 ## Verify changes
 
-Edit the Markdown chapters in `docs/{en,zh,ja}/`. Match the filename, slug and order across languages. Use single-line YAML fields and literal `prompt: |` blocks as in `quick-start.md`. Start each section with `##` and use paragraphs, single-line list items, quotes, fenced code, inline code and HTTP(S) links. Run `node scripts/sync-guide.mjs` to refresh the standalone starter and `node scripts/sync-guide.mjs --check` to verify it. The release build rejects drift.
+Edit the Markdown chapters in `docs/{en,zh,ja}/`. Match the filename, slug and order across languages. Use single-line YAML fields and literal `prompt: |` blocks as in `quick-start.md`. Start each section with `##` and use paragraphs, single-line list items, quotes, fenced code, inline code, HTTP(S) links and localized chapter links such as `/zh/docs/deploy`. Run `node scripts/sync-guide.mjs` to refresh the standalone starter and `node scripts/sync-guide.mjs --check` to verify it. The release build rejects drift.
 
 Install Playwright Chromium as described in the starter README. Set `TEST_DATABASE_URL` for PostgreSQL 16 and `TEST_MYSQL_URL` for MySQL 8.0.46. Use dedicated accounts that can create and drop disposable schemas. Run the checks from the repository root.
 

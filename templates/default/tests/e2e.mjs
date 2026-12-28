@@ -332,6 +332,11 @@ async function guide(p, shot, _restart, demo) {
     .waitFor();
   await shot("guide");
   assert(await article.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  assert.equal(
+    await article.locator(".article-head + .guide-prompts + .guide-card").count(),
+    1,
+  );
+  assert.equal(await article.locator(".guide-card + .guide-section").count(), 1);
   for (const card of await article.locator(".guide-card").all()) {
     const button = card.getByRole("button");
     await button.click();
@@ -341,6 +346,8 @@ async function guide(p, shot, _restart, demo) {
       await card.locator("pre").textContent(),
     );
   }
+  await article.getByRole("button", { name: "配置与部署" }).click();
+  await article.getByRole("heading", { name: "配置与部署" }).waitFor();
   await search.press("Escape");
   await drawer.waitFor(hidden);
   await dock.click();
@@ -353,7 +360,7 @@ async function guide(p, shot, _restart, demo) {
   await drawer.getByText(demo ? "DEMO" : "DEV", { exact: true }).waitFor();
   if (mobile) await toc.click();
   await nav
-    .getByRole("button", { name: "Deploy & Let Agents Use Your App" })
+    .getByRole("button", { name: "Deploy & Env" })
     .click();
   await p.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));

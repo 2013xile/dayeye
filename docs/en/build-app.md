@@ -40,3 +40,5 @@ Dayeye uses standard Tailwind CSS v4 and shadcn/ui. Browse [ui.shadcn.com](https
 Paste a page URL, install command or snippet directly into your agent chat. Ask it to adapt the component to the project's Base UI controls, theme tokens and translations with `t(...)`.
 
 > When you add a field, decide what old records should show. Ask for a new migration and test it on a copy of your data. Leave migrations that already ran alone.
+
+See [Deploy & Env](/docs/deploy) for where to set variables and how to publish changes.

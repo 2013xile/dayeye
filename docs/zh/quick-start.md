@@ -14,7 +14,7 @@ prompts:
 
 ## 先让 Agent 检查电脑
 
-打开 Claude Code、Codex、Cursor 或 OpenCode，选一个空目录，把文末第一条提示词发给它。下面这些工具，哪怕你一个都没装过，也可以让 Agent 帮你检查、安装。
+打开 Claude Code、Codex、Cursor 或 OpenCode，选一个空目录，把本章开头的第一条提示词发给它。下面这些工具，哪怕你一个都没装过，也可以让 Agent 帮你检查、安装。
 
 - Go 1.27.5 用来跑后端。
 - Node.js 22 或 24、pnpm 11 或 12 用来构建页面。
@@ -56,3 +56,5 @@ eye dev
 ```
 
 > 拉下来的是初始模板的完整源码和当前 SQLite 数据库的快照。云端建过管理员，就用原账号登录。快照里有私密数据，别提交到 Git。之后改的代码要自己用 Git 保存，云端部署时上传的是编译好的程序。
+
+在绑定的项目里，Agent 可以用 `eye env list` 查看云端变量名，用 `eye env set APP_NAME=山间仓库` 改名，用 `eye env unset APP_NAME` 恢复默认名称。操作前先看[配置与部署](/zh/docs/deploy)。

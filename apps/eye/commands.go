@@ -59,7 +59,7 @@ func newRoot() (*cobra.Command, error) {
 			return projectCloud(cmd.Context(), "pull", args[0], args[1], "")
 		}},
 	)
-	root.AddCommand(deployCommand())
+	root.AddCommand(deployCommand(), envCommand())
 	logs := &cobra.Command{Use: "logs", Short: "Read application logs", Args: cobra.NoArgs}
 	follow := logs.Flags().BoolP("follow", "f", false, "Stream logs until interrupted")
 	logs.RunE = func(cmd *cobra.Command, _ []string) error {

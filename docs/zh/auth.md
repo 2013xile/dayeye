@@ -19,9 +19,10 @@ prompts:
 
 初始应用可以创建第一个管理员，用邮箱和密码登录。要让同事加入，先请 Agent 做好注册或邀请流程，接入 [Core 自带的账号策略](https://github.com/2013xile/dayeye/tree/main/core/auth)。应用检查这些开关后，下面的设置才会生效。
 
-```dotenv
-ALLOW_SIGNUP=false
-REQUIRE_EMAIL_VERIFICATION=true
+测试邮件送达后，在绑定的 Cloud 应用里一次设置两项。
+
+```sh
+eye env set ALLOW_SIGNUP=false REQUIRE_EMAIL_VERIFICATION=true
 ```
 
 - 想开放注册，把 `ALLOW_SIGNUP` 设为 `true`。内部工具只允许受邀加入，就保持 `false`，再给管理员做个邀请入口。
@@ -45,3 +46,5 @@ REQUIRE_EMAIL_VERIFICATION=true
 1. 全部源码都在你手里，直接让 Agent 在自己的应用里接入。
 2. 去 [GitHub Issues](https://github.com/2013xile/dayeye/issues) 说说团队的使用场景。
 3. 想分享给大家，就让 Agent 按 `packages/` 的约定整理代码、补好测试，检查后提交 Pull Request。
+
+变量设置和发布步骤见[配置与部署](/zh/docs/deploy)。

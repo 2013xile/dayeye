@@ -29,18 +29,30 @@ function search(chapters: Chapter[], query: string) {
   );
 }
 
-function inline(text: string) {
+function inline(text: string, openChapter: (id: string) => void) {
   return text
-    .split(/(`[^`]+`|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g)
+    .split(/(`[^`]+`|\[[^\]]+\]\((?:https?:\/\/|\/(?:zh\/|ja\/)?docs\/)[^\s)]+\))/g)
     .map((part, index) => {
       if (index % 2 === 0) return part;
       if (part.startsWith("`"))
         return <code key={index}>{part.slice(1, -1)}</code>;
       const split = part.indexOf("](");
+      const href = part.slice(split + 2, -1);
+      if (href.startsWith("/")) {
+        return (
+          <BaseButton
+            key={index}
+            className="underline underline-offset-3"
+            onClick={() => openChapter(href.split("/").at(-1)!)}
+          >
+            {part.slice(1, split)}
+          </BaseButton>
+        );
+      }
       return (
         <a
           key={index}
-          href={part.slice(split + 2, -1)}
+          href={href}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -50,13 +62,19 @@ function inline(text: string) {
     });
 }
 
-function Block({ block }: { block: GuideBlock }) {
+function Block({
+  block,
+  openChapter,
+}: {
+  block: GuideBlock;
+  openChapter: (id: string) => void;
+}) {
   if ("items" in block && block.items) {
     const List = block.kind === "ol" ? "ol" : "ul";
     return (
       <List>
         {block.items.map((item, i) => (
-          <li key={i}>{inline(item)}</li>
+          <li key={i}>{inline(item, openChapter)}</li>
         ))}
       </List>
     );
@@ -70,7 +88,7 @@ function Block({ block }: { block: GuideBlock }) {
   }
   const Tag =
     block.kind === "blockquote" || block.kind === "h4" ? block.kind : "p";
-  return <Tag>{inline(block.text)}</Tag>;
+  return <Tag>{inline(block.text, openChapter)}</Tag>;
 }
 
 async function copyText(text: string, button: HTMLButtonElement) {
@@ -141,6 +159,12 @@ export default function Guide() {
   const matches = search(chapters, query);
   const active =
     matches.find((chapter) => chapter.id === selected) ?? matches[0];
+
+  function openChapter(id: string) {
+    setQuery("");
+    select(id);
+    expand(false);
+  }
 
   useLayoutEffect(() => {
     const drawer = dialog.current!;
@@ -286,19 +310,23 @@ export default function Guide() {
                   <h2>{active.title}</h2>
                   <p>{active.summary}</p>
                 </div>
-                {active.sections.map(({ heading, blocks }) => (
-                  <section className="guide-section" key={heading}>
-                    <h3>{inline(heading)}</h3>
-                    {blocks.map((block, index) => (
-                      <Block key={index} block={block} />
-                    ))}
-                  </section>
-                ))}
                 <h3 className="guide-prompts">
                   {t("Agent 提示词", "Agent Prompts")}
                 </h3>
                 {active.prompts.map((card) => (
                   <Card key={card.title} card={card} />
+                ))}
+                {active.sections.map(({ heading, blocks }) => (
+                  <section className="guide-section" key={heading}>
+                    <h3>{inline(heading, openChapter)}</h3>
+                    {blocks.map((block, index) => (
+                      <Block
+                        key={index}
+                        block={block}
+                        openChapter={openChapter}
+                      />
+                    ))}
+                  </section>
                 ))}
               </>
             ) : (

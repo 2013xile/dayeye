@@ -177,12 +177,14 @@ export function AppShell({
     onClick,
     renderLink,
   }: NavigationItem) {
+    const interactive = renderLink || href || onClick;
     const props = {
       title: label,
       "aria-label": label,
       "aria-current": active ? ("page" as const) : undefined,
       className:
-        "flex items-center gap-2 h-9 hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium " +
+        "flex items-center gap-2 h-9 aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium " +
+        (interactive ? "hover:bg-sidebar-accent " : "text-sm cursor-default ") +
         (rail ? "justify-center px-0" : "px-2"),
       children: (
         <>
@@ -191,6 +193,7 @@ export function AppShell({
         </>
       ),
     };
+    if (!interactive) return <span {...props} />;
     if (renderLink) return renderLink({ ...props, onClick: close });
     if (!href)
       return (

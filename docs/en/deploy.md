@@ -1,9 +1,12 @@
 ---
 slug: deploy
 order: 8
-title: Deploy & Let Agents Use Your App
-summary: Update a Cloud preview or run the app on your own server. Then give another agent a way to work with real records.
+title: Deploy & Env
+summary: Set variables, publish a Cloud preview or run your own server, then give an agent access to the app.
 prompts:
+  - title: Update my Cloud settings
+    prompt: |
+      Check which Cloud app this Dayeye project is bound to. Run eye env list and ask which keys to change. Show me the proposed key names before writing. For secrets, use a private file I provide without displaying its contents. Apply approved updates in one eye env set command and verify the names and update times.
   - title: Check and update my preview
     prompt: |
       In this Dayeye project, confirm the linked Cloud app ID with me. Stop local dev, review pending migrations and confirm a backup. Run go test ./..., pnpm typecheck, pnpm build and browser tests. If they pass and I approve the target, run eye deploy and watch eye logs -f. Check sign-in and one existing record without printing private data.
@@ -14,6 +17,24 @@ prompts:
     prompt: |
       Inspect this Dayeye app’s /openapi.json and ./bin/my-app cli --help. Write a short handoff with actual commands to check health, query a record and propose one update. Use placeholders for API_URL, ORIGIN and SESSION. Verify read-only examples with test data. Require confirmation for writes and never include a real cookie.
 ---
+
+## Where environment variables live
+
+Use the same variable names in each environment. Each keeps its own values.
+
+- Local development reads `.env` from the project folder. Add one `KEY=VALUE` per line and restart `eye dev`.
+- In Cloud, you or your agent can run `eye env` directly after `eye login` and `eye pull`. A project linked by `eye deploy --new` or `--bind` works too.
+- On your server, set process variables or load `config.toml` with `CONFIG=config.toml`. Use lowercase keys such as `app_name` in the file. Process variables override `.env`, which overrides the file.
+
+From the linked project, set two public values for an existing logo, check the names and update times, then remove the logo override to restore the default.
+
+```sh
+eye env set APP_NAME="North Pier" APP_LOGO=/assets/logo-v1.svg
+eye env list
+eye env unset APP_LOGO
+```
+
+Each batch restarts a running app once. Each deletion restarts it separately. For secrets, use `eye env set --from-file ~/.config/my-app.env` or read stdin with `--from-file -`. Keep values out of chat, Git and shell history.
 
 ## Update a Cloud preview
 

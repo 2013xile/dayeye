@@ -19,9 +19,10 @@ prompts:
 
 The starter lets you create the first administrator and sign in with email and password. For additional accounts, ask your agent to build registration or invitations and connect [Core's signup policy](https://github.com/2013xile/dayeye/tree/main/core/auth). These settings take effect once the app checks them.
 
-```dotenv
-ALLOW_SIGNUP=false
-REQUIRE_EMAIL_VERIFICATION=true
+After testing mail delivery, apply both settings to the linked Cloud app.
+
+```sh
+eye env set ALLOW_SIGNUP=false REQUIRE_EMAIL_VERIFICATION=true
 ```
 
 - Set `ALLOW_SIGNUP` to `true` for open registration. Keep it `false` for an invite-only team and give administrators a way to invite people.
@@ -45,3 +46,5 @@ For Feishu / Lark, WeCom, DingTalk, WeChat, SMS OTP or a passkey, you have three
 1. Ask your agent to build it in your app. You own all the source.
 2. Describe your use case in [GitHub Issues](https://github.com/2013xile/dayeye/issues).
 3. Ask your agent to follow the `packages/` conventions, add tests and prepare a pull request you can review and submit.
+
+See [Deploy & Env](/docs/deploy) for where to set variables and how to publish changes.

@@ -32,6 +32,11 @@ func sandbox(t *testing.T) {
 
 func eye(t *testing.T, args ...string) (string, error) {
 	t.Helper()
+	return eyeInput(t, "stdin-value\n", args...)
+}
+
+func eyeInput(t *testing.T, input string, args ...string) (string, error) {
+	t.Helper()
 	root, err := newRoot()
 	if err != nil {
 		t.Fatal(err)
@@ -39,7 +44,8 @@ func eye(t *testing.T, args ...string) (string, error) {
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetArgs(args)
-	root.SetIn(strings.NewReader("stdin-value\n"))
+	root.SetIn(strings.NewReader(input))
+	root.SetErr(&out)
 	err = root.ExecuteContext(t.Context())
 	return out.String(), err
 }
@@ -47,7 +53,8 @@ func eye(t *testing.T, args ...string) (string, error) {
 func TestCloudTree(t *testing.T) {
 	sandbox(t)
 	for args, names := range map[string]string{
-		"":                    "completion new build dev version login pull deploy logs open cloud",
+		"":                    "completion new build dev version login pull deploy env logs open cloud",
+		"env":                 "list set unset",
 		"cloud":               "apps admin session",
 		"cloud apps":          "list info create check-slug delete wake sleep reset",
 		"cloud admin":         "overview instances instance users user templates audit sleep-all login logout get-session",

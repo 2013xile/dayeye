@@ -38,10 +38,12 @@ DATABASE_URL=postgres://USER:PASSWORD@HOST:5432/DB_NAME
 
 ## Connect an API or a language model
 
-Ask your agent for the key name. Put the value in a private `.env` file or Cloud Environment Variables. Keep keys out of source, browser code and chat. Have the backend call the service.
+Ask your agent to read `LLM_API_KEY` on the server. Put just that assignment in a private file and run `eye env set --from-file ~/.config/my-app.env` to sync it to Cloud. Keep the value out of chat, client code and logs.
 
 In Cloud app settings, check Outbound network. Previews can reach only allowlisted destinations, and some previews have all outbound connections blocked. Try a mock response locally first.
 
 ## Need something else?
 
 For file storage, role-based access control (RBAC), approvals or scheduled jobs, have your agent build the first use case in your project. You can also [open an issue](https://github.com/2013xile/dayeye/issues) or contribute a reusable package in a pull request.
+
+See [Deploy & Env](/docs/deploy) for where to set variables and how to publish changes.

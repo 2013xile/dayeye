@@ -124,14 +124,10 @@ func login(ctx context.Context, host string) error {
 	}
 	return errors.New("authorization timed out")
 }
-func request(ctx context.Context, control, path string, body io.Reader, h map[string]string) ([]byte, error) {
+func request(ctx context.Context, method, control, path string, body io.Reader, h map[string]string) ([]byte, error) {
 	token, e := loadToken(control)
 	if e != nil {
 		return nil, e
-	}
-	method := "GET"
-	if body != nil {
-		method = "POST"
 	}
 	req, e := http.NewRequestWithContext(ctx, method, control+"/api/apps"+path, body)
 	if e != nil {
@@ -146,8 +142,11 @@ func request(ctx context.Context, control, path string, body io.Reader, h map[st
 		return nil, e
 	}
 	defer res.Body.Close()
+	if res.StatusCode == http.StatusNoContent && method != "GET" {
+		return nil, nil
+	}
 	if res.StatusCode != 200 {
-		return nil, fmt.Errorf("cloud %s: %s", res.Status, http.StatusText(res.StatusCode))
+		return nil, fmt.Errorf("cloud %d: %s", res.StatusCode, http.StatusText(res.StatusCode))
 	}
 	b, e := io.ReadAll(io.LimitReader(res.Body, 64<<20+1))
 	if len(b) > 64<<20 {
@@ -177,7 +176,7 @@ func projectCloud(ctx context.Context, action, id, dest, template string) error 
 		if p.Template != template {
 			return errors.New("template mismatch")
 		}
-		data, e := request(ctx, host, "?template="+url.QueryEscape(template), bytes.NewReader(nil), nil)
+		data, e := request(ctx, "POST", host, "?template="+url.QueryEscape(template), bytes.NewReader(nil), nil)
 		if e != nil {
 			return e
 		}
@@ -196,13 +195,13 @@ func projectCloud(ctx context.Context, action, id, dest, template string) error 
 	}
 	endpoint := "/" + b.ID + "/"
 	if action == "logs" {
-		data, e := request(ctx, host, endpoint+"logs", nil, nil)
+		data, e := request(ctx, "GET", host, endpoint+"logs", nil, nil)
 		if e == nil {
 			fmt.Print(string(data))
 		}
 		return e
 	}
-	data, e := request(ctx, host, endpoint+"info", nil, nil)
+	data, e := request(ctx, "GET", host, endpoint+"info", nil, nil)
 	if e != nil {
 		return e
 	}
@@ -239,14 +238,14 @@ func projectCloud(ctx context.Context, action, id, dest, template string) error 
 				return errors.New("destination must be empty")
 			}
 		}
-		src, e := request(ctx, host, endpoint+"source", nil, nil)
+		src, e := request(ctx, "GET", host, endpoint+"source", nil, nil)
 		if e != nil {
 			return e
 		}
 		if fmt.Sprintf("%x", sha256.Sum256(src)) != info.Digest {
 			return errors.New("template digest mismatch")
 		}
-		db, e := request(ctx, host, endpoint+"snapshot", nil, nil)
+		db, e := request(ctx, "GET", host, endpoint+"snapshot", nil, nil)
 		if e != nil {
 			return e
 		}
@@ -291,7 +290,7 @@ func projectCloud(ctx context.Context, action, id, dest, template string) error 
 	if e != nil {
 		return e
 	}
-	_, e = request(ctx, host, endpoint+"deploy", bytes.NewReader(data), map[string]string{"X-Version": strconv.Itoa(info.Version), "X-Template": p.Template, "X-Arch": info.Arch, "X-Sha256": fmt.Sprintf("%x", sha256.Sum256(data))})
+	_, e = request(ctx, "POST", host, endpoint+"deploy", bytes.NewReader(data), map[string]string{"X-Version": strconv.Itoa(info.Version), "X-Template": p.Template, "X-Arch": info.Arch, "X-Sha256": fmt.Sprintf("%x", sha256.Sum256(data))})
 	if e != nil {
 		return e
 	}

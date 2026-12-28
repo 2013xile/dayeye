@@ -6,37 +6,25 @@ summary: Put your name on the sign-in page and sidebar, then give the browser ta
 prompts:
   - title: Give my project a new identity
     prompt: |
-      Rename this Dayeye app to North Pier. Design a minimal monochrome SVG pier for public/assets/logo-v1.svg and an adaptive public/favicon.svg for light and dark tabs. Set app_name and app_logo in config.toml, show how to load it with CONFIG, and check the browser title, sign-in page and expanded and collapsed sidebar in both themes.
+      Rename this Dayeye app to North Pier with APP_NAME. Design a simple monochrome pier for public/assets/logo-v1.svg and point APP_LOGO to /assets/logo-v1.svg. Add an adaptive public/favicon.svg. Rebuild and check the browser title, sign-in screen and expanded and collapsed sidebar in both themes.
   - title: Prepare a Cloud preview for a client
     prompt: |
-      Prepare two lines for Dayeye Cloud's bulk environment import for a florist called Fern Studio. Use APP_NAME and a compact single-line inline SVG leaf as APP_LOGO. Include a viewBox and an SVG namespace. Show me the preview and explain how to check it on the sign-in page and sidebar without deploying.
+      Design a leaf for Fern Studio as a single-line SVG with a viewBox and namespace. Show me the design, confirm the linked Cloud app, then use eye env set to update APP_NAME and APP_LOGO together. Check sign-in and the sidebar without redeploying.
 ---
 
-## Change a running preview
+## Choose a name and logo
 
-1. Open your app in [Dayeye Cloud](https://cloud.dayeye.dev) and choose Environment Variables.
-2. Set `APP_NAME` to the name customers should see and `APP_LOGO` to a public image URL or a single line of `<svg>...</svg>`. You can paste both lines below into bulk import.
-3. Save. Cloud restarts the running container automatically. Refresh the page to see the result. No redeploy is needed.
+Ask your agent to set `APP_NAME` to the name customers will see. For `APP_LOGO`, use a public image URL, a single line of SVG or a path the app already serves. To update a linked Cloud preview with an existing image, run this command.
 
-```dotenv
-APP_NAME=North Pier
-APP_LOGO=<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="teal"/></svg>
+```sh
+eye env set APP_NAME="North Pier" APP_LOGO=/assets/logo-v1.svg
 ```
 
-> Both values are public. Open an image URL in a private window first. If it asks you to sign in, your customers won't see the logo either.
+> Both values are public. Open the image in a private window to make sure customers can see it before signing in.
 
-## Keep the design in Git
+## Include new artwork in the build
 
-Ask your agent to create or replace these two files before building.
+- Put the logo in `public/assets/logo-v1.svg`. Change the filename when you replace the image so browsers fetch the new version.
+- Use `public/favicon.svg` for the tab icon. Check it at 16 pixels on light and dark backgrounds.
 
-- `public/assets/logo-v1.svg` appears beside the app name when you point the logo setting at it.
-- `public/favicon.svg` is the tab icon. Keep its light and dark versions readable at 16 pixels.
-
-For self-hosting, save the following in `config.toml` and start the server with `CONFIG=config.toml` in its environment. For local use, you can set `APP_NAME` and `APP_LOGO` in `.env` instead.
-
-```toml
-app_name = "North Pier"
-app_logo = "/assets/logo-v1.svg"
-```
-
-Rebuild with `eye build` or run `eye deploy` for a linked preview. Cloud receives the binary, so set the name and logo path there too. Environment variables take precedence over the file.
+Rebuild when files change. For publishing and variable settings, see [Deploy & Env](/docs/deploy).

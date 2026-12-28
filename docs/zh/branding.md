@@ -6,37 +6,25 @@ summary: 先让登录页和侧边栏换上自己的招牌，再给浏览器标�
 prompts:
   - title: 给应用设计一套标识
     prompt: |
-      把这个 Dayeye 应用改名为「山间仓库」。用山峰和屋顶设计极简单色 SVG，保存到 public/assets/logo-v1.svg，再做一份能适配深浅背景的 public/favicon.svg。在 config.toml 配好 app_name 和 app_logo，告诉我怎么用 CONFIG 加载。在浏览器里切换明暗主题，检查标题、登录页和侧边栏展开、收起后的效果。
+      用 APP_NAME 把这个 Dayeye 应用改名为「山间仓库」。用山峰和屋顶设计极简单色 SVG，保存到 public/assets/logo-v1.svg，把 APP_LOGO 指向 /assets/logo-v1.svg。再做一份适配深浅背景的 public/favicon.svg。重新构建，切换明暗主题，检查标题、登录页和侧边栏展开、收起后的效果。
   - title: 给客户准备云端演示
     prompt: |
-      客户的花店叫「青叶花房」。请生成能直接粘贴到 Dayeye Cloud 环境变量批量导入框的两行内容，APP_NAME 用店名，APP_LOGO 用单行的叶片 SVG，带上 viewBox 和命名空间。先让我看图，再教我怎么在不重新部署的情况下检查登录页和侧边栏。
+      客户的花店叫「青叶花房」。请用带 viewBox 和命名空间的单行 SVG 设计一片叶子。先让我看图，确认绑定的 Cloud 应用，再用一次 eye env set 更新 APP_NAME 和 APP_LOGO。不用重新部署，刷新登录页和侧边栏检查效果。
 ---
 
-## 云端改名，保存就生效
+## 选好名称和图片
 
-1. 在 [Dayeye Cloud](https://cloud.dayeye.dev) 打开应用，进入「环境变量与密钥」。
-2. 把 `APP_NAME` 设为应用名称，`APP_LOGO` 填公开可访问的图片网址，或一整行 `<svg>...</svg>`。想先看看效果，可以批量导入下面两行。
-3. 保存后，Cloud 会自动重启正在运行的容器。刷新页面就能看到变化，不用重新部署。
+让 Agent 把 `APP_NAME` 设为客户看到的名称。`APP_LOGO` 可以用公开的图片网址、单行 SVG，或应用已有的图片路径。假设图片已上线，用下面的命令就能更新绑定的 Cloud 预览。
 
-```dotenv
-APP_NAME=山间仓库
-APP_LOGO=<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M1 21 12 3 23 21Z" fill="teal"/></svg>
+```sh
+eye env set APP_NAME=山间仓库 APP_LOGO=/assets/logo-v1.svg
 ```
 
 > 这两项都会公开显示。用无痕窗口打开图片网址试试，如果还得登录，客户也看不到图。
 
-## 把品牌文件放进 Git
+## 把新图片打包进应用
 
-要长期使用或自己部署，让 Agent 新建或替换两个文件。
+- 把 Logo 放在 `public/assets/logo-v1.svg`。更新图片时换个文件名，避免浏览器继续用缓存的旧图。
+- 浏览器标签页用 `public/favicon.svg`。在深浅背景下都试试，缩到 16 像素也要能认出来。
 
-- `public/assets/logo-v1.svg` 是登录页和侧边栏用的图，记得把配置指向它。
-- `public/favicon.svg` 是浏览器标签页的小图标，要能随系统切换深浅配色，缩到 16 像素也能认出来。
-
-自己部署时，把下面的内容写进 `config.toml`，启动服务前设置环境变量 `CONFIG=config.toml`。本地也可以直接在 `.env` 里写 `APP_NAME` 和 `APP_LOGO`。
-
-```toml
-app_name = "山间仓库"
-app_logo = "/assets/logo-v1.svg"
-```
-
-改完图片用 `eye build` 重新构建。已绑定云端的项目可以用 `eye deploy` 发布。云端收到的是编译好的程序，名称和图片路径也要在云端设置。环境变量的优先级高于配置文件。
+改动文件后要重新构建。发布和变量设置见[配置与部署](/zh/docs/deploy)。

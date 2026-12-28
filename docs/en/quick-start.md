@@ -14,7 +14,7 @@ prompts:
 
 ## Get your tools ready
 
-Open an empty workspace in Claude Code, Codex, Cursor or OpenCode. Paste the first prompt below. Your coding agent can check your computer and install missing tools for you.
+Open an empty workspace in Claude Code, Codex, Cursor or OpenCode. Paste the first prompt above. Your coding agent can check your computer and install missing tools for you.
 
 - Go 1.27.5 runs the server.
 - Node.js 22 or 24 and pnpm 11 or 12 build the screens.
@@ -56,3 +56,5 @@ eye dev
 ```
 
 > You get the full original template source and a copy of the current SQLite database. If you already created an admin online, use that account locally. Keep data private and save later code changes in Git. Cloud deployments store the built program.
+
+From the linked folder, your agent can inspect Cloud keys with `eye env list`, change a name with `eye env set APP_NAME="North Pier"` or restore the default with `eye env unset APP_NAME`. See [Deploy & Env](/docs/deploy) before changing a running preview.
