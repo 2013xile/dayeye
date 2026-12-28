@@ -6,11 +6,6 @@ title: API Tokens (Token)
 summary: Issue revocable personal or organization API tokens for CI, scripts, and integrations with packages/token.
 ---
 
-## When to use API tokens vs device login
-
-- **Device login (`cli login`)**: best for humans and interactive AI Agents authenticating through a browser without pasting long-lived secrets.
-- **API tokens (`packages/token`)**: built for headless CI pipelines, webhooks, scheduled scripts, and server-to-server integrations.
-
 ## Personal and organization tokens in one clean model
 
 `packages/token` works across SQLite, PostgreSQL, and MySQL using polymorphic ownership so it fits both single-team tools and multi-tenant SaaS apps:

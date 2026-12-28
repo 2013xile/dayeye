@@ -6,11 +6,6 @@ title: API トークン（Token）
 summary: packages/token で CI・スクリプト・外部連携向けの個人／組織 API トークンを発行・管理します。
 ---
 
-## デバイスログインとの使い分け
-
-- **デバイスログイン（`cli login`）**：人や対話型 AI エージェントがブラウザー経由で安全にログインしたいときに使います。
-- **API トークン（`packages/token`）**：CI パイプライン、Webhook、定期スクリプト、外部システムからの自動呼び出しに向いています。
-
 ## 個人トークンと組織トークンをすっきり両立
 
 `packages/token` は SQLite・PostgreSQL・MySQL に対応し、単一チームでもマルチテナント SaaS でもそのまま使える構成です：
