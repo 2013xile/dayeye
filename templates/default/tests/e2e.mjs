@@ -284,7 +284,7 @@ async function guide(p, shot, _restart, demo) {
   else await p.getByRole("button", { name: "开始构建" }).click();
   await article.getByRole("heading", { name: "快速开始" }).waitFor();
   await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-  assert.equal(await drawer.locator("nav button").count(), 12);
+  assert.equal(await drawer.locator("nav button").count(), 13);
   for (const selector of [
     "ul li",
     "ol li",
