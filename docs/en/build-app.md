@@ -1,7 +1,8 @@
 ---
 slug: build-app
 order: 5
-title: Build Pages & Features
+group: guide
+title: Build Pages & UI
 summary: Align on the workflow before your Agent writes code, and reuse ready-made shadcn/ui components.
 ---
 

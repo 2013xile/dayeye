@@ -1,7 +1,8 @@
 ---
 slug: branding
 order: 2
-title: 更换应用名称与 Logo
+group: guide
+title: 应用名称与 Logo
 summary: 把默认的 Dayeye 标识换成你自己的产品名字、Logo 和浏览器标签页图标。
 ---
 

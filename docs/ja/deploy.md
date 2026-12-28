@@ -1,14 +1,15 @@
 ---
 slug: deploy
-order: 8
+order: 7
+group: guide
 title: 設定とデプロイ
-summary: 設定をすっきり整理し、Dayeye Cloud へ 1 コマンド公開、または単一バイナリで自社サーバーに配備します。
+summary: 設定をすっきり整理し、Dayeye Cloud へ 1 コマンド公開、セルフホスト、独立した業務 CLI ビルドまで行えます。
 ---
 
 ## 設定は 2 種類に分ける
 
 - **機密ではないアプリ設定は `config.toml` に書く**：`app_name` や `app_logo` などは Git にコミットしておくと、`eye deploy` でも `eye build` でも自動的にバイナリへ組み込まれ、どの環境でも同じ設定で動きます。
-- **シークレットや環境ごとの値は Git に入れない**：DB パスワード、SMTP 認証情報、SSO シークレット、API キーはローカルでは `.env`、Dayeye Cloud では `eye env`、セルフホスト時はサーバー環境変数または `CONFIG` ファイルで渡します。
+- **シークレットや環境ごとの値は Git に入れない**：DB パスワード、SMTP 認証情報、SSO シークレットなどはローカルでは `.env`、Dayeye Cloud では `eye env`、セルフホスト時はサーバー環境変数または `CONFIG` ファイルで渡します。
 
 優先順位は高い順に、プロセス環境変数 > `.env` > ディスク上の設定ファイル > 組み込み `config.toml` です。
 
@@ -50,13 +51,14 @@ eye build
 
 Linux VPS や Docker コンテナーに配置し、`ORIGIN` に公開 URL を設定、前段に Caddy や Nginx で HTTPS を付け、`DATA_DIR`（または外部 DB）を定期的にバックアップしてください。サーバー上の別ファイルを使う場合は `CONFIG=/etc/my-app/config.toml` を指定します。
 
-## 外部の AI エージェントからアプリを操作する
+## 人や AI エージェント向けの独立した業務 CLI をビルド
 
-実装した API は自動で `/openapi.json` と組み込み CLI に公開されるため、他のエージェントやスクリプトから直接アプリを操作できます：
+実装した API は自動で `/openapi.json` と CLI に公開されます。サーバー内蔵の `./bin/my-app cli` に加え、`eye build --cli` でフロントエンドや DB ドライバーを含まない軽量なクライアント専用 CLI を別途ビルドし、チームやエージェント環境へ配布できます：
 
 ```sh
-./bin/my-app cli --help
-./bin/my-app cli system health --json
+eye build --cli
+./bin/my-app-cli login <アプリの URL>
+./bin/my-app-cli --help
 ```
 
-リモートのアプリを呼ぶときは `API_URL` と `ORIGIN` を指定してください。
+ログインはブラウザーのデバイスコード承認を使うため、パスワードや Cookie をチャットや端末に貼り付ける必要はありません。

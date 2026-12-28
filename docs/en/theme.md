@@ -1,6 +1,7 @@
 ---
 slug: theme
 order: 3
+group: guide
 title: Theme & Visual Style
 summary: Pick a shadcn theme you like — or describe the look in plain words — and let your Agent apply it.
 ---

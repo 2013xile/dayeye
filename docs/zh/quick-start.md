@@ -1,6 +1,7 @@
 ---
 slug: quick-start
 order: 1
+group: guide
 title: 快速开始
 summary: 只需要一个 Coding Agent，几分钟就能把你的第一个 Dayeye 应用跑起来。
 ---

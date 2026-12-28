@@ -1,6 +1,7 @@
 ---
 slug: quick-start
 order: 1
+group: guide
 title: クイックスタート
 summary: コーディングエージェントがあれば、数分で最初の Dayeye アプリを動かせます。
 ---

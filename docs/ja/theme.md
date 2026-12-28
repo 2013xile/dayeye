@@ -1,7 +1,8 @@
 ---
 slug: theme
 order: 3
-title: テーマと配色の変更
+group: guide
+title: テーマと配色
 summary: 気に入った shadcn テーマを選ぶか、言葉で雰囲気を伝えるだけでエージェントが配色を整えます。
 ---
 

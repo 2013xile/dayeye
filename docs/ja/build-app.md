@@ -1,7 +1,8 @@
 ---
 slug: build-app
 order: 5
-title: ページと機能を作る
+group: guide
+title: ページと UI 開発
 summary: まず業務の流れを揃えてから実装を頼み、UI は既製コンポーネントを活用します。
 ---
 

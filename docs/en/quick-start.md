@@ -1,6 +1,7 @@
 ---
 slug: quick-start
 order: 1
+group: guide
 title: Quick Start
 summary: All you need is a Coding Agent — get your first Dayeye app running in minutes.
 ---

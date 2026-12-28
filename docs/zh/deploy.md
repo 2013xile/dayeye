@@ -1,14 +1,15 @@
 ---
 slug: deploy
-order: 8
+order: 7
+group: guide
 title: 配置与部署
-summary: 像管理现代云应用一样管好配置，一键发到 Dayeye Cloud，或编成单二进制部署到自己的服务器。
+summary: 分层管好配置与密钥，一键发到 Dayeye Cloud、单二进制自托管，并打包独立业务 CLI 给 Agent 调用。
 ---
 
 ## 两类配置，分开放最省心
 
 - **普通非敏感配置写进 `config.toml`**：比如 `app_name`、`app_logo` 等，直接提交到 Git。`eye deploy` 和 `eye build` 都会把 `config.toml` 自动打进可执行文件里，本地、云端和自托管一次生效。
-- **密钥与环境差异放环境变量**：比如数据库密码、SMTP 密钥、SSO Secret、大模型 API Key，**绝不提交到 Git**。本地开发放在 `.env` 里，云端用 `eye env` 管理，自托管时用服务器环境变量或外部 `CONFIG` 文件传入。
+- **密钥与环境差异放环境变量**：比如数据库密码、SMTP 密钥、SSO Secret，**绝不提交到 Git**。本地开发放在 `.env` 里，云端用 `eye env` 管理，自托管时用服务器环境变量或外部 `CONFIG` 文件传入。
 
 同一项配置的优先级从高到低是：进程环境变量 > `.env` > 磁盘配置文件 > 随程序打包的 `config.toml`。
 
@@ -50,13 +51,14 @@ eye build
 
 把这个文件放到任意 Linux 服务器或 Docker 容器里即可运行。上线前把 `ORIGIN` 设为你的正式域名、用 Caddy 或 Nginx 配好 HTTPS，再定期备份 `DATA_DIR` 或外部数据库。如果需要在服务器上使用独立的配置文件，可以通过 `CONFIG=/etc/my-app/config.toml` 指定。
 
-## 让外部 AI Agent 调用你的应用
+## 打包独立业务 CLI，供人或 AI Agent 调用
 
-你在 Dayeye 里写的业务接口会自动生成 OpenAPI 文档（`/openapi.json`）以及内置 CLI，不需要折腾浏览器自动化就能让其他 Agent 或脚本操作你的系统：
+你在 Dayeye 里写的业务接口会自动生成 OpenAPI 文档（`/openapi.json`）以及配套 CLI。除了服务端自带的 `./bin/my-app cli`，还可以用 `eye build --cli` 单独编出一个轻量的纯客户端 CLI（不包含前端资源与数据库驱动），发给同事或部署到跑 Agent 的机器上：
 
 ```sh
-./bin/my-app cli --help
-./bin/my-app cli system health --json
+eye build --cli
+./bin/my-app-cli login <你的应用地址>
+./bin/my-app-cli --help
 ```
 
-远程调用时配上 `API_URL` 和 `ORIGIN` 即可。
+登录采用浏览器设备码授权，不需要在终端或对话里粘贴密码或 Cookie。

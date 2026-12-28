@@ -1,14 +1,15 @@
 ---
 slug: deploy
-order: 8
+order: 7
+group: guide
 title: Deploy & Configuration
-summary: Keep config clean across environments, publish to Dayeye Cloud in one command, or self-host a single binary anywhere.
+summary: Keep config clean across environments, publish to Dayeye Cloud in one command, self-host anywhere, or ship a standalone App CLI.
 ---
 
 ## Two layers of configuration
 
 - **Non-sensitive app config goes in `config.toml`**: settings like `app_name` and `app_logo` are committed to Git and embedded automatically by both `eye deploy` and `eye build`. Change them once and they work everywhere.
-- **Secrets and environment overrides stay out of Git**: keep database URLs, SMTP passwords, SSO secrets, and API keys in `.env` locally, manage them with `eye env` on Dayeye Cloud, or pass server environment variables (or `CONFIG=/path/to/file.toml`) when self-hosting.
+- **Secrets and environment overrides stay out of Git**: keep database URLs, SMTP passwords, and SSO secrets in `.env` locally, manage them with `eye env` on Dayeye Cloud, or pass server environment variables (or `CONFIG=/path/to/file.toml`) when self-hosting.
 
 Precedence from highest to lowest: process environment variables > `.env` > config file on disk > embedded `config.toml`.
 
@@ -50,13 +51,14 @@ eye build
 
 Drop it onto any Linux VPS or Docker container, set `ORIGIN` to your public URL, put Caddy or Nginx in front for HTTPS, and back up `DATA_DIR` (or your external database). To override settings from a server file, set `CONFIG=/etc/my-app/config.toml`.
 
-## Let other AI Agents use your app
+## Build a standalone App CLI for humans and AI Agents
 
-Every API your Agent builds is automatically documented at `/openapi.json` and exposed through your app's built-in CLI, so external Agents and scripts can operate your live app directly:
+Every API your Agent builds is automatically documented at `/openapi.json` and exposed as a CLI. Alongside `./bin/my-app cli`, you can build a lightweight client-only CLI binary (`eye build --cli`, without frontend assets or database drivers) to share with teammates or install on any machine running an AI Agent:
 
 ```sh
-./bin/my-app cli --help
-./bin/my-app cli system health --json
+eye build --cli
+./bin/my-app-cli login <your-app-url>
+./bin/my-app-cli --help
 ```
 
-Pass `API_URL` and `ORIGIN` when calling a remote instance.
+Sign-in uses browser device authorization — no passwords or cookies pasted into terminals or chat prompts.

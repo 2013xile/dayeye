@@ -3,6 +3,7 @@
     {
       "slug": "quick-start",
       "order": 1,
+      "group": "guide",
       "en": {
         "title": "Quick Start",
         "summary": "All you need is a Coding Agent — get your first Dayeye app running in minutes.",
@@ -241,6 +242,7 @@
     {
       "slug": "branding",
       "order": 2,
+      "group": "guide",
       "en": {
         "title": "App Name & Logo",
         "summary": "Replace the default Dayeye branding with your own product name, logo, and browser tab icon.",
@@ -283,7 +285,7 @@
         ]
       },
       "zh": {
-        "title": "更换应用名称与 Logo",
+        "title": "应用名称与 Logo",
         "summary": "把默认的 Dayeye 标识换成你自己的产品名字、Logo 和浏览器标签页图标。",
         "sections": [
           {
@@ -324,7 +326,7 @@
         ]
       },
       "ja": {
-        "title": "アプリ名とロゴの変更",
+        "title": "アプリ名とロゴ",
         "summary": "デフォルトの Dayeye 表示を、自分のサービス名・ロゴ・タブアイコンに差し替えます。",
         "sections": [
           {
@@ -368,6 +370,7 @@
     {
       "slug": "theme",
       "order": 3,
+      "group": "guide",
       "en": {
         "title": "Theme & Visual Style",
         "summary": "Pick a shadcn theme you like — or describe the look in plain words — and let your Agent apply it.",
@@ -410,7 +413,7 @@
         ]
       },
       "zh": {
-        "title": "更换主题与配色风格",
+        "title": "主题与配色",
         "summary": "找一套顺眼的 shadcn 主题，或者用大白话描述你想要的感觉，剩下的交给 Agent。",
         "sections": [
           {
@@ -451,7 +454,7 @@
         ]
       },
       "ja": {
-        "title": "テーマと配色の変更",
+        "title": "テーマと配色",
         "summary": "気に入った shadcn テーマを選ぶか、言葉で雰囲気を伝えるだけでエージェントが配色を整えます。",
         "sections": [
           {
@@ -495,8 +498,9 @@
     {
       "slug": "i18n",
       "order": 4,
+      "group": "guide",
       "en": {
-        "title": "Languages & Default Locale",
+        "title": "Languages & Localization",
         "summary": "Change the default language, lock your app to a single language, or add new locales.",
         "sections": [
           {
@@ -529,7 +533,7 @@
             "blocks": [
               {
                 "kind": "p",
-                "text": "Need Japanese, Spanish, French, or German? Ask your Agent to add it across the app and follow the same pattern for every new page it builds later."
+                "text": "Need Japanese, Spanish, French, or German? Ask your Agent to add the new locale file and wire it into the switcher — future pages it writes will follow the same setup automatically."
               },
               {
                 "kind": "prompt",
@@ -540,7 +544,7 @@
         ]
       },
       "zh": {
-        "title": "多语言与默认语言",
+        "title": "多语言",
         "summary": "修改默认语言、改成单语言工具，或者给应用加上更多语种。",
         "sections": [
           {
@@ -573,7 +577,7 @@
             "blocks": [
               {
                 "kind": "p",
-                "text": "如果你的客户或团队需要日语、西班牙语、法语等其他语言，直接告诉 Agent 加上即可。以后让它开发新页面时，也会自动沿用这套多语言机制。"
+                "text": "如果你的客户或团队需要日语、西班牙语、法语等其他语言，直接告诉 Agent 新增对应语言文件并接进切换列表即可。以后让它开发新页面时，也会自动沿用这套多语言机制。"
               },
               {
                 "kind": "prompt",
@@ -584,7 +588,7 @@
         ]
       },
       "ja": {
-        "title": "多言語とデフォルト言語",
+        "title": "多言語",
         "summary": "デフォルト言語の変更、単一言語への固定、新しい言語の追加を行います。",
         "sections": [
           {
@@ -631,8 +635,9 @@
     {
       "slug": "build-app",
       "order": 5,
+      "group": "guide",
       "en": {
-        "title": "Build Pages & Features",
+        "title": "Build Pages & UI",
         "summary": "Align on the workflow before your Agent writes code, and reuse ready-made shadcn/ui components.",
         "sections": [
           {
@@ -672,7 +677,7 @@
         ]
       },
       "zh": {
-        "title": "开发页面、功能与数据",
+        "title": "开发页面与组件",
         "summary": "先把业务讲清楚再让 Agent 动手，遇到复杂界面直接复用现成组件。",
         "sections": [
           {
@@ -712,7 +717,7 @@
         ]
       },
       "ja": {
-        "title": "ページと機能を作る",
+        "title": "ページと UI 開発",
         "summary": "まず業務の流れを揃えてから実装を頼み、UI は既製コンポーネントを活用します。",
         "sections": [
           {
@@ -753,343 +758,100 @@
       }
     },
     {
-      "slug": "auth",
+      "slug": "databases",
       "order": 6,
+      "group": "guide",
       "en": {
-        "title": "Sign-In & Account Security",
-        "summary": "Control who can sign up, wire official SSO or 2FA packages on demand, or add your own provider.",
+        "title": "Databases",
+        "summary": "Start zero-config with SQLite and move to PostgreSQL or MySQL whenever your team needs it.",
         "sections": [
           {
-            "heading": "Sign-up controls and email verification",
+            "heading": "Start zero-config with SQLite",
             "blocks": [
               {
                 "kind": "p",
-                "text": "The starter includes initial administrator setup and email/password sign-in. Tell your Agent how accounts should be controlled:"
-              },
-              {
-                "kind": "ul",
-                "items": [
-                  "`ALLOW_SIGNUP`: allow open self-registration, or keep it off for invite-only internal tools.",
-                  "`REQUIRE_EMAIL_VERIFICATION`: require users to verify their email before using protected features."
-                ]
+                "text": "Dayeye starts with SQLite stored locally at `data/app.sqlite`. There is no database server to install or manage — for most internal tools, admin panels, and small-to-medium team apps, SQLite is fast, reliable, and trivial to back up."
               }
             ]
           },
           {
-            "heading": "Add official packages on demand",
+            "heading": "Switch to PostgreSQL or MySQL",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Dayeye keeps optional auth and security modules out of the blank starter until you actually need them:"
-              },
-              {
-                "kind": "ul",
-                "items": [
-                  "`packages/sso`: GitHub, Google, and standard OIDC providers (Auth0, Okta, Keycloak, Authing, etc.).",
-                  "`packages/mail` + `packages/verify`: email delivery via SMTP or Resend, plus expiring verification links and numeric OTP codes.",
-                  "`packages/mfa/totp`: authenticator-app two-factor authentication (2FA) with backup recovery codes."
-                ]
-              },
-              {
-                "kind": "prompt",
-                "text": "Use Dayeye's official packages to add <e.g. Google sign-in / GitHub sign-in / email verification / authenticator 2FA> to this app, with sign-up set to <invite-only / open registration>. Tell me which environment variables I need to configure, and keep all secrets out of code."
-              }
-            ]
-          },
-          {
-            "heading": "Need a login provider that isn't built in yet?",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "If you need Feishu/Lark, WeCom, DingTalk, WeChat, SMS OTP, or Passkey, you have three clean paths:"
-              },
-              {
-                "kind": "ol",
-                "items": [
-                  "**Ask your Agent to build it directly in your app**: you own 100% of the source code.",
-                  "**Request it**: open a feature request in [GitHub Issues](https://github.com/2013xile/dayeye/issues).",
-                  "**Contribute it back**: ask your Agent to organize the reusable logic under `dayeye/packages/` conventions and open a Pull Request."
-                ]
-              },
-              {
-                "kind": "prompt",
-                "text": "Follow the official documentation for <provider, e.g. Feishu / DingTalk / Passkey> and add it as a sign-in option in this Dayeye app. List the callback URL and environment variables I need to set, and keep secrets strictly in environment variables. Keep the integration modular in case we want to contribute it back to Dayeye."
-              }
-            ]
-          }
-        ]
-      },
-      "zh": {
-        "title": "接入登录方式与账号安全",
-        "summary": "控制谁能注册、按需接入官方登录与安全模块，或让 Agent 补上团队常用的登录方式。",
-        "sections": [
-          {
-            "heading": "注册控制与邮箱验证",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "应用默认自带初始管理员创建和邮箱密码登录。你可以按团队需要决定是否开放自主注册，或开启邮箱验证："
-              },
-              {
-                "kind": "ul",
-                "items": [
-                  "`ALLOW_SIGNUP`：控制是否允许新用户自行注册（纯内部工具通常保持关闭，由管理员邀请或创建账号）。",
-                  "`REQUIRE_EMAIL_VERIFICATION`：控制用户是否需要先验证邮箱。"
-                ]
-              }
-            ]
-          },
-          {
-            "heading": "按需接入官方扩展包",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "Dayeye 把常用的认证与安全能力做成了按需引入的官方模块，空白项目默认不塞这些负担，需要哪块直接让 Agent 接上就行："
-              },
-              {
-                "kind": "ul",
-                "items": [
-                  "`packages/sso`：GitHub、Google 以及标准 OIDC 单点登录（如 Auth0、Okta、Keycloak、Authing 等）。",
-                  "`packages/mail` + `packages/verify`：通过 SMTP 或 Resend 发邮件，以及有时效的邮箱验证链接和数字验证码。",
-                  "`packages/mfa/totp`：基于身份验证器 App 的双重验证（2FA）和备用恢复码。"
-                ]
-              },
-              {
-                "kind": "prompt",
-                "text": "请使用 Dayeye 官方扩展包，为当前应用接入 <例如 Google 登录 / GitHub 登录 / 邮箱验证 / 身份验证器 2FA>，并把注册策略设为 <仅管理员邀请 / 开放注册>。告诉我需要配置哪些环境变量，不要把密钥写进代码。"
-              }
-            ]
-          },
-          {
-            "heading": "需要的登录方式还没内置？",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "如果你需要飞书（Lark）、企业微信、钉钉、微信扫码、短信验证码或 Passkey，有三种方式都可以走通："
-              },
-              {
-                "kind": "ol",
-                "items": [
-                  "**直接让 Agent 在你的项目里实现**：完整源码 100% 归你所有，不受框架限制。",
-                  "**给我们提需求**：欢迎到 [GitHub Issues](https://github.com/2013xile/dayeye/issues) 告诉我们你的使用场景。",
-                  "**让 Agent 整理成模块提 PR 贡献回来**：如果你愿意分享给社区，可以让 Agent 按 `dayeye/packages/` 的结构抽离干净并提交 Pull Request。"
-                ]
-              },
-              {
-                "kind": "prompt",
-                "text": "请参考 <飞书 / 钉钉 / 企业微信 / Passkey 等> 官方文档，在当前 Dayeye 应用里接入这种登录方式。把需要填写的回调地址和环境变量列给我，密钥只保存在环境变量中。如果实现比较通用，请保持模块独立，方便后续整理成 PR 贡献给 Dayeye。"
-              }
-            ]
-          }
-        ]
-      },
-      "ja": {
-        "title": "ログイン方式とセキュリティ",
-        "summary": "登録制御の設定や公式 SSO・2FA パッケージの追加、独自ログイン方式の組み込み方です。",
-        "sections": [
-          {
-            "heading": "ユーザー登録とメール確認の制御",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "スターターには初期管理者作成とメール＋パスワードログインが入っています。運用方針に合わせてエージェントに伝えてください："
-              },
-              {
-                "kind": "ul",
-                "items": [
-                  "`ALLOW_SIGNUP`：誰でも新規登録できるか、招待制・管理者作成のみにするかを切り替えます。",
-                  "`REQUIRE_EMAIL_VERIFICATION`：保護された機能を使う前にメール確認を必須にするかを切り替えます。"
-                ]
-              }
-            ]
-          },
-          {
-            "heading": "公式パッケージを必要な分だけ追加する",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "Dayeye は認証・セキュリティ機能をオプションの公式パッケージに分けているため、必要なものだけを後から組み込めます："
-              },
-              {
-                "kind": "ul",
-                "items": [
-                  "`packages/sso`：GitHub、Google、標準 OIDC（Auth0、Okta、Keycloak、Authing など）。",
-                  "`packages/mail` + `packages/verify`：SMTP / Resend によるメール送信と、有効期限付きの確認リンク・ワンタイムコード。",
-                  "`packages/mfa/totp`：認証アプリによる二要素認証（2FA）とバックアップ用リカバリーコード。"
-                ]
-              },
-              {
-                "kind": "prompt",
-                "text": "Dayeye 公式パッケージを使って、このアプリに <例：Google ログイン / GitHub ログイン / メール確認 / 認証アプリ 2FA> を追加してください。新規登録は <招待制 / 公開登録> にします。必要な環境変数の一覧を教えてもらい、シークレットはコードに書かないでください。"
-              }
-            ]
-          },
-          {
-            "heading": "使いたいログイン方式がまだない場合",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "Feishu/Lark、WeCom、DingTalk、SMS OTP、Passkey などが必要な場合も、3 つの進め方があります："
-              },
-              {
-                "kind": "ol",
-                "items": [
-                  "**エージェントにアプリ内へ直接実装してもらう**：ソースコードは 100% あなたのものなので自由に拡張できます。",
-                  "**要望を出す**：[GitHub Issues](https://github.com/2013xile/dayeye/issues) でユースケースを共有してください。",
-                  "**モジュール化して PR で貢献する**：汎用的に使える実装なら、`dayeye/packages/` の構成に沿ってエージェントに整理してもらい Pull Request を送れます。"
-                ]
-              },
-              {
-                "kind": "prompt",
-                "text": "<Feishu / DingTalk / Passkey など> の公式ドキュメントを参照して、この Dayeye アプリにログイン方式を追加してください。必要なコールバック URL と環境変数名を教えてもらい、シークレットは環境変数のみで管理してください。再利用しやすいよう独立した構成にしてください。"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "slug": "extensions",
-      "order": 7,
-      "en": {
-        "title": "Databases & Extensions",
-        "summary": "Start zero-config with SQLite, move to PostgreSQL or MySQL anytime, or wire audit logs, mail, and AI APIs.",
-        "sections": [
-          {
-            "heading": "Start with SQLite, move to PostgreSQL or MySQL anytime",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "Dayeye starts with SQLite (`data/app.sqlite`) so you can run with zero setup. For most internal tools and small-to-medium team apps, SQLite is fast, simple, and plenty."
-              },
-              {
-                "kind": "p",
-                "text": "When you need a managed database, shared instances, or an existing enterprise database, ask your Agent to switch to PostgreSQL or MySQL via `DATABASE_URL`:"
+                "text": "When you are ready for a managed database, multi-instance deployment, or your company's existing PostgreSQL or MySQL cluster, ask your Agent to enable the driver and connect through `DATABASE_URL`:"
               },
               {
                 "kind": "prompt",
                 "text": "Configure this Dayeye app to support <PostgreSQL or MySQL> via DATABASE_URL. Show me a safe plan to verify the connection and migrate any existing data before touching our current database."
-              }
-            ]
-          },
-          {
-            "heading": "Audit logs, email, and external APIs / LLMs",
-            "blocks": [
-              {
-                "kind": "ul",
-                "items": [
-                  "**Audit logs & email**: ask your Agent to wire official `packages/audit` (track who changed what and when) and `packages/mail` (transactional notifications).",
-                  "**External APIs or LLMs**: keep keys like `OPENAI_API_KEY` in `.env` and call them strictly from the backend — never paste secrets into chat or frontend code."
-                ]
               },
               {
-                "kind": "prompt",
-                "text": "Integrate <external API or LLM and what it should do> into the backend of this Dayeye app. Read the key from <ENV_VAR_NAME> without hardcoding secrets, wire the UI and error states cleanly, and verify the end-to-end flow."
-              }
-            ]
-          },
-          {
-            "heading": "Need something else?",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "Whether it's file uploads, granular RBAC, scheduled jobs, approval flows, or webhooks, ask your Agent to build it right in your repo — or open a request in [GitHub Issues](https://github.com/2013xile/dayeye/issues) or submit a PR for a reusable package."
+                "kind": "blockquote",
+                "text": "Always back up your database before switching drivers or adding migrations, and have your Agent evolve schemas by appending new migrations rather than editing applied ones."
               }
             ]
           }
         ]
       },
       "zh": {
-        "title": "数据库与更多能力",
-        "summary": "默认 SQLite 零配置起步，需要时随时换 PostgreSQL/MySQL，或接入审计、邮件与大模型。",
+        "title": "数据库",
+        "summary": "默认 SQLite 零配置起步，需要时随时切换到 PostgreSQL 或 MySQL。",
         "sections": [
           {
-            "heading": "从 SQLite 切换到 PostgreSQL 或 MySQL",
+            "heading": "默认用 SQLite 零配置起步",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Dayeye 默认使用 SQLite，数据存在本地 `data/app.sqlite` 里，不用装任何数据库服务就能跑起来，对于大多数内部工具和中小团队应用已经完全够用。"
-              },
+                "text": "Dayeye 默认使用 SQLite，数据保存在本地 `data/app.sqlite` 里。不用安装任何数据库服务就能启动，对于大多数内部工具、管理后台和中小团队应用来说，速度够快、备份就是一个文件，完全够用。"
+              }
+            ]
+          },
+          {
+            "heading": "切换到 PostgreSQL 或 MySQL",
+            "blocks": [
               {
                 "kind": "p",
-                "text": "如果你后面需要托管数据库、多实例共享或对接公司现有的 PostgreSQL / MySQL，直接让 Agent 切换驱动并通过 `DATABASE_URL` 连接即可："
+                "text": "当你准备对接托管数据库、多实例共享或公司现有的 PostgreSQL / MySQL 时，让 Agent 接入对应驱动，再通过 `DATABASE_URL` 连接即可："
               },
               {
                 "kind": "prompt",
                 "text": "请帮我把当前 Dayeye 应用的数据库配置成支持 <PostgreSQL 或 MySQL>，通过 DATABASE_URL 连接，并给我一份安全的切换和旧数据迁移步骤，在我确认前不要改动现有数据。"
-              }
-            ]
-          },
-          {
-            "heading": "审计日志、邮件与外部大模型 / API",
-            "blocks": [
-              {
-                "kind": "ul",
-                "items": [
-                  "**审计日志与邮件通知**：可以直接让 Agent 引入官方的 `packages/audit`（记录谁在什么时候改了哪些数据）和 `packages/mail`（发送业务通知邮件）。",
-                  "**接入外部 API 或大模型**：把 `OPENAI_API_KEY` 等密钥放在本地 `.env` 里，只在后端调用，不要把密钥贴进对话或暴露到前端代码里。"
-                ]
               },
               {
-                "kind": "prompt",
-                "text": "请在当前应用的后端接入 <外部 API 或大模型，以及要实现的功能>，从 <环境变量名> 读取密钥，不要硬编码在代码里。把界面入口和错误提示一起做好，并帮我验证整个流程。"
-              }
-            ]
-          },
-          {
-            "heading": "还缺其他能力？",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "比如文件上传、角色权限细化、定时任务、审批流或 Webhook，你随时可以让 Agent 直接在你的代码库里开发；也欢迎去 [GitHub Issues](https://github.com/2013xile/dayeye/issues) 提需求，或把通用模块提 PR 贡献给社区。"
+                "kind": "blockquote",
+                "text": "切换数据库或新增字段前，先备份当前数据；让 Agent 通过新增数据库迁移（migration）来演进表结构，不要直接改已经执行过的旧迁移。"
               }
             ]
           }
         ]
       },
       "ja": {
-        "title": "データベースと拡張機能",
-        "summary": "まずはゼロ設定の SQLite で始め、必要に応じて PostgreSQL/MySQL や監査ログ・外部 API をつなぎます。",
+        "title": "データベース",
+        "summary": "ゼロ設定の SQLite で始め、必要に応じていつでも PostgreSQL や MySQL へ移行できます。",
         "sections": [
           {
-            "heading": "SQLite で始め、必要になったら PostgreSQL や MySQL へ",
+            "heading": "ゼロ設定の SQLite から始める",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Dayeye は初期状態で SQLite（`data/app.sqlite`）を使うため、データベースのセットアップ不要ですぐ動きます。多くの社内ツールや中小規模の業務アプリなら、そのまま十分快適です。"
-              },
+                "text": "Dayeye は初期状態でローカルの SQLite（`data/app.sqlite`）を使います。データベースサーバーの構築は不要で、多くの社内ツールや中小規模の業務アプリならそのまま十分高速かつシンプルに運用できます。"
+              }
+            ]
+          },
+          {
+            "heading": "PostgreSQL や MySQL へ切り替える",
+            "blocks": [
               {
                 "kind": "p",
-                "text": "マネージド DB や既存の本番データベースにつなぎたくなったら、`DATABASE_URL` で PostgreSQL や MySQL へ切り替えられます："
+                "text": "マネージド DB や既存の本番データベースにつなぎたくなったら、エージェントにドライバーの追加を頼み、`DATABASE_URL` 経由で接続します："
               },
               {
                 "kind": "prompt",
                 "text": "この Dayeye アプリで <PostgreSQL または MySQL> を DATABASE_URL 経由で使えるように構成してください。既存のデータを触る前に、接続確認と移行手順のプランを提示してください。"
-              }
-            ]
-          },
-          {
-            "heading": "監査ログ・メール・外部 API / LLM 連携",
-            "blocks": [
-              {
-                "kind": "ul",
-                "items": [
-                  "**監査ログと通知**：公式の `packages/audit`（誰がいつ何を変更したか記録）や `packages/mail`（通知メール送信）をエージェントに組み込めます。",
-                  "**外部 API や LLM**：`OPENAI_API_KEY` などのキーは `.env` に置き、必ずバックエンド側だけで呼び出します。チャットやフロントエンドにシークレットを入れないでください。"
-                ]
               },
               {
-                "kind": "prompt",
-                "text": "この Dayeye アプリのバックエンドに <外部 API や LLM と実現したい処理> を組み込んでください。キーは <環境変数名> から読み取り、ハードコードしないでください。UI とエラー表示も整えて一連の動作を確認してください。"
-              }
-            ]
-          },
-          {
-            "heading": "他にも機能が必要になったら",
-            "blocks": [
-              {
-                "kind": "p",
-                "text": "ファイルアップロード、細かい権限管理、定期バッチ、承認ワークフロー、Webhook なども、そのままエージェントに実装を頼めます。[GitHub Issues](https://github.com/2013xile/dayeye/issues) への要望や、汎用パッケージの PR も歓迎しています。"
+                "kind": "blockquote",
+                "text": "切り替えやテーブル変更の前には必ずバックアップを取り、適用済みのマイグレーションを書き換えずに新しいマイグレーションを追加する形で進めてください。"
               }
             ]
           }
@@ -1098,10 +860,11 @@
     },
     {
       "slug": "deploy",
-      "order": 8,
+      "order": 7,
+      "group": "guide",
       "en": {
         "title": "Deploy & Configuration",
-        "summary": "Keep config clean across environments, publish to Dayeye Cloud in one command, or self-host a single binary anywhere.",
+        "summary": "Keep config clean across environments, publish to Dayeye Cloud in one command, self-host anywhere, or ship a standalone App CLI.",
         "sections": [
           {
             "heading": "Two layers of configuration",
@@ -1110,7 +873,7 @@
                 "kind": "ul",
                 "items": [
                   "**Non-sensitive app config goes in `config.toml`**: settings like `app_name` and `app_logo` are committed to Git and embedded automatically by both `eye deploy` and `eye build`. Change them once and they work everywhere.",
-                  "**Secrets and environment overrides stay out of Git**: keep database URLs, SMTP passwords, SSO secrets, and API keys in `.env` locally, manage them with `eye env` on Dayeye Cloud, or pass server environment variables (or `CONFIG=/path/to/file.toml`) when self-hosting."
+                  "**Secrets and environment overrides stay out of Git**: keep database URLs, SMTP passwords, and SSO secrets in `.env` locally, manage them with `eye env` on Dayeye Cloud, or pass server environment variables (or `CONFIG=/path/to/file.toml`) when self-hosting."
                 ]
               },
               {
@@ -1177,20 +940,20 @@
             ]
           },
           {
-            "heading": "Let other AI Agents use your app",
+            "heading": "Build a standalone App CLI for humans and AI Agents",
             "blocks": [
               {
                 "kind": "p",
-                "text": "Every API your Agent builds is automatically documented at `/openapi.json` and exposed through your app's built-in CLI, so external Agents and scripts can operate your live app directly:"
+                "text": "Every API your Agent builds is automatically documented at `/openapi.json` and exposed as a CLI. Alongside `./bin/my-app cli`, you can build a lightweight client-only CLI binary (`eye build --cli`, without frontend assets or database drivers) to share with teammates or install on any machine running an AI Agent:"
               },
               {
                 "kind": "code",
                 "lang": "sh",
-                "text": "./bin/my-app cli --help\n./bin/my-app cli system health --json"
+                "text": "eye build --cli\n./bin/my-app-cli login <your-app-url>\n./bin/my-app-cli --help"
               },
               {
                 "kind": "p",
-                "text": "Pass `API_URL` and `ORIGIN` when calling a remote instance."
+                "text": "Sign-in uses browser device authorization — no passwords or cookies pasted into terminals or chat prompts."
               }
             ]
           }
@@ -1198,7 +961,7 @@
       },
       "zh": {
         "title": "配置与部署",
-        "summary": "像管理现代云应用一样管好配置，一键发到 Dayeye Cloud，或编成单二进制部署到自己的服务器。",
+        "summary": "分层管好配置与密钥，一键发到 Dayeye Cloud、单二进制自托管，并打包独立业务 CLI 给 Agent 调用。",
         "sections": [
           {
             "heading": "两类配置，分开放最省心",
@@ -1207,7 +970,7 @@
                 "kind": "ul",
                 "items": [
                   "**普通非敏感配置写进 `config.toml`**：比如 `app_name`、`app_logo` 等，直接提交到 Git。`eye deploy` 和 `eye build` 都会把 `config.toml` 自动打进可执行文件里，本地、云端和自托管一次生效。",
-                  "**密钥与环境差异放环境变量**：比如数据库密码、SMTP 密钥、SSO Secret、大模型 API Key，**绝不提交到 Git**。本地开发放在 `.env` 里，云端用 `eye env` 管理，自托管时用服务器环境变量或外部 `CONFIG` 文件传入。"
+                  "**密钥与环境差异放环境变量**：比如数据库密码、SMTP 密钥、SSO Secret，**绝不提交到 Git**。本地开发放在 `.env` 里，云端用 `eye env` 管理，自托管时用服务器环境变量或外部 `CONFIG` 文件传入。"
                 ]
               },
               {
@@ -1274,20 +1037,20 @@
             ]
           },
           {
-            "heading": "让外部 AI Agent 调用你的应用",
+            "heading": "打包独立业务 CLI，供人或 AI Agent 调用",
             "blocks": [
               {
                 "kind": "p",
-                "text": "你在 Dayeye 里写的业务接口会自动生成 OpenAPI 文档（`/openapi.json`）以及内置 CLI，不需要折腾浏览器自动化就能让其他 Agent 或脚本操作你的系统："
+                "text": "你在 Dayeye 里写的业务接口会自动生成 OpenAPI 文档（`/openapi.json`）以及配套 CLI。除了服务端自带的 `./bin/my-app cli`，还可以用 `eye build --cli` 单独编出一个轻量的纯客户端 CLI（不包含前端资源与数据库驱动），发给同事或部署到跑 Agent 的机器上："
               },
               {
                 "kind": "code",
                 "lang": "sh",
-                "text": "./bin/my-app cli --help\n./bin/my-app cli system health --json"
+                "text": "eye build --cli\n./bin/my-app-cli login <你的应用地址>\n./bin/my-app-cli --help"
               },
               {
                 "kind": "p",
-                "text": "远程调用时配上 `API_URL` 和 `ORIGIN` 即可。"
+                "text": "登录采用浏览器设备码授权，不需要在终端或对话里粘贴密码或 Cookie。"
               }
             ]
           }
@@ -1295,7 +1058,7 @@
       },
       "ja": {
         "title": "設定とデプロイ",
-        "summary": "設定をすっきり整理し、Dayeye Cloud へ 1 コマンド公開、または単一バイナリで自社サーバーに配備します。",
+        "summary": "設定をすっきり整理し、Dayeye Cloud へ 1 コマンド公開、セルフホスト、独立した業務 CLI ビルドまで行えます。",
         "sections": [
           {
             "heading": "設定は 2 種類に分ける",
@@ -1304,7 +1067,7 @@
                 "kind": "ul",
                 "items": [
                   "**機密ではないアプリ設定は `config.toml` に書く**：`app_name` や `app_logo` などは Git にコミットしておくと、`eye deploy` でも `eye build` でも自動的にバイナリへ組み込まれ、どの環境でも同じ設定で動きます。",
-                  "**シークレットや環境ごとの値は Git に入れない**：DB パスワード、SMTP 認証情報、SSO シークレット、API キーはローカルでは `.env`、Dayeye Cloud では `eye env`、セルフホスト時はサーバー環境変数または `CONFIG` ファイルで渡します。"
+                  "**シークレットや環境ごとの値は Git に入れない**：DB パスワード、SMTP 認証情報、SSO シークレットなどはローカルでは `.env`、Dayeye Cloud では `eye env`、セルフホスト時はサーバー環境変数または `CONFIG` ファイルで渡します。"
                 ]
               },
               {
@@ -1371,20 +1134,624 @@
             ]
           },
           {
-            "heading": "外部の AI エージェントからアプリを操作する",
+            "heading": "人や AI エージェント向けの独立した業務 CLI をビルド",
             "blocks": [
               {
                 "kind": "p",
-                "text": "実装した API は自動で `/openapi.json` と組み込み CLI に公開されるため、他のエージェントやスクリプトから直接アプリを操作できます："
+                "text": "実装した API は自動で `/openapi.json` と CLI に公開されます。サーバー内蔵の `./bin/my-app cli` に加え、`eye build --cli` でフロントエンドや DB ドライバーを含まない軽量なクライアント専用 CLI を別途ビルドし、チームやエージェント環境へ配布できます："
               },
               {
                 "kind": "code",
                 "lang": "sh",
-                "text": "./bin/my-app cli --help\n./bin/my-app cli system health --json"
+                "text": "eye build --cli\n./bin/my-app-cli login <アプリの URL>\n./bin/my-app-cli --help"
               },
               {
                 "kind": "p",
-                "text": "リモートのアプリを呼ぶときは `API_URL` と `ORIGIN` を指定してください。"
+                "text": "ログインはブラウザーのデバイスコード承認を使うため、パスワードや Cookie をチャットや端末に貼り付ける必要はありません。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "sso",
+      "order": 8,
+      "group": "packages",
+      "en": {
+        "title": "Single Sign-On (SSO)",
+        "summary": "Add GitHub, Google, or standard OIDC sign-in with packages/sso — or have your Agent add another provider.",
+        "sections": [
+          {
+            "heading": "Supported providers",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/sso` is Dayeye's opt-in single sign-on module with three built-in providers:"
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**GitHub**: great for developer tools and open-source teams.",
+                  "**Google**: ideal for Google Workspace or standard Google accounts.",
+                  "**Standard OIDC**: works with Auth0, Okta, Keycloak, Authing, Microsoft Entra, and any standard OpenID Connect provider."
+                ]
+              },
+              {
+                "kind": "p",
+                "text": "Pair it with `ALLOW_SIGNUP` to control whether first-time SSO sign-ins can create new accounts or are restricted to existing/invited users."
+              },
+              {
+                "kind": "prompt",
+                "text": "Use Dayeye's official packages/sso module to add <GitHub / Google / OIDC provider> sign-in to this app, with sign-up set to <invite-only / auto-create on first sign-in>. List the callback URL and environment variables I need to configure, and keep all secrets out of code."
+              }
+            ]
+          },
+          {
+            "heading": "Need Feishu, WeCom, DingTalk, or Passkey?",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "If your team uses a provider that isn't built in yet, you have three clean paths:"
+              },
+              {
+                "kind": "ol",
+                "items": [
+                  "**Have your Agent build it directly in your app**: you own 100% of the source code.",
+                  "**Request it**: share your use case in [GitHub Issues](https://github.com/2013xile/dayeye/issues).",
+                  "**Contribute it back**: ask your Agent to structure it following `packages/sso` conventions and open a Pull Request to `dayeye/packages/`."
+                ]
+              },
+              {
+                "kind": "prompt",
+                "text": "Follow the official documentation for <Feishu / WeCom / DingTalk / Passkey> and add it as a sign-in option in this Dayeye app. List the callback URL and environment variables I need, keep secrets strictly in environment variables, and keep the module self-contained so it could be contributed back to Dayeye later."
+              }
+            ]
+          }
+        ]
+      },
+      "zh": {
+        "title": "单点登录（SSO）",
+        "summary": "用 packages/sso 接入 GitHub、Google 或标准 OIDC，或让 Agent 补上飞书、钉钉等登录方式。",
+        "sections": [
+          {
+            "heading": "支持的登录方式",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/sso` 是 Dayeye 官方按需引入的单点登录模块，内置三种常用接入方式："
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**GitHub**：适合开发者工具或开源团队内部应用。",
+                  "**Google**：适合使用 Google Workspace 或个人 Gmail 登录。",
+                  "**标准 OIDC**：兼容 Auth0、Okta、Keycloak、Authing、Microsoft Entra 等任意标准 OpenID Connect 服务。"
+                ]
+              },
+              {
+                "kind": "p",
+                "text": "同时可配合 `ALLOW_SIGNUP` 控制是否允许新用户通过 SSO 自动创建账号（纯内部系统可以关闭自主注册，仅允许已有或受邀账号绑定登录）。"
+              },
+              {
+                "kind": "prompt",
+                "text": "请使用 Dayeye 官方的 packages/sso，为当前应用接入 <GitHub / Google / 标准 OIDC 服务名称> 登录，并把注册策略设为 <仅允许已有或受邀账号 / 允许首次登录自动注册>。告诉我需要在第三方后台填写的回调地址和要配置的环境变量，不要把密钥写进代码。"
+              }
+            ]
+          },
+          {
+            "heading": "需要飞书、企业微信、钉钉或 Passkey？",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "如果团队常用的登录方式目前还没有内置，有三种方式都可以走通："
+              },
+              {
+                "kind": "ol",
+                "items": [
+                  "**直接让 Agent 在你的项目里实现**：源码 100% 归你所有，不受框架限制。",
+                  "**提需求**：欢迎去 [GitHub Issues](https://github.com/2013xile/dayeye/issues) 告诉我们你想接哪一家。",
+                  "**整理成模块提 PR**：让 Agent 参考 `packages/sso` 的目录约定抽离干净，向 `dayeye/packages/` 提交 Pull Request 分享给大家。"
+                ]
+              },
+              {
+                "kind": "prompt",
+                "text": "请参考 <飞书 / 企业微信 / 钉钉 / Passkey> 的官方文档，在当前 Dayeye 应用里接入这种登录方式。把回调地址和环境变量清单列给我，密钥只保存在环境变量中，尽量保持代码结构独立，方便后续整理成 PR 贡献给 Dayeye。"
+              }
+            ]
+          }
+        ]
+      },
+      "ja": {
+        "title": "シングルサインオン（SSO）",
+        "summary": "packages/sso で GitHub・Google・標準 OIDC を導入、またはエージェントで独自プロバイダーを追加します。",
+        "sections": [
+          {
+            "heading": "標準対応プロバイダー",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/sso` は必要なときだけ導入できる公式 SSO パッケージで、3 つの方式を標準サポートしています："
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**GitHub**：開発者向けツールやエンジニアチームに最適。",
+                  "**Google**：Google Workspace や通常の Google アカウントに最適。",
+                  "**標準 OIDC**：Auth0、Okta、Keycloak、Authing、Microsoft Entra など任意の OpenID Connect サービスに対応。"
+                ]
+              },
+              {
+                "kind": "p",
+                "text": "`ALLOW_SIGNUP` と組み合わせることで、初回 SSO ログイン時の自動アカウント作成を許可するか、招待済みユーザーのみに制限するかを制御できます。"
+              },
+              {
+                "kind": "prompt",
+                "text": "Dayeye 公式の packages/sso を使って、このアプリに <GitHub / Google / OIDC サービス名> ログインを追加してください。新規登録は <既存・招待ユーザーのみ / 初回ログイン時に自動作成> にします。プロバイダー側で設定するコールバック URL と環境変数名を教えてもらい、シークレットはコードに書かないでください。"
+              }
+            ]
+          },
+          {
+            "heading": "Feishu・WeCom・DingTalk・Passkey などが必要な場合",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "まだ組み込まれていないログイン方式が必要な場合も、3 つの方法があります："
+              },
+              {
+                "kind": "ol",
+                "items": [
+                  "**エージェントにアプリ内へ直接実装してもらう**：ソースコードは 100% あなたのものなので自由に拡張できます。",
+                  "**要望を出す**：[GitHub Issues](https://github.com/2013xile/dayeye/issues) でユースケースを共有してください。",
+                  "**モジュール化して PR で貢献する**：`packages/sso` の構成に沿って整理し、`dayeye/packages/` へ Pull Request を送れます。"
+                ]
+              },
+              {
+                "kind": "prompt",
+                "text": "<Feishu / WeCom / DingTalk / Passkey> の公式ドキュメントを参照して、この Dayeye アプリにログイン方式を追加してください。コールバック URL と環境変数一覧を教えてもらい、シークレットは環境変数のみで管理し、後から Dayeye へ PR 貢献しやすい独立した構成にしてください。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "mail",
+      "order": 9,
+      "group": "packages",
+      "en": {
+        "title": "Email Delivery (Mail)",
+        "summary": "Send transactional emails via SMTP or Resend with packages/mail, plus local file output for dev testing.",
+        "sections": [
+          {
+            "heading": "Three delivery backends, zero dev friction",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/mail` is Dayeye's lightweight email package with three built-in transports:"
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**Local file mailer**: write emails to a local folder during development so you can inspect subjects, bodies, and links without configuring an external mail server first.",
+                  "**SMTP**: works with Postmark, Amazon SES, corporate mail servers, or any standard SMTP relay.",
+                  "**Resend**: send production emails with a single API key."
+                ]
+              },
+              {
+                "kind": "blockquote",
+                "text": "Keep SMTP passwords and Resend API keys strictly in `.env` locally or environment variables in production — never commit them to Git."
+              }
+            ]
+          },
+          {
+            "heading": "Have your Agent wire email delivery",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "Use Dayeye's official packages/mail module to add email delivery to this app. Use the local file mailer in development and <SMTP or Resend> in production. List the environment variables I need to configure and wire it into <the business event that should send an email, e.g. inviting a teammate or new ticket notification>."
+              }
+            ]
+          }
+        ]
+      },
+      "zh": {
+        "title": "邮件发送（Mail）",
+        "summary": "用 packages/mail 通过 SMTP、Resend 发送邮件，本地开发还能直接落盘预览。",
+        "sections": [
+          {
+            "heading": "三种发信方式，开发和上线平滑切换",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/mail` 是 Dayeye 官方的轻量发信模块，支持三种发信后端："
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**本地文件模式**：开发调试时不用先申请邮箱服务，邮件直接写入本地目录方便检查内容和链接。",
+                  "**SMTP**：对接企业邮箱、Postmark、Amazon SES、QQ/阿里企业邮等任意标准 SMTP 服务。",
+                  "**Resend**：配置一个 API Key 即可发信，适合现代 SaaS 应用。"
+                ]
+              },
+              {
+                "kind": "blockquote",
+                "text": "发信账号密码和 API Key 属于敏感密钥，请放在本地 `.env` 或部署环境的环境变量中，不要提交到 Git。"
+              }
+            ]
+          },
+          {
+            "heading": "让 Agent 帮你接好发信能力",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "请使用 Dayeye 官方的 packages/mail 为当前应用接入邮件发送能力，本地开发先用文件模式方便调试，生产环境支持通过 <SMTP 或 Resend> 发信。把需要配置的环境变量列给我，并在 <触发发信的业务场景，例如新工单通知或邀请同事> 里接上发信逻辑。"
+              }
+            ]
+          }
+        ]
+      },
+      "ja": {
+        "title": "メール送信（Mail）",
+        "summary": "packages/mail で SMTP や Resend からメールを送信し、ローカル開発ではファイル出力で手軽に確認できます。",
+        "sections": [
+          {
+            "heading": "3 つの送信方式を開発から本番まで切り替え",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/mail` は Dayeye 公式の軽量メール送信パッケージです："
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**ローカルファイル出力**：開発中は外部メールサーバーを設定せずに、送信内容をローカルファイルへ保存して本文やリンクを確認できます。",
+                  "**SMTP**：Postmark、Amazon SES、社内メールサーバーなど標準の SMTP に対応。",
+                  "**Resend**：API キー 1 つで本番メールを送信できます。"
+                ]
+              },
+              {
+                "kind": "blockquote",
+                "text": "SMTP パスワードや Resend API キーは機密情報のため、ローカルでは `.env`、本番では環境変数のみで管理し、Git にはコミットしないでください。"
+              }
+            ]
+          },
+          {
+            "heading": "エージェントにメール送信を組み込んでもらう",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "Dayeye 公式の packages/mail を使って、このアプリにメール送信を組み込んでください。ローカル開発ではファイル出力モードを使い、本番では <SMTP または Resend> で送信できるようにしてください。必要な環境変数の一覧を教えてもらい、<メールを送る業務イベント（例：メンバー招待や新規チケット通知）> につないでください。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "verify",
+      "order": 10,
+      "group": "packages",
+      "en": {
+        "title": "Email Verification & OTP (Verify)",
+        "summary": "Issue expiring verification links and numeric OTP codes with packages/verify across SQLite, PostgreSQL, and MySQL.",
+        "sections": [
+          {
+            "heading": "Common flows",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/verify` manages expiring single-use verification tokens and numeric codes across SQLite, PostgreSQL, and MySQL:"
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**Email verification links**: send a one-time link on sign-up and enforce verified accounts with `REQUIRE_EMAIL_VERIFICATION`.",
+                  "**Numeric OTP codes**: email sign-in codes, email-change confirmation, or step-up checks for sensitive actions.",
+                  "**Password reset links**: short-lived, single-use reset tokens that cannot be replayed."
+                ]
+              },
+              {
+                "kind": "p",
+                "text": "Pair it with [Email Delivery (Mail)](/docs/mail) and add resend rate limits to prevent abuse."
+              }
+            ]
+          },
+          {
+            "heading": "Have your Agent wire verification",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "Use Dayeye's official packages/verify together with packages/mail to add <email verification links / OTP sign-in codes / password reset> to this app. Include sensible expiration times and resend rate limits, list the required environment variables, and verify the full flow locally using the file mailer."
+              }
+            ]
+          }
+        ]
+      },
+      "zh": {
+        "title": "邮箱验证与验证码（Verify）",
+        "summary": "用 packages/verify 生成有时效的一次性验证链接和数字验证码，配合邮件完成账号校验。",
+        "sections": [
+          {
+            "heading": "适用场景",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/verify` 负责生成和校验带有过期时间的一次性凭证，兼容 SQLite、PostgreSQL 和 MySQL，常见用途包括："
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**新用户邮箱验证**：注册后发送一次性确认链接，点击完成激活（可配合 `REQUIRE_EMAIL_VERIFICATION` 控制未验证账号的访问范围）。",
+                  "**数字验证码（OTP）**：用于邮箱登录验证码、修改绑定邮箱或敏感操作二次确认。",
+                  "**密码重置链接**：生成短时效、用后即焚的重置令牌，防止重复使用。"
+                ]
+              },
+              {
+                "kind": "p",
+                "text": "通常搭配[邮件发送（Mail）](/zh/docs/mail) 一起使用，并做好发送频率限制，避免被刷接口。"
+              }
+            ]
+          },
+          {
+            "heading": "让 Agent 帮你接上验证流程",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "请使用 Dayeye 官方的 packages/verify 配合 packages/mail，为当前应用加上 <邮箱验证链接 / 数字验证码登录 / 找回密码> 流程。加上合理的过期时间和重发频率限制，把需要配置的环境变量列给我，并在本地用文件发信模式跑通完整流程。"
+              }
+            ]
+          }
+        ]
+      },
+      "ja": {
+        "title": "メール確認と認証コード（Verify）",
+        "summary": "packages/verify で有効期限付きの確認リンクや数字 OTP を発行し、アカウント検証を安全に実装します。",
+        "sections": [
+          {
+            "heading": "主な使い道",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/verify` は SQLite・PostgreSQL・MySQL に対応した、有効期限付き使い捨てトークン／数字コード管理パッケージです："
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**メール確認リンク**：新規登録時の確認リンク発行と、`REQUIRE_EMAIL_VERIFICATION` による未確認アカウント制御。",
+                  "**数字 OTP コード**：メール認証コードログイン、メールアドレス変更確認、重要操作の追加確認。",
+                  "**パスワード再設定リンク**：短時間で失効し再利用できない安全なリセットトークン。"
+                ]
+              },
+              {
+                "kind": "p",
+                "text": "通常は[メール送信（Mail）](/ja/docs/mail)と組み合わせて使い、再送レート制限も併せて設定します。"
+              }
+            ]
+          },
+          {
+            "heading": "エージェントに検証フローを頼む",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "Dayeye 公式の packages/verify と packages/mail を使って、このアプリに <メール確認リンク / 数字 OTP ログイン / パスワード再設定> を追加してください。適切な有効期限と再送制限を設け、必要な環境変数を一覧にした上で、ローカルのファイル出力モードで一連の流れを確認してください。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "mfa",
+      "order": 11,
+      "group": "packages",
+      "en": {
+        "title": "Two-Factor Auth (MFA / TOTP)",
+        "summary": "Protect accounts with authenticator-app TOTP codes and backup recovery codes using packages/mfa/totp.",
+        "sections": [
+          {
+            "heading": "Add a second layer of account security",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/mfa` and its subpackage `packages/mfa/totp` provide complete authenticator-app 2FA:"
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**Local SVG QR codes**: works with Google Authenticator, 1Password, Apple Passwords, and any standard TOTP app — zero external QR services.",
+                  "**Encrypted secret storage**: TOTP secrets are encrypted via `mfa.NewAEAD` using an external encryption key kept in environment variables.",
+                  "**Backup recovery codes**: generates 8 single-use recovery codes during enrollment so users aren't locked out if they lose their phone.",
+                  "**Ready-made UI**: reuse the `Two-Factor Dialog` block directly from [Dayeye UI](/ui)."
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "Have your Agent enable 2FA",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "Use Dayeye's official packages/mfa and packages/mfa/totp to add authenticator-app 2FA with backup recovery codes for <admin accounts / all users> in this app. Reuse the Two-Factor Dialog UI block, tell me which encryption key environment variable to set, and verify enrollment, sign-in verification, and disabling locally."
+              },
+              {
+                "kind": "blockquote",
+                "text": "Need SMS OTP or Passkeys later? Your Agent can extend `packages/mfa` directly, or you can request/contribute it via [GitHub Issues](https://github.com/2013xile/dayeye/issues)."
+              }
+            ]
+          }
+        ]
+      },
+      "zh": {
+        "title": "双重验证（MFA / TOTP）",
+        "summary": "用 packages/mfa/totp 为账号加上身份验证器动态口令和备用恢复码。",
+        "sections": [
+          {
+            "heading": "给高权限账号多加一层保护",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/mfa` 与子包 `packages/mfa/totp` 提供完整的身份验证器双重验证（2FA）能力："
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**本地生成二维码**：支持 Google Authenticator、1Password、Apple 密码等任意标准 TOTP 验证器 App，不依赖外部二维码服务。",
+                  "**密钥加密存储**：验证器密钥通过 `mfa.NewAEAD` 加密后落库，加密主密钥独立保存在环境变量中。",
+                  "**备用恢复码**：开启 2FA 时一次性生成 8 个备用恢复码，手机丢失或更换时仍能安全找回账号。",
+                  "**配套现成界面**：[Dayeye 组件库](/zh/ui) 里已经内置了完整的 `Two-Factor Dialog` 弹窗组件，可以直接复用。"
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "让 Agent 为应用开启 2FA",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "请使用 Dayeye 官方的 packages/mfa 与 packages/mfa/totp，为当前应用的 <管理员账号 / 所有用户> 加上身份验证器双重验证（2FA）和备用恢复码。复用项目里的 Two-Factor Dialog 界面，告诉我需要设置的加密密钥环境变量，并在本地走通开启、登录校验和关闭流程。"
+              },
+              {
+                "kind": "blockquote",
+                "text": "如果未来还需要短信验证码或 Passkey，同样可以让 Agent 基于 `packages/mfa` 扩展，或在 [GitHub Issues](https://github.com/2013xile/dayeye/issues) 提需求、提 PR 贡献回来。"
+              }
+            ]
+          }
+        ]
+      },
+      "ja": {
+        "title": "二要素認証（MFA / TOTP）",
+        "summary": "packages/mfa/totp で認証アプリのワンタイムコードとバックアップ用リカバリーコードを導入します。",
+        "sections": [
+          {
+            "heading": "重要なアカウントをもう一段守る",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/mfa` とサブパッケージ `packages/mfa/totp` で、認証アプリによる二要素認証（2FA）をすぐ組み込めます："
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**ローカル QR コード生成**：Google Authenticator、1Password、Apple パスワードなど標準 TOTP アプリに対応し、外部の QR 生成サービスを使いません。",
+                  "**シークレットの暗号化保存**：`mfa.NewAEAD` を使って暗号化保存し、暗号鍵は環境変数で独立管理します。",
+                  "**バックアップ用リカバリーコード**：有効化時に 8 個の使い捨てコードを発行し、端末紛失時も安全に復旧できます。",
+                  "**既製 UI ブロック**：[Dayeye UI](/ja/ui) の `Two-Factor Dialog` をそのまま再利用できます。"
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "エージェントに 2FA の組み込みを頼む",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "Dayeye 公式の packages/mfa と packages/mfa/totp を使って、このアプリの <管理者アカウント / 全ユーザー> に認証アプリ 2FA とバックアップ用リカバリーコードを追加してください。Two-Factor Dialog ブロックを再利用し、必要な暗号鍵の環境変数名を教えてもらい、登録・ログイン検証・解除までローカルで確認してください。"
+              },
+              {
+                "kind": "blockquote",
+                "text": "SMS OTP や Passkey が必要になった場合も、`packages/mfa` をベースにエージェントで拡張したり、[GitHub Issues](https://github.com/2013xile/dayeye/issues) で要望・PR を送ったりできます。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "audit",
+      "order": 12,
+      "group": "packages",
+      "en": {
+        "title": "Audit Logging (Audit)",
+        "summary": "Record who changed what and when with packages/audit for debugging, accountability, and compliance.",
+        "sections": [
+          {
+            "heading": "Track critical business actions",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "Once real users operate your app, you'll want a clear answer to \"who changed this record?\" or \"who deleted that account?\". `packages/audit` provides structured audit logging for SQLite, PostgreSQL, and MySQL:"
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**Structured context**: captures actor, action, target, outcome, request ID, and IP address in the same database transaction as the business change.",
+                  "**Auto-redaction & snapshots**: strips common sensitive keys (passwords, tokens) from `metadata` automatically and keeps target display names even if the record is later deleted.",
+                  "**Cursor pagination & pruning**: built-in reverse-chronological pagination and retention cleanup."
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "Have your Agent wire audit logs and a viewer page",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "Use Dayeye's official packages/audit module to record <key actions to audit, e.g. role changes, record deletions, or data exports> in this app, and add an admin Audit Log page with filtering by action or actor and cursor pagination."
+              }
+            ]
+          }
+        ]
+      },
+      "zh": {
+        "title": "审计日志（Audit）",
+        "summary": "用 packages/audit 记录谁在什么时候改了哪些数据，方便排查问题和满足合规要求。",
+        "sections": [
+          {
+            "heading": "记录关键业务操作",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "业务系统上线后，经常需要追查「这条记录是谁改的」「这个账号是谁删的」。`packages/audit` 是 Dayeye 官方的结构化审计日志包（支持 SQLite、PostgreSQL 和 MySQL）："
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**记录完整上下文**：包含操作人（`actor`）、动作（`action`）、目标对象（`target`）、结果（成功/失败）、请求 ID 和来源 IP。",
+                  "**自动脱敏与快照**：附带的 `metadata` 会自动过滤常见敏感字段（如密码、Token），并保留目标名称快照，哪怕原记录被删也能看懂历史。",
+                  "**游标分页与定期清理**：内置按时间倒序分页查询和按保留天数清理旧日志的能力。"
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "让 Agent 接上审计日志与查看页面",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "请使用 Dayeye 官方的 packages/audit，在当前应用中记录 <需要审计的关键操作，例如修改成员权限、删除订单、导出数据>，并在管理后台增加一个审计日志列表页，支持按动作或操作人筛选和分页查看。"
+              }
+            ]
+          }
+        ]
+      },
+      "ja": {
+        "title": "監査ログ（Audit）",
+        "summary": "packages/audit で「誰がいつ何を変更したか」を構造化記録し、調査や監査に備えます。",
+        "sections": [
+          {
+            "heading": "重要な業務操作を漏れなく記録",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "実運用が始まると「誰がこのデータを変えたのか」「いつ削除されたのか」を追えることが重要になります。`packages/audit` は SQLite・PostgreSQL・MySQL に対応した構造化監査ログパッケージです："
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**業務トランザクションと一体で記録**：操作者（actor）、操作種別（action）、対象（target）、成否、リクエスト ID、IP アドレスをまとめて保存。",
+                  "**自動マスキングと名称スナップショット**：パスワードやトークンなどの機密キーを `metadata` から自動で除外し、対象レコードが削除されても履歴が読めるよう名称を保持します。",
+                  "**カーソルページングと定期削除**：新しい順のページング取得と、保持期間に応じた古いログのクリーンアップを内蔵しています。"
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "エージェントに監査ログと閲覧画面を頼む",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "Dayeye 公式の packages/audit を使って、このアプリで <監査したい重要操作（例：権限変更、データ削除、エクスポート）> を記録し、管理画面に操作種別や操作者で絞り込める監査ログ一覧ページを追加してください。"
               }
             ]
           }

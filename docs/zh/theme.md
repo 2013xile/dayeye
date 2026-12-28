@@ -1,7 +1,8 @@
 ---
 slug: theme
 order: 3
-title: 更换主题与配色风格
+group: guide
+title: 主题与配色
 summary: 找一套顺眼的 shadcn 主题，或者用大白话描述你想要的感觉，剩下的交给 Agent。
 ---
 

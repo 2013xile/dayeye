@@ -1,7 +1,8 @@
 ---
 slug: branding
 order: 2
-title: アプリ名とロゴの変更
+group: guide
+title: アプリ名とロゴ
 summary: デフォルトの Dayeye 表示を、自分のサービス名・ロゴ・タブアイコンに差し替えます。
 ---
 

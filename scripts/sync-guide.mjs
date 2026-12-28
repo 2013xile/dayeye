@@ -20,14 +20,16 @@ function frontmatter(lines) {
   const fields = {};
   for (const line of lines) {
     if (!line.trim()) continue;
-    const field = line.match(/^(slug|order|title|summary): (.+)$/);
+    const field = line.match(/^(slug|order|group|title|summary): (.+)$/);
     assert(field && !Object.hasOwn(fields, field[1]), 'Unexpected field: ' + line);
     fields[field[1]] = scalar(field[2]);
   }
   assert(fields.title?.trim() && fields.summary?.trim(), 'Missing title or summary');
   assert(/^[1-9]\d*$/.test(fields.order), 'Expected a positive order');
+  const group = fields.group ?? 'guide';
+  assert(group === 'guide' || group === 'packages', 'Invalid group: ' + group);
   const { slug, order, title, summary } = fields;
-  return { slug, order: Number(order), title, summary };
+  return { slug, order: Number(order), group, title, summary };
 }
 
 // Keep inline Markdown as text. The drawer renders links and code as React nodes.
@@ -93,9 +95,9 @@ async function readLocale(locale) {
       const lines = (await readFile(new URL(file, dir), 'utf8')).split(/\r?\n/);
       const end = lines.indexOf('---', 1);
       assert(lines[0] === '---' && end > 1, 'Expected YAML frontmatter');
-      const { slug, order, ...chapter } = frontmatter(lines.slice(1, end));
+      const { slug, order, group, ...chapter } = frontmatter(lines.slice(1, end));
       assert(slug && /^[a-z0-9-]+$/.test(slug) && file === slug + '.md', 'Slug must match filename');
-      chapters.push({ slug, order, content: { ...chapter, sections: sections(lines.slice(end + 1)) } });
+      chapters.push({ slug, order, group, content: { ...chapter, sections: sections(lines.slice(end + 1)) } });
     } catch (error) {
       throw new Error(locale + '/' + file + ': ' + error.message, { cause: error });
     }
@@ -106,11 +108,11 @@ async function readLocale(locale) {
 }
 
 const [en, zh, ja] = await Promise.all(['en', 'zh', 'ja'].map(readLocale));
-const outline = chapters => chapters.map(({ slug, order }) => ({ slug, order }));
+const outline = chapters => chapters.map(({ slug, order, group }) => ({ slug, order, group }));
 assert.deepEqual(outline(zh), outline(en), 'Chinese chapter order differs');
 assert.deepEqual(outline(ja), outline(en), 'Japanese chapter order differs');
-const chapters = en.map(({ slug, order, content }, i) => ({
-  slug, order, en: content, zh: zh[i].content, ja: ja[i].content,
+const chapters = en.map(({ slug, order, group, content }, i) => ({
+  slug, order, group, en: content, zh: zh[i].content, ja: ja[i].content,
 }));
 const json = JSON.stringify({ chapters }, null, 2) + '\n';
 if (process.argv.includes('--check')) {

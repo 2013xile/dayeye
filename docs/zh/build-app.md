@@ -1,7 +1,8 @@
 ---
 slug: build-app
 order: 5
-title: 开发页面、功能与数据
+group: guide
+title: 开发页面与组件
 summary: 先把业务讲清楚再让 Agent 动手，遇到复杂界面直接复用现成组件。
 ---
 

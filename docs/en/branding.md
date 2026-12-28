@@ -1,6 +1,7 @@
 ---
 slug: branding
 order: 2
+group: guide
 title: App Name & Logo
 summary: Replace the default Dayeye branding with your own product name, logo, and browser tab icon.
 ---
