@@ -1757,6 +1757,146 @@
           }
         ]
       }
+    },
+    {
+      "slug": "token",
+      "order": 13,
+      "group": "packages",
+      "en": {
+        "title": "API Tokens (Token)",
+        "summary": "Issue revocable personal or organization API tokens for CI, scripts, and integrations with packages/token.",
+        "sections": [
+          {
+            "heading": "When to use API tokens vs device login",
+            "blocks": [
+              {
+                "kind": "ul",
+                "items": [
+                  "**Device login (`cli login`)**: best for humans and interactive AI Agents authenticating through a browser without pasting long-lived secrets.",
+                  "**API tokens (`packages/token`)**: built for headless CI pipelines, webhooks, scheduled scripts, and server-to-server integrations."
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "Personal and organization tokens in one clean model",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/token` works across SQLite, PostgreSQL, and MySQL using polymorphic ownership so it fits both single-team tools and multi-tenant SaaS apps:"
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**Safe storage**: supports custom prefixes (such as `de_pat_` or `de_org_`), reveals plaintext only once on creation, and stores only the SHA-256 hash plus a masked display suffix.",
+                  "**Personal vs organization isolation**: distinguishes personal (`user`) and `org` / `project` tokens via `owner_type` and `owner_id` while recording `created_by` — revoking a departing employee's personal tokens will never break organization tokens they created.",
+                  "**Scopes & lifecycle**: supports optional `scopes`, expiration dates, throttled `last_used_at` tracking, instant revocation, and pruning of old records.",
+                  "**Ready-made UI**: reuse the `API Tokens` block from [Dayeye UI](/ui) for listing, creating, one-time copy reveal, and revocation confirmation."
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "Have your Agent wire API token management",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "Use Dayeye's official packages/token module to add <personal API tokens / organization API tokens> to this app, reusing the API Tokens UI block. Accept Authorization: Bearer tokens on protected API routes with <specific scopes or owner-level access>, and verify creation, one-time copy, authenticated requests, and immediate revocation locally."
+              }
+            ]
+          }
+        ]
+      },
+      "zh": {
+        "title": "API 令牌（Token）",
+        "summary": "用 packages/token 为 CI、脚本和外部系统签发可吊销的个人或组织 API Token。",
+        "sections": [
+          {
+            "heading": "和设备码登录有什么区别？",
+            "blocks": [
+              {
+                "kind": "ul",
+                "items": [
+                  "**设备码登录（`cli login`）**：适合人和交互式 AI Agent 在终端里通过浏览器授权登录，不用粘贴长期密钥。",
+                  "**API 令牌（`packages/token`）**：适合无人值守的 CI 流水线、Webhook、定时脚本或外部系统调用。"
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "支持个人 Token 与组织 Token",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/token` 兼容 SQLite、PostgreSQL 和 MySQL，采用多态归属设计，单团队和多租户系统都适用："
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**安全存储**：支持自定义前缀（如 `de_pat_`、`de_org_`），创建时仅展示一次明文，数据库只存 SHA-256 哈希和脱敏前后缀。",
+                  "**个人与组织分离**：通过 `owner_type` / `owner_id` 区分个人令牌与组织/项目令牌，并记录 `created_by`；员工离职批量吊销个人令牌时，不会误伤公司级的组织令牌。",
+                  "**权限范围与生命周期**：支持可选 `scopes`、过期时间、节流更新最近使用时间，以及随时软吊销和定期清理。",
+                  "**配套现成界面**：[Dayeye 组件库](/zh/ui) 提供 `API Tokens` 管理组件，包含列表、新建弹窗、一次性明文复制提示和吊销确认。"
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "让 Agent 帮你接上 API 令牌管理",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "请使用 Dayeye 官方的 packages/token，为当前应用加上 <个人 API Token / 组织级 API Token> 管理能力，复用 API Tokens 界面组件。接口请求支持通过 Authorization: Bearer 校验令牌，并按需检查 <需要的权限范围或默认继承所属账号权限>。在本地验证创建、一次性复制、调用接口和吊销后失效。"
+              }
+            ]
+          }
+        ]
+      },
+      "ja": {
+        "title": "API トークン（Token）",
+        "summary": "packages/token で CI・スクリプト・外部連携向けの個人／組織 API トークンを発行・管理します。",
+        "sections": [
+          {
+            "heading": "デバイスログインとの使い分け",
+            "blocks": [
+              {
+                "kind": "ul",
+                "items": [
+                  "**デバイスログイン（`cli login`）**：人や対話型 AI エージェントがブラウザー経由で安全にログインしたいときに使います。",
+                  "**API トークン（`packages/token`）**：CI パイプライン、Webhook、定期スクリプト、外部システムからの自動呼び出しに向いています。"
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "個人トークンと組織トークンをすっきり両立",
+            "blocks": [
+              {
+                "kind": "p",
+                "text": "`packages/token` は SQLite・PostgreSQL・MySQL に対応し、単一チームでもマルチテナント SaaS でもそのまま使える構成です："
+              },
+              {
+                "kind": "ul",
+                "items": [
+                  "**安全な保存**：`de_pat_` や `de_org_` など任意のプレフィックスに対応。平文は作成時に 1 度だけ返し、DB には SHA-256 ハッシュと末尾 4 文字のみ保存します。",
+                  "**個人と組織の分離**：`owner_type` / `owner_id` と `created_by` で管理するため、メンバー退職時に個人トークンを一括失効させても、その人が作成した組織トークンは止まりません。",
+                  "**スコープと有効期限**：任意の `scopes`、有効期限、負荷を抑えた最終利用日時の記録、即時失効と古いレコードのクリーンアップを備えています。",
+                  "**既製 UI ブロック**：[Dayeye UI](/ja/ui) の `API Tokens` コンポーネントで一覧・作成・一度限りのコピー表示・失効確認をそのまま組み込めます。"
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "エージェントに API トークン管理を組み込んでもらう",
+            "blocks": [
+              {
+                "kind": "prompt",
+                "text": "Dayeye 公式の packages/token を使って、このアプリに <個人 API トークン / 組織 API トークン> の管理機能を追加し、API Tokens UI ブロックを再利用してください。API は Authorization: Bearer で検証し、<必要なスコープまたは所有者の権限> を適用して、作成・コピー・認証リクエスト・失効までローカルで確認してください。"
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
