@@ -15,7 +15,7 @@ const { values } = parseArgs({
 const common = ["app-shell", "auth-layout", "preferences"];
 const starter = [...common, "device-approve"];
 const crm = [...common, "data-table"];
-const full = [
+const cloud = [
   ...crm,
   "device-approve",
   "two-factor-dialog",
@@ -23,6 +23,7 @@ const full = [
   "env-editor",
   "dotenv",
 ];
+const site = [...cloud, "api-tokens"];
 const files = [
   "components/LICENSE",
   "theme.css",
@@ -38,7 +39,7 @@ function manifest(blocks) {
       (name) => "blocks/" + name + (name === "dotenv" ? ".ts" : ".tsx"),
     ),
   ];
-  if (blocks === full)
+  if (blocks === cloud || blocks === site)
     paths.push("components/use-copy.ts", "components/copy-button.tsx");
   return paths;
 }
@@ -46,7 +47,7 @@ function manifest(blocks) {
 async function sync(app, client, blocks) {
   const paths = manifest(blocks);
   if (values.check) {
-    for (const path of manifest(full)) {
+    for (const path of manifest(site)) {
       const target = join(app, client, "ui", path);
       if (!paths.includes(path) && existsSync(target)) {
         console.error("Unexpected UI copy:", target);
@@ -90,6 +91,7 @@ if (!values["local-only"]) {
     const app = name === "cloud" ? join(repo, "apps/cloud") : repo;
     if (!existsSync(join(app, "package.json")))
       throw Error("Missing application at " + app);
-    await sync(app, name === "cloud" ? "client" : "src", full);
+    if (name === "cloud") await sync(app, "client", cloud);
+    else await sync(app, "src", site);
   }
 }
