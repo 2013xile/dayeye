@@ -101,6 +101,9 @@ func (in *loginInput) Resolve(ctx huma.Context) []error {
 	return nil
 }
 func (a *app) login(ctx context.Context, in *loginInput) (*response[User], error) {
+	if _, ok := auth.Actor[deviceSession](ctx); ok {
+		return nil, failure(403)
+	}
 	if !a.limit.Allow(in.host) {
 		return nil, failure(429)
 	}
@@ -111,7 +114,7 @@ func (a *app) login(ctx context.Context, in *loginInput) (*response[User], error
 		hash = auth.DummyHash()
 	}
 	if !auth.VerifyPassword(hash, in.Body.Password) || e != nil || row.PasswordHash == "!" {
-		return nil, failure(401)
+		return nil, coded(401, "invalid_credentials", "Invalid email or password.")
 	}
 	return a.signIn(ctx, row.ID)
 }
@@ -122,8 +125,11 @@ func (a *app) signIn(ctx context.Context, id string) (*response[User], error) {
 	a.sessions.Put(ctx, "user", id)
 	return a.me(ctx, nil)
 }
-func (a *app) actor(ctx context.Context) (User, error) {
+func (a *app) actor(ctx context.Context) (User, *problem) {
 	id := a.sessions.GetString(ctx, "user")
+	if device, ok := auth.Actor[deviceSession](ctx); ok {
+		id = device.subject
+	}
 	if id == "" {
 		return User{}, failure(401)
 	}
@@ -144,6 +150,12 @@ func (a *app) me(ctx context.Context, _ *empty) (*response[User], error) {
 	return ok(u)
 }
 func (a *app) logout(ctx context.Context, _ *empty) (*empty, error) {
+	if device, ok := auth.Actor[deviceSession](ctx); ok {
+		if a.store.RevokeDevice(ctx, device.token) != nil {
+			return nil, failure(500)
+		}
+		return nil, nil
+	}
 	if a.sessions.Destroy(ctx) != nil {
 		return nil, failure(500)
 	}

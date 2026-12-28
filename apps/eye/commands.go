@@ -45,13 +45,6 @@ func newRoot() (*cobra.Command, error) {
 	root.AddCommand(newProjectCommand(), buildCommand(),
 		&cobra.Command{Use: "version", Short: "Print Eye version and platform", Args: cobra.NoArgs, RunE: printVersion},
 		&cobra.Command{Use: "dev", Short: "Start the frontend and watch Go sources and config.toml", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error { return dev(cmd.Context()) }},
-		&cobra.Command{Use: "login [control-url]", Short: "Authorize this device in the browser", Args: cobra.MaximumNArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-			host := controlURL()
-			if len(args) > 0 {
-				host = args[0]
-			}
-			return login(cmd.Context(), host)
-		}},
 		&cobra.Command{Use: "pull <app_id> <dir>", Short: "Download the initial template and database snapshot", Args: cobra.ExactArgs(2), RunE: func(cmd *cobra.Command, args []string) error {
 			if !appID.MatchString(args[0]) {
 				return errors.New("invalid application ID")
@@ -59,6 +52,7 @@ func newRoot() (*cobra.Command, error) {
 			return projectCloud(cmd.Context(), cmd.OutOrStdout(), "pull", args[0], args[1], "")
 		}},
 	)
+	cli.MountDeviceAuth(root, eyeAuth())
 	root.AddCommand(deployCommand(), envCommand())
 	logs := &cobra.Command{Use: "logs", Short: "Read application logs", Args: cobra.NoArgs}
 	follow := logs.Flags().BoolP("follow", "f", false, "Stream logs until interrupted")
@@ -103,9 +97,13 @@ func newProjectCommand() *cobra.Command {
 
 func buildCommand() *cobra.Command {
 	compile := &cobra.Command{Use: "build", Short: "Build a standalone executable", Args: cobra.NoArgs}
+	clientOnly := compile.Flags().Bool("cli", false, "Build only the OpenAPI command-line client")
 	target := compile.Flags().String("os", runtime.GOOS, "Target operating system")
 	arch := compile.Flags().String("arch", runtime.GOARCH, "Target architecture")
 	compile.RunE = func(cmd *cobra.Command, _ []string) error {
+		if *clientOnly {
+			return buildCLI(cmd.Context(), cmd.OutOrStdout(), *target, *arch)
+		}
 		_, err := build(cmd.Context(), *target, *arch)
 		return err
 	}
@@ -153,8 +151,8 @@ func cloudTree() (*cobra.Command, error) {
 			}
 		} else if value == "" {
 			var err error
-			value, err = loadToken(req.URL.Scheme + "://" + req.URL.Host)
-			if err != nil && !errors.Is(err, errNoToken) {
+			value, err = eyeAuth().Token(req.Context(), req.URL.Scheme+"://"+req.URL.Host)
+			if err != nil {
 				return err
 			}
 		}

@@ -116,9 +116,7 @@ function PromptCard({ text }: { text: string }) {
   return (
     <div className="guide-card">
       <div className="guide-card-head">
-        <span className="guide-card-title">
-          {t("Agent 提示词", "Agent prompt")}
-        </span>
+        <span className="guide-card-title">{t("guide.prompt")}</span>
         <Button
           type="button"
           variant="outline"
@@ -133,10 +131,10 @@ function PromptCard({ text }: { text: string }) {
           <Copy size={13} />
           <span aria-live="polite">
             {result === null
-              ? t("复制", "Copy")
+              ? t("guide.copy")
               : result
-                ? t("已复制", "Copied")
-                : t("复制失败", "Copy failed")}
+                ? t("guide.copied")
+                : t("guide.copyFailed")}
           </span>
         </Button>
       </div>
@@ -146,9 +144,9 @@ function PromptCard({ text }: { text: string }) {
 }
 
 export default function Guide() {
-  const { en, t } = useLocale();
+  const { locale, t } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
-  const chapters = getPlaybook(en);
+  const chapters = getPlaybook(locale !== "zh");
   const [selected, select] = useState(chapters[0].id);
   const [query, setQuery] = useState("");
   const [expanded, expand] = useState(false);
@@ -195,7 +193,7 @@ export default function Guide() {
         onClick={() => dialog.current?.showModal()}
       >
         <span className="edge-dock-dot" />
-        <span className="edge-dock-label">{t("指南", "GUIDE")}</span>
+        <span className="edge-dock-label">{t("guide.label")}</span>
         <kbd className="edge-dock-kbd" aria-hidden="true">
           ?
         </kbd>
@@ -230,15 +228,13 @@ export default function Guide() {
             <span className="dev-chip">
               {import.meta.env.DEV ? "DEV" : "DEMO"}
             </span>
-            <span className="drawer-sub">
-              {t("开发与演示环境", "Development and demo previews")}
-            </span>
+            <span className="drawer-sub">{t("guide.environments")}</span>
           </div>
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={t("关闭", "Close")}
+            aria-label={t("common.close")}
             onClick={() => dialog.current?.close()}
           >
             <X size={16} />
@@ -247,8 +243,8 @@ export default function Guide() {
         <div className="drawer-search">
           <Input
             type="search"
-            aria-label={t("搜索指南", "Search guides")}
-            placeholder={t("搜索指南...", "Search guides...")}
+            aria-label={t("guide.search")}
+            placeholder={t("guide.placeholder")}
             value={query}
             onChange={(event) => {
               const value = event.target.value;
@@ -271,17 +267,17 @@ export default function Guide() {
           >
             <span className="drawer-mobile-toc-left">
               <span className="drawer-mobile-toc-label">
-                {t("目录", "Chapters")}
+                {t("guide.chapters")}
               </span>
               <span className="drawer-mobile-toc-current">
-                {active?.title ?? t("无", "None")}
+                {active?.title ?? t("guide.none")}
               </span>
             </span>
             <ChevronDown size={15} />
           </BaseButton>
           <nav
             id="guide-nav"
-            aria-label={t("目录", "Chapters")}
+            aria-label={t("guide.chapters")}
             className={expanded ? "drawer-nav mobile-open" : "drawer-nav"}
           >
             {matches.map((ch) => (
@@ -320,7 +316,7 @@ export default function Guide() {
                 ))}
               </>
             ) : (
-              <p className="guide-empty">{t("无匹配项。", "No matches.")}</p>
+              <p className="guide-empty">{t("guide.empty")}</p>
             )}
           </article>
         </div>

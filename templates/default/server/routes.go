@@ -24,6 +24,8 @@ type app struct {
 	public   PublicConfig
 	d        *db.DB
 	sessions *scs.SessionManager
+	store    *auth.SQLStore
+	devices  *auth.DeviceFlow
 	limit    *auth.Limiter
 	now      func() time.Time
 }
@@ -39,17 +41,39 @@ type problem struct {
 func (p *problem) Error() string  { return p.Message }
 func (p *problem) GetStatus() int { return p.status }
 func failure(status int, fields ...string) *problem {
-	message := http.StatusText(status)
-	p := &problem{status, strings.ToUpper(strings.ReplaceAll(message, " ", "_")), message, rand.Text(), map[string]string{}}
+	code, message := "internal_error", "The request could not be completed."
+	switch status {
+	case 400, 413, 415, 422:
+		code, message = "validation_error", "Check the submitted fields."
+	case 401:
+		code, message = "unauthorized", "Sign in to continue."
+	case 403:
+		code, message = "forbidden", "Access denied."
+	case 404:
+		code, message = "not_found", "Resource not found."
+	case 409:
+		code, message = "setup_complete", "Already set up. Refresh to sign in."
+	case 429:
+		code, message = "too_many_attempts", "Too many attempts. Try later."
+	case 503:
+		code, message = "service_unavailable", "Service unavailable. Reload to retry."
+	}
+	p := &problem{status, code, message, rand.Text(), map[string]string{}}
 	for _, k := range fields {
 		p.Fields[k] = "invalid"
 	}
 	return p
 }
-func fail(w http.ResponseWriter, status int) {
+func coded(status int, code, message string) *problem {
+	p := failure(status)
+	p.Code, p.Message = code, message
+	return p
+}
+func fail(w http.ResponseWriter, status int) { writeProblem(w, failure(status)) }
+func writeProblem(w http.ResponseWriter, p *problem) {
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(failure(status))
+	w.WriteHeader(p.status)
+	json.NewEncoder(w).Encode(p)
 }
 
 func New(d *db.DB, origin string, web fs.FS, now func() time.Time) (http.Handler, error) {
@@ -73,26 +97,36 @@ func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, public Publi
 		public.Name = "Dayeye"
 	}
 	public.Logo = strings.TrimSpace(public.Logo)
-	a := &app{public: public, d: d, sessions: s, limit: auth.NewLimiter(12, time.Minute), now: now}
+	a := &app{
+		public: public, d: d, sessions: s, store: store, now: now,
+		devices: auth.NewDeviceFlow(store.IssueDevice),
+		limit:   auth.NewLimiter(12, time.Minute),
+	}
 	origins := []string{origin}
 	if origin == "http://127.0.0.1:8080" {
 		origins = append(origins, "http://127.0.0.1:5173")
 	}
-	r, err := transport.NewRouter(transport.RouterOptions{TrustedOrigins: origins})
+	r, err := transport.NewRouter(transport.RouterOptions{TrustedOrigins: origins, CrossOriginDenied: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { fail(w, 403) })})
 	if err != nil {
 		return nil, err
 	}
 	r.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("Cache-Control", "no-store")
-			if r.Method != "GET" && r.Method != "HEAD" && r.Header.Get("Origin") != origin && !(len(origins) > 1 && r.Header.Get("Origin") == origins[1]) {
-				fail(w, 403)
-				return
+			if r.URL.Path == "/oauth/authorize" || r.URL.Path == "/login" {
+				w.Header().Set("Content-Security-Policy", "frame-ancestors 'none'")
+				w.Header().Set("Referrer-Policy", "no-referrer")
 			}
 			next.ServeHTTP(w, r)
 		})
-	}, s.LoadAndSave)
-	a.api(r)
+	})
+	r.Post("/oauth/device", a.devices.StartHandler(origin))
+	r.Post("/oauth/token", a.devices.TokenHandler)
+	r.Group(func(api chi.Router) {
+		api.Use(a.authenticate(origins), s.LoadAndSave)
+		api.Post("/api/device/approve", a.approve)
+		api.Post("/api/oauth/device/approve", a.approve)
+		a.api(api)
+	})
 	if web != nil {
 		files := http.FileServerFS(web)
 		for _, path := range []string{"/favicon.svg", "/logo.svg"} {
@@ -125,6 +159,12 @@ func operation(method, path, tag, id, summary string, status int) huma.Operation
 func (a *app) api(r chi.Router) huma.API {
 	cfg := huma.DefaultConfig("Dayeye", "1.0.0")
 	cfg.CreateHooks = nil
+	cfg.Transformers = []huma.Transformer{func(_ huma.Context, _ string, v any) (any, error) {
+		if e, ok := v.(*huma.ErrorModel); ok {
+			return failure(e.Status), nil
+		}
+		return v, nil
+	}}
 	api := transport.NewAPI(r, cfg)
 	huma.Register(api, operation("GET", "health", "system", "health", "Check database readiness", 200), func(ctx context.Context, _ *empty) (*response[map[string]bool], error) {
 		if a.d.Pool().PingContext(ctx) != nil {

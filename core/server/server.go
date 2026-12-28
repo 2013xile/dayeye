@@ -23,7 +23,8 @@ import (
 )
 
 type RouterOptions struct {
-	TrustedOrigins []string
+	TrustedOrigins    []string
+	CrossOriginDenied http.Handler
 	// BypassPatterns uses net/http ServeMux syntax. Only exempt routes that
 	// authenticate explicitly and never accept browser session credentials.
 	BypassPatterns []string
@@ -31,6 +32,9 @@ type RouterOptions struct {
 
 func NewRouter(opts RouterOptions) (chi.Router, error) {
 	protection := http.NewCrossOriginProtection()
+	if opts.CrossOriginDenied != nil {
+		protection.SetDenyHandler(opts.CrossOriginDenied)
+	}
 	for _, origin := range opts.TrustedOrigins {
 		if err := protection.AddTrustedOrigin(origin); err != nil {
 			return nil, err

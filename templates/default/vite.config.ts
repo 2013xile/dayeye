@@ -6,7 +6,11 @@ export default defineConfig({
   server: {
     host: "127.0.0.1",
     strictPort: true,
-    proxy: { "/api": "http://127.0.0.1:8080" },
+    proxy: {
+      "/api": "http://127.0.0.1:8080",
+      "/oauth/device": "http://127.0.0.1:8080",
+      "/oauth/token": "http://127.0.0.1:8080",
+    },
   },
   build: { outDir: "web/dist", emptyOutDir: true },
 });

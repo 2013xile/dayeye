@@ -126,7 +126,7 @@ func TestCloudHTTP(t *testing.T) {
 	if err = os.WriteFile(path, []byte(server.URL), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err = saveToken(server.URL, "keyring-value"); err != nil {
+	if err = eyeAuth().Store.Save(server.URL, "keyring-value"); err != nil {
 		t.Fatal(err)
 	}
 	out, err := eye(t, "cloud", "apps", "info", "app_x", "--json")
@@ -160,7 +160,7 @@ func TestCredentials(t *testing.T) {
 	sandbox(t)
 	keyring.MockInitWithError(errors.New("no D-Bus"))
 	for _, control := range []string{"https://one.test", "https://two.test"} {
-		if err := saveToken(control, "file-"+control); err != nil {
+		if err := eyeAuth().Store.Save(control, "file-"+control); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -175,7 +175,7 @@ func TestCredentials(t *testing.T) {
 	const host = "https://one.test"
 	check := func(want string) {
 		t.Helper()
-		if token, err := loadToken(host); token != want || err != nil {
+		if token, err := requireToken(t.Context(), host); token != want || err != nil {
 			t.Fatal("wrong credential", err)
 		}
 	}
@@ -188,7 +188,7 @@ func TestCredentials(t *testing.T) {
 	t.Setenv("DAYEYE_TOKEN", "env")
 	check("env")
 	t.Setenv("DAYEYE_TOKEN", "")
-	if err = saveToken(host, "updated"); err != nil {
+	if err = eyeAuth().Store.Save(host, "updated"); err != nil {
 		t.Fatal(err)
 	}
 	check("updated")
@@ -200,7 +200,7 @@ func TestCredentials(t *testing.T) {
 		if err = os.Chmod(path, 0644); err != nil {
 			t.Fatal(err)
 		}
-		if _, err = loadToken("https://two.test"); err == nil {
+		if _, err = requireToken(t.Context(), "https://two.test"); err == nil {
 			t.Fatal("read exposed credentials")
 		}
 	}
@@ -398,4 +398,39 @@ exit 1
 	}
 	check("app_2", 2, 4)
 	check("app_3", 3, 5, "--new", "crm")
+}
+
+func TestCloudDeviceStart(t *testing.T) {
+	sandbox(t)
+	var polls atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/oauth/device":
+			fmt.Fprintf(w, `{"device_code":"private","user_code":"ABCD-EFGH","verification_uri":"http://%s/oauth/authorize?authorize=ABCD-EFGH"}`, r.Host)
+		case "/oauth/token":
+			polls.Add(1)
+			fmt.Fprint(w, `{"access_token":"granted"}`)
+		case "/api/apps":
+			if r.Header.Get("Authorization") != "Bearer granted" {
+				t.Error("missing credential")
+			}
+			fmt.Fprint(w, "[]")
+		default:
+			t.Error(r.URL)
+		}
+	}))
+	defer srv.Close()
+	out, err := eye(t, "login", "--start", srv.URL, "--json")
+	if err != nil || !strings.Contains(out, "ABCD-EFGH") || strings.Contains(out, "private") || polls.Load() != 0 {
+		t.Fatal(out, err)
+	}
+	if _, err = eye(t, "cloud", "apps", "list"); err != nil || polls.Load() != 1 {
+		t.Fatal(err)
+	}
+	if _, err = eye(t, "logout"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = requireToken(t.Context(), srv.URL); !errors.Is(err, errNoToken) {
+		t.Fatal(err)
+	}
 }

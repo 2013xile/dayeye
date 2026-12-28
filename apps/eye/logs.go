@@ -15,7 +15,7 @@ func followLogs(ctx context.Context, out io.Writer) error {
 	if err != nil || b.Control != controlURL() {
 		return errors.New("check login and binding")
 	}
-	token, err := loadToken(b.Control)
+	token, err := requireToken(ctx, b.Control)
 	if err != nil {
 		return err
 	}

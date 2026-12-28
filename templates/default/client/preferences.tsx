@@ -6,13 +6,20 @@ import {
   type ReactNode,
 } from "react";
 
-type Language = "auto" | "zh" | "en";
+import {
+  createTranslator,
+  detectLocale,
+  isLocale,
+  locales,
+  type Locale,
+} from "./locales";
+type Language = "auto" | Locale;
 type Theme = "system" | "light" | "dark";
 
 function usePreferences() {
   const [language, setLanguage] = useState<Language>(() => {
     const value = localStorage.getItem("lang");
-    return value === "en" || value === "zh" ? value : "auto";
+    return isLocale(value) ? value : "auto";
   });
   const [theme, setTheme] = useState<Theme>(() => {
     const value = localStorage.getItem("theme");
@@ -24,12 +31,12 @@ function usePreferences() {
     window.addEventListener("languagechange", detect);
     return () => window.removeEventListener("languagechange", detect);
   }, []);
-  const detected = /^zh(-|$)/i.test(browserLanguage) ? "zh" : "en";
-  const en = (language === "auto" ? detected : language) === "en";
+  const detected = detectLocale(browserLanguage);
+  const locale = language === "auto" ? detected : language;
   useLayoutEffect(() => {
-    document.documentElement.lang = en ? "en" : "zh-CN";
+    document.documentElement.lang = locales[locale].lang;
     localStorage.setItem("lang", language);
-  }, [language, en]);
+  }, [language, locale]);
   useLayoutEffect(() => {
     localStorage.setItem("theme", theme);
     const system = window.matchMedia("(prefers-color-scheme: dark)");
@@ -45,23 +52,27 @@ function usePreferences() {
     }
   }, [theme]);
   return {
-    en,
+    locale,
     language,
     setLanguage,
     detected,
     theme,
     setTheme,
-    t: (zh: string, english: string) => (en ? english : zh),
+    t: createTranslator(locale),
   };
 }
 
-const Locale = createContext<ReturnType<typeof usePreferences> | null>(null);
+const LocaleContext = createContext<ReturnType<typeof usePreferences> | null>(
+  null,
+);
 export function Preferences({ children }: { children: ReactNode }) {
   const value = usePreferences();
-  return <Locale.Provider value={value}>{children}</Locale.Provider>;
+  return (
+    <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
+  );
 }
 export function useLocale() {
-  const value = useContext(Locale);
+  const value = useContext(LocaleContext);
   if (!value) throw new Error("Missing Preferences provider");
   return value;
 }

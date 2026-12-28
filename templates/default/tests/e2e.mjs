@@ -180,7 +180,7 @@ async function scenario(width, test, demo = false) {
 }
 async function openSidebar(p) {
   if (!(await p.locator("aside").isVisible()))
-    await p.getByLabel("Toggle Sidebar").click();
+    await p.getByLabel(/Toggle Sidebar|切换侧边栏/).click();
 }
 
 async function sidebarLink(p, name) {
@@ -521,7 +521,7 @@ async function checkMenu(p, shot, key) {
 
 async function settings(p, shot) {
   const mobile = p.viewportSize().width === 390;
-  const toggle = p.getByLabel("Toggle Sidebar");
+  const toggle = p.getByLabel(/Toggle Sidebar|切换侧边栏/);
   const sidebar = p.locator("aside");
   assert.equal(await p.getByLabel("Language").count(), 0);
   const box = await toggle.boundingBox();
@@ -722,6 +722,54 @@ async function auth(p, shot, restart) {
   });
   await signIn();
   await productionHome(p);
+  const server = new URL(p.url()).origin;
+  await p.context().clearCookies();
+  const grant = await (
+    await fetch(server + "/oauth/device", { method: "POST" })
+  ).json();
+  await p.goto(grant.verification_uri);
+  await login.waitFor();
+  assert.equal(
+    new URL(p.url()).searchParams.get("next"),
+    "/oauth/authorize?code=" + grant.user_code,
+  );
+  await field("email").fill("ada@example.org");
+  await field("password").fill(pass);
+  await key("Enter");
+  await p.getByText(grant.user_code, { exact: true }).waitFor();
+  await shot("device");
+  await p.getByRole("button", { name: "确认授权" }).click();
+  await p.getByText(/已授权/).waitFor();
+  const response = await fetch(server + "/oauth/token", {
+    method: "POST",
+    body: new URLSearchParams({
+      device_code: grant.device_code,
+      grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+    }),
+  });
+  assert.equal(response.status, 200);
+  const token = await response.json();
+  const identity = execFileSync(bin, ["cli", "session", "me", "--json"], {
+    env: {
+      ...process.env,
+      API_URL: server,
+      TOKEN: token.access_token,
+      XDG_CONFIG_HOME: tmp,
+    },
+  });
+  assert.equal(JSON.parse(identity).displayName, "Ada");
+  const other = await (
+    await fetch(server + "/oauth/device", { method: "POST" })
+  ).json();
+  await p.goto(other.verification_uri);
+  await p.getByRole("button", { name: "取消" }).click();
+  await p.getByText("已取消授权。").waitFor();
+  await p.reload();
+  await p.getByRole("button", { name: "确认授权" }).click();
+  await p
+    .getByRole("alert")
+    .filter({ hasText: /授权码无效/ })
+    .waitFor();
 }
 try {
   for (const width of [1440, 390]) {

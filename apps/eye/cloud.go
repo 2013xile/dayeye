@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -17,7 +16,6 @@ import (
 	"regexp"
 	"runtime"
 	"strconv"
-	"strings"
 	"time"
 )
 
@@ -51,81 +49,9 @@ func configPath() (string, error) {
 	}
 	return filepath.Join(dir, "dayeye", "control"), nil
 }
-func controlURL() string {
-	path, _ := configPath()
-	raw, _ := os.ReadFile(path)
-	return strings.TrimRight(cmp.Or(os.Getenv("DAYEYE_CLOUD"), strings.TrimSpace(string(raw)), "http://127.0.0.1:9200"), "/")
-}
-func login(ctx context.Context, host string) error {
-	host = strings.TrimRight(host, "/")
-	u, e := url.Parse(host)
-	if e != nil || u.Host == "" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "http" && u.Scheme != "https") {
-		return errors.New("expected control URL")
-	}
-	path, e := configPath()
-	if e != nil {
-		return e
-	}
-	req, e := http.NewRequestWithContext(ctx, "POST", host+"/oauth/device", nil)
-	if e != nil {
-		return e
-	}
-	res, e := httpClient.Do(req)
-	if e != nil {
-		return e
-	}
-	defer res.Body.Close()
-	var d struct {
-		Device string `json:"device_code"`
-		Code   string `json:"user_code"`
-		URL    string `json:"verification_uri"`
-	}
-	if res.StatusCode != 200 || json.NewDecoder(res.Body).Decode(&d) != nil || d.Device == "" || !strings.HasPrefix(d.URL, host+"/") {
-		return errors.New("pilot authorization unavailable")
-	}
-	fmt.Println("Authorize in your browser. Check code", d.Code)
-	fmt.Println(d.URL)
-	for range 300 {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(time.Second):
-		}
-		form := url.Values{"device_code": {d.Device}, "grant_type": {"urn:ietf:params:oauth:grant-type:device_code"}}
-		poll, e := http.NewRequestWithContext(ctx, "POST", host+"/oauth/token", strings.NewReader(form.Encode()))
-		if e != nil {
-			return e
-		}
-		poll.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		res, e := httpClient.Do(poll)
-		if e != nil {
-			return e
-		}
-		var token struct {
-			Access string `json:"access_token"`
-			Error  string `json:"error"`
-		}
-		e = json.NewDecoder(res.Body).Decode(&token)
-		res.Body.Close()
-		if token.Error == "authorization_pending" {
-			continue
-		}
-		if e != nil || token.Access == "" {
-			return errors.New("authorization expired")
-		}
-		if e = saveToken(host, token.Access); e != nil {
-			return e
-		}
-		if e = os.MkdirAll(filepath.Dir(path), 0700); e != nil {
-			return e
-		}
-		fmt.Println("Authorized", host)
-		return os.WriteFile(path, []byte(host), 0600)
-	}
-	return errors.New("authorization timed out")
-}
+func controlURL() string { return eyeAuth().ServerURL() }
 func request(ctx context.Context, method, control, path string, body io.Reader, h map[string]string) ([]byte, error) {
-	token, e := loadToken(control)
+	token, e := requireToken(ctx, control)
 	if e != nil {
 		return nil, e
 	}

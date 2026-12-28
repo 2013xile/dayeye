@@ -121,3 +121,11 @@ GOWORK=off CGO_ENABLED=1 go test -race -count=1 ./...
 ```
 
 Dayeye Core is available under [Apache-2.0](LICENSE). Include [THIRD_PARTY.md](THIRD_PARTY.md) and [NOTICES.txt](NOTICES.txt) with redistributions.
+
+## Device authorization
+
+Create one `auth.NewDeviceFlow(store.IssueDevice)` per server and mount its `StartHandler(origin)` and `TokenHandler` on POST routes at `/oauth/device` and `/oauth/token`. The browser must authenticate the user and check the request origin before calling `ApproveDevice` or `DenyDevice`. Compare the displayed code with the CLI before approving. Use HTTPS in production.
+
+The in-memory queue holds up to 4,096 grants for five minutes. Route each grant to the same process until exchange. A restart discards pending requests. The SQL issuer stores a namespaced SHA-256 digest in the existing sessions table for 30 days. Resolve Bearer credentials with `store.DeviceSubject(ctx, auth.BearerToken(r))` and revoke with `store.RevokeDevice(ctx, token)`. Keep browser-only routes separate. Applications with an existing session scheme can supply their own issuer.
+
+For Cobra clients, pass the options returned by `cli.MountDeviceAuth(root, cli.DeviceAuthOptions{AppName: "my-app"})` to `cli.MountOpenAPI`. Use `login --start --json` for a nonblocking verification link and `login --wait` to resume. The provider also attempts a single exchange on an API request when a grant is pending and there is no usable token.

@@ -9,6 +9,10 @@ Use Dayeye Core v0.1.0 without workspace replacements. Register typed Huma opera
 
 Put each new migration in a numbered file under `database/migrations/` and append it to the registry in `all.go`. Keep applied migrations unchanged. Inside Run, get the transaction with `d := db.From(ctx)`. Use `d.Schema().Create(ctx, name, func(t *db.Blueprint) { ... })` or `d.Schema().Alter` for schema changes. Bound every indexed string with `t.String("id").Length(64)`, match foreign key types and collations, and use `?` parameters with d.Exec. Avoid dialect-specific DDL. Run the SQLite tests before and after changing drivers.
 
+## Interface text and API errors
+
+Add each flat key to `client/locales/en.ts` and its translation to `client/locales/zh.ts`. Use `const { t } = useLocale()` and `t("auth.signIn")` or `t("device.title", { name })` for placeholders. Pass translated labels into shared blocks. To add a language, create a dictionary typed as `Record<MessageKey, string>` and register it in `client/locales/index.ts`. Return stable API codes with English messages and translate `errors.<code>` on the client. Run `pnpm typecheck` to check key parity.
+
 ## Starter home and development guide
 
 Replace `client/pages/home.tsx` with the business dashboard and update its assertions in `tests/e2e.mjs`. The authenticated shell loads `client/dev/guide.tsx` in development and demo previews. Keep guide content in `client/dev/guide.json` and styles in `client/dev/guide.css`. Check the right-edge handle on another page and verify that the production browser never requests guide assets with `DEMO_MODE=false`.
