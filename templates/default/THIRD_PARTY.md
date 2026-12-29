@@ -185,6 +185,8 @@ fdir | 6.5.0 | https://www.npmjs.com/package/fdir/v/6.5.0 | 构建、浏览器�
 fsevents | 2.3.3 | https://www.npmjs.com/package/fsevents/v/2.3.3 | 构建、浏览器测试或传递依赖 | MIT
 gensync | 1.0.0-beta.2 | https://www.npmjs.com/package/gensync/v/1.0.0-beta.2 | 构建、浏览器测试或传递依赖 | MIT
 graceful-fs | 4.2.12 | https://www.npmjs.com/package/graceful-fs/v/4.2.12 | 构建、浏览器测试或传递依赖 | BlueOak-1.0.0
+html-parse-stringify | 4.0.1 | https://www.npmjs.com/package/html-parse-stringify/v/4.0.1 | 构建、浏览器测试或传递依赖 | MIT
+i18next | 27.2.17 | https://www.npmjs.com/package/i18next/v/27.2.17 | 界面、交互或校验 | MIT
 isbot | 5.2.6 | https://www.npmjs.com/package/isbot/v/5.2.6 | 构建、浏览器测试或传递依赖 | Unlicense
 jiti | 2.7.0 | https://www.npmjs.com/package/jiti/v/2.7.0 | 构建、浏览器测试或传递依赖 | MIT
 js-tokens | 4.0.0 | https://www.npmjs.com/package/js-tokens/v/4.0.0 | 构建、浏览器测试或传递依赖 | MIT
@@ -216,6 +218,7 @@ postcss | 8.5.35 | https://www.npmjs.com/package/postcss/v/8.5.35 | 构建、浏
 prettier | 3.10.3 | https://www.npmjs.com/package/prettier/v/3.10.3 | 构建、浏览器测试或传递依赖 | MIT
 react-dom | 19.3.1 | https://www.npmjs.com/package/react-dom/v/19.3.1 | 界面、交互或校验 | MIT
 react-hook-form | 7.94.0 | https://www.npmjs.com/package/react-hook-form/v/7.94.0 | 界面、交互或校验 | MIT
+react-i18next | 18.0.5 | https://www.npmjs.com/package/react-i18next/v/18.0.5 | 界面、交互或校验 | MIT
 react-refresh | 0.18.0 | https://www.npmjs.com/package/react-refresh/v/0.18.0 | 构建、浏览器测试或传递依赖 | MIT
 react | 19.3.1 | https://www.npmjs.com/package/react/v/19.3.1 | 界面、交互或校验 | MIT
 reselect | 5.4.0 | https://www.npmjs.com/package/reselect/v/5.4.0 | 构建、浏览器测试或传递依赖 | MIT

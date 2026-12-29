@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import { api, ApiError, useLocale, type User } from "../lib";
+import { useTranslation } from "react-i18next";
+import { api, ApiError, type User } from "../lib";
 import { Brand } from "../layouts/shell";
 import { AuthLayout } from "../ui/blocks/auth-layout";
 import { DeviceApprove } from "../ui/blocks/device-approve";
@@ -15,7 +16,7 @@ export function DevicePage({
   user: User;
   code: string;
 }) {
-  const { t } = useLocale();
+  const { t } = useTranslation();
   const decision = useMutation({
     mutationFn: (value: "approved" | "denied") =>
       api("device/approve", { code, approve: value === "approved" }),

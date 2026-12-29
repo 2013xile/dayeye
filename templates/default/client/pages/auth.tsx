@@ -1,4 +1,4 @@
-import type { MessageKey } from "../locales/en";
+import type { MessageKey } from "../locales";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";

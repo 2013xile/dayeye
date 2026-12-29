@@ -1,5 +1,5 @@
-export const en = {
-  "auth.checkField": "Check {name}",
+{
+  "auth.checkField": "Check {{name}}",
   "auth.create": "Create account",
   "auth.createAdmin": "Create your admin account",
   "auth.email": "Email",
@@ -24,9 +24,8 @@ export const en = {
   "device.approve": "Approve",
   "device.approved": "Approved. Close this page and return to your terminal.",
   "device.denied": "Authorization denied.",
-  "device.description":
-    "The CLI will access the app as you. Approve only if you started this login and the code matches your terminal.",
-  "device.title": "Authorize the {name} CLI",
+  "device.description": "The CLI will access the app as you. Approve only if you started this login and the code matches your terminal.",
+  "device.title": "Authorize the {{name}} CLI",
   "errors.email_taken": "This email is already in use.",
   "errors.expired_token": "Invalid or expired code. Start a new login.",
   "errors.failed": "Check connection and origin",
@@ -60,8 +59,7 @@ export const en = {
   "home.driver": "pick your driver",
   "home.extensions": "+ RBAC · Audit · Files · Workflow · AI & more",
   "home.features": "Layout · Auth · i18n · Themes",
-  "home.intro":
-    "No more hunting for libraries or wiring up boilerplate. Focus on your business, and let your coding agent build on a solid foundation.",
+  "home.intro": "No more hunting for libraries or wiring up boilerplate. Focus on your business, and let your coding agent build on a solid foundation.",
   "home.light": "Lightweight",
   "home.mail": "+ Mail & Verify (OTP)",
   "home.migrations": "SQL Migrations",
@@ -77,28 +75,22 @@ export const en = {
   "home.source": "Full source ownership",
   "home.start": "Start Building",
   "settings.appName": "App name",
-  "settings.appNameHelp":
-    "Set APP_NAME and APP_LOGO on the server and restart the app.",
+  "settings.appNameHelp": "Set APP_NAME and APP_LOGO on the server and restart the app.",
   "settings.appearance": "Appearance",
   "settings.appearanceHelp": "Choose the colors you see in the app",
-  "settings.auto": "Auto-detect ({name})",
-  "settings.colorHelp":
-    "Use light or dark colors, or follow your system setting",
+  "settings.auto": "Auto-detect ({{name}})",
+  "settings.colorHelp": "Use light or dark colors, or follow your system setting",
   "settings.colorMode": "Color mode",
   "settings.dark": "Dark",
   "settings.general": "General",
   "settings.generalHelp": "Manage language and workspace preferences",
   "settings.language": "Language",
-  "settings.languageHelp":
-    "Auto-detect from browser or choose a fixed display language",
+  "settings.languageHelp": "Auto-detect from browser or choose a fixed display language",
   "settings.languageName": "English",
   "settings.light": "Light",
   "settings.preferences": "Workspace preferences",
   "settings.short": "EN",
   "settings.style": "Visual style",
   "settings.switchTheme": "Switch theme",
-  "settings.system": "System",
-};
-
-export type Messages = typeof en;
-export type MessageKey = keyof Messages;
+  "settings.system": "System"
+}

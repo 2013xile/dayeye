@@ -11,7 +11,9 @@ Put each new migration in a numbered file under `database/migrations/` and appen
 
 ## Interface text and API errors
 
-Add each flat key to `client/locales/en.ts` and its translation to `client/locales/zh.ts`. Use `const { t } = useLocale()` and `t("auth.signIn")` or `t("device.title", { name })` for placeholders. Pass translated labels into shared blocks. To add a language, create a dictionary typed as `Record<MessageKey, string>` and register it in `client/locales/index.ts`. Return stable API codes with English messages and translate `errors.<code>` on the client. Run `pnpm typecheck` to check key parity.
+The starter uses i18next and react-i18next. Add each flat key to the canonical `client/locales/en.json` and its translation to `client/locales/zh.json`. Preserve placeholders such as `{{name}}` in both files. Use `const { t } = useTranslation()` from `react-i18next` or `const { t } = useLocale()` when you need preferences. Call `t("auth.signIn")` or `t("device.title", { name })` and pass translated labels into shared blocks.
+
+Return stable API codes with English messages and translate `errors.<code>` on the client using `errorKey`. To add a language, register its JSON dictionary in both `locales` and the i18next resources in `client/locales/index.ts`. Check its keys against English in both directions. Run `pnpm typecheck` and verify both language switchers and a page reload.
 
 ## Starter home and online documentation
 

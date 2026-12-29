@@ -484,14 +484,35 @@ async function auth(p, shot, restart) {
       .waitFor();
   await chooseLanguage(p, "English");
   await p.getByRole("heading", { name: "Create your admin account" }).waitFor();
-  await chooseLanguage(p, /Auto-detect/);
+  const mobile = p.viewportSize().width === 390;
+  await chooseLanguage(p, mobile ? "Auto-detect (EN)" : "Auto-detect (中文)");
   assert.equal(await p.evaluate(() => localStorage.lang), "auto");
+  await p.evaluate(
+    (value) => {
+      Object.defineProperty(navigator, "language", {
+        value,
+        configurable: true,
+      });
+      window.dispatchEvent(new Event("languagechange"));
+    },
+    mobile ? "zh-CN" : "en-US",
+  );
+  await p
+    .getByRole("heading", {
+      name: mobile ? "设置管理员账号" : "Create your admin account",
+    })
+    .waitFor();
   await chooseLanguage(p, "简体中文");
+  await p.evaluate(() => {
+    delete navigator.language;
+    window.dispatchEvent(new Event("languagechange"));
+  });
   await p.getByRole("heading", { name: "设置管理员账号" }).waitFor();
   assert.equal(await field("appName").count(), 0);
   await field("displayName").focus();
   await key("Enter");
   await p.getByRole("alert").first().waitFor();
+  await p.getByText("请检查你的名字", { exact: true }).waitFor();
   await field("displayName").fill("Ada");
   await key("Tab");
   await p.keyboard.type("ada@example.org");
@@ -515,6 +536,10 @@ async function auth(p, shot, restart) {
   await chooseLanguage(p, "简体中文");
   await field("password").fill("wrong");
   await key("Enter");
+  await p.getByText(/邮箱或密码/).waitFor();
+  await chooseLanguage(p, "English");
+  await p.getByText("Invalid email or password.", { exact: true }).waitFor();
+  await chooseLanguage(p, "简体中文");
   await p.getByText(/邮箱或密码/).waitFor();
   const signIn = async () => {
     await field("email").fill("ada@example.org");
@@ -573,6 +598,12 @@ async function auth(p, shot, restart) {
   await field("password").fill(pass);
   await key("Enter");
   await p.getByText(grant.user_code, { exact: true }).waitFor();
+  await p.getByRole("heading", { name: "授权 Ada Workspace CLI" }).waitFor();
+  await chooseLanguage(p, "English");
+  await p
+    .getByRole("heading", { name: "Authorize the Ada Workspace CLI" })
+    .waitFor();
+  await chooseLanguage(p, "简体中文");
   await shot("device");
   await p.getByRole("button", { name: "确认授权" }).click();
   await p.getByText(/已授权/).waitFor();

@@ -6,21 +6,13 @@ import {
   type ReactNode,
 } from "react";
 
-import {
-  createTranslator,
-  detectLocale,
-  isLocale,
-  locales,
-  type Locale,
-} from "./locales";
-type Language = "auto" | Locale;
+import { I18nextProvider, useTranslation } from "react-i18next";
+import { detectLocale, i18n, locales, readLanguage } from "./locales";
+
 type Theme = "system" | "light" | "dark";
 
 function usePreferences() {
-  const [language, setLanguage] = useState<Language>(() => {
-    const value = localStorage.getItem("lang");
-    return isLocale(value) ? value : "auto";
-  });
+  const [language, setLanguage] = useState(readLanguage);
   const [theme, setTheme] = useState<Theme>(() => {
     const value = localStorage.getItem("theme");
     return value === "dark" || value === "light" ? value : "system";
@@ -34,6 +26,7 @@ function usePreferences() {
   const detected = detectLocale(browserLanguage);
   const locale = language === "auto" ? detected : language;
   useLayoutEffect(() => {
+    if (i18n.language !== locale) void i18n.changeLanguage(locale);
     document.documentElement.lang = locales[locale].lang;
     localStorage.setItem("lang", language);
   }, [language, locale]);
@@ -58,7 +51,6 @@ function usePreferences() {
     detected,
     theme,
     setTheme,
-    t: createTranslator(locale),
   };
 }
 
@@ -68,11 +60,14 @@ const LocaleContext = createContext<ReturnType<typeof usePreferences> | null>(
 export function Preferences({ children }: { children: ReactNode }) {
   const value = usePreferences();
   return (
-    <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
+    <I18nextProvider i18n={i18n}>
+      <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
+    </I18nextProvider>
   );
 }
 export function useLocale() {
   const value = useContext(LocaleContext);
+  const { t } = useTranslation();
   if (!value) throw new Error("Missing Preferences provider");
-  return value;
+  return { ...value, t };
 }

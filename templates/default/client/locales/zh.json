@@ -1,7 +1,5 @@
-import type { MessageKey } from "./en";
-
-export const zh: Record<MessageKey, string> = {
-  "auth.checkField": "请检查{name}",
+{
+  "auth.checkField": "请检查{{name}}",
   "auth.create": "创建并继续",
   "auth.createAdmin": "设置管理员账号",
   "auth.email": "邮箱",
@@ -26,9 +24,8 @@ export const zh: Record<MessageKey, string> = {
   "device.approve": "确认授权",
   "device.approved": "已授权，可以关闭此页并返回终端。",
   "device.denied": "已取消授权。",
-  "device.description":
-    "命令行工具将以你的身份访问应用。仅当你刚刚发起登录且以下代码与终端中的代码一致时，才确认授权。",
-  "device.title": "授权 {name} CLI",
+  "device.description": "命令行工具将以你的身份访问应用。仅当你刚刚发起登录且以下代码与终端中的代码一致时，才确认授权。",
+  "device.title": "授权 {{name}} CLI",
   "errors.email_taken": "此邮箱已被使用。",
   "errors.expired_token": "授权码无效或已过期。请重新登录。",
   "errors.failed": "请求失败，请检查连接和来源",
@@ -62,8 +59,7 @@ export const zh: Record<MessageKey, string> = {
   "home.driver": "按需选配",
   "home.extensions": "+ 权限 · 审计 · 文件 · 工作流 · AI 等",
   "home.features": "布局 · 认证 · 多语言 · 主题",
-  "home.intro":
-    "不必再折腾技术选型与基础搭建。专注业务逻辑本身，让你的 Coding Agent 从稳固的工程底座起步。",
+  "home.intro": "不必再折腾技术选型与基础搭建。专注业务逻辑本身，让你的 Coding Agent 从稳固的工程底座起步。",
   "home.light": "轻量",
   "home.mail": "+ 邮件与验证 (OTP)",
   "home.migrations": "结构迁移",
@@ -82,7 +78,7 @@ export const zh: Record<MessageKey, string> = {
   "settings.appNameHelp": "在服务器上设置 APP_NAME 和 APP_LOGO 后重启应用",
   "settings.appearance": "外观",
   "settings.appearanceHelp": "选择你在应用中看到的色彩模式",
-  "settings.auto": "自动检测 ({name})",
+  "settings.auto": "自动检测 ({{name}})",
   "settings.colorHelp": "使用浅色、深色，或跟随系统设置",
   "settings.colorMode": "色彩模式",
   "settings.dark": "深色",
@@ -96,5 +92,5 @@ export const zh: Record<MessageKey, string> = {
   "settings.short": "中文",
   "settings.style": "视觉样式",
   "settings.switchTheme": "切换主题",
-  "settings.system": "跟随系统",
-};
+  "settings.system": "跟随系统"
+}

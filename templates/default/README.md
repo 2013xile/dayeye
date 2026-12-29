@@ -77,6 +77,12 @@ The project owns its editable React source. Reuse the layouts and panels in `cli
 
 Keep controls in `client/ui/components/`. Follow the shadcn/ui Base UI implementation with the square-cornered Lyra style (`base-lyra`). Reuse [Select](client/ui/components/select.tsx) for language selection. Check the active option, keyboard navigation and focus restoration in a real browser.
 
+## Translations
+
+The starter uses i18next and react-i18next. It detects the browser language and remembers your choice on the sign-in page or in Settings. Choose **Auto-detect** to follow browser changes again.
+
+Add each key to [en.json](client/locales/en.json) and [zh.json](client/locales/zh.json). Keep placeholders such as `{{name}}` in both translations. In a React component, use `const { t } = useTranslation()` from `react-i18next` or `const { t } = useLocale()` from `client/lib.ts` if you also need preferences. For example, `t("device.title", { name: "Dayeye" })` displays “Authorize the Dayeye CLI” in English. Run `pnpm typecheck` to catch unknown keys and differences between dictionaries.
+
 ## Test
 
 Install the headless Chromium build once with `pnpm exec playwright install chromium --only-shell`.
