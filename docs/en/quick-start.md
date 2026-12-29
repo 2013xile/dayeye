@@ -37,10 +37,10 @@ eye dev
 
 ## Continue from a Dayeye Cloud preview
 
-If you started with a blank app in Dayeye Cloud, pull the full source and data snapshot onto your computer so your Agent can build on it. Copy the control URL and app ID from the console:
+If you started with a blank app in Dayeye Cloud, pull the full source and data snapshot onto your computer so your Agent can build on it. Copy the app ID from the console:
 
 ```sh
-eye login <cloud-url>
+eye login https://cloud.dayeye.dev
 eye pull <app-id> ./my-app
 cd my-app
 eye dev

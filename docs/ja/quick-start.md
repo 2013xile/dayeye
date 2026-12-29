@@ -37,10 +37,10 @@ eye dev
 
 ## Dayeye Cloud のプレビューから開発を続ける
 
-最初に Dayeye Cloud で空のアプリを試した場合は、ソースコードとデータスナップショットを手元に取得して開発を続けられます。コンソールの URL とアプリ ID を置き換えて実行してください：
+最初に Dayeye Cloud で空のアプリを試した場合は、ソースコードとデータスナップショットを手元に取得して開発を続けられます。コンソールのアプリ ID を置き換えて実行してください：
 
 ```sh
-eye login <Cloud URL>
+eye login https://cloud.dayeye.dev
 eye pull <アプリ ID> ./my-app
 cd my-app
 eye dev

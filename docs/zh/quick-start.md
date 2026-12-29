@@ -37,10 +37,10 @@ eye dev
 
 ## 从 Dayeye Cloud 在线预览继续开发
 
-如果你先在 Dayeye Cloud 里体验了空白应用，可以直接把它拉到自己电脑上，交给 Agent 继续写业务。复制控制台里的地址和应用 ID，替换下面的占位符：
+如果你先在 Dayeye Cloud 里体验了空白应用，可以直接把它拉到自己电脑上，交给 Agent 继续写业务。复制控制台里的应用 ID，替换下面的占位符：
 
 ```sh
-eye login <Cloud 地址>
+eye login https://cloud.dayeye.dev
 eye pull <应用 ID> ./my-app
 cd my-app
 eye dev

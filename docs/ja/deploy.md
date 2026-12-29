@@ -15,7 +15,7 @@ summary: 設定とシークレットを分けて管理し、Dayeye Cloud 公開�
 
 ## Dayeye Cloud へ公開する
 
-未ログインなら最初に `eye login <Cloud URL>` を実行してブラウザーで承認します。あとはプロジェクトフォルダーで実行します：
+未ログインなら最初に `eye login https://cloud.dayeye.dev` を実行してブラウザーで承認します。あとはプロジェクトフォルダーで実行します：
 
 ```sh
 eye deploy

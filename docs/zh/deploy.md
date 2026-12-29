@@ -15,7 +15,7 @@ summary: 分层管理配置与密钥，发布到 Dayeye Cloud、单二进制自�
 
 ## 发布到 Dayeye Cloud
 
-首次使用前运行 `eye login <Cloud 地址>` 并在浏览器确认授权。之后在项目目录执行：
+首次使用前运行 `eye login https://cloud.dayeye.dev` 并在浏览器确认授权。之后在项目目录执行：
 
 ```sh
 eye deploy

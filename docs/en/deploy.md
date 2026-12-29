@@ -15,7 +15,7 @@ Precedence from highest to lowest: process environment variables > `.env` > conf
 
 ## Deploy to Dayeye Cloud
 
-If you haven't signed in yet, run `eye login <cloud-url>` and approve in your browser. Then, from your project folder:
+If you haven't signed in yet, run `eye login https://cloud.dayeye.dev` and approve in your browser. Then, from your project folder:
 
 ```sh
 eye deploy
