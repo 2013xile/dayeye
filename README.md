@@ -97,14 +97,6 @@ cd my-app
 eye dev
 ```
 
-To try the Trade CRM example with synthetic data:
-
-```sh
-eye new my-crm --template crm
-cd my-crm
-DEMO_MODE=true eye dev
-```
-
 You can also run the starter directly inside `templates/default`:
 
 ```sh
@@ -167,7 +159,7 @@ Available blocks include `app-shell`, `preferences-panel`, `auth-flow`, `device-
 | Path | Description |
 | --- | --- |
 | [`templates/default`](templates/default/README.md) | Default Go + React starter template |
-| [`examples/crm`](examples/crm/README.md) | Reference Trade CRM application with sample data and RBAC |
+| [`examples/crm`](examples/crm/README.md) | Early CRM example (work in progress) |
 | [`apps/eye`](apps/eye) | `eye` CLI (`new`, `dev`, `build`, `build --cli`, `login`, `deploy`, `env`, `pull`, `logs`, `cloud`) |
 | [`core`](core/README.md) | Shared Go runtime packages (`config`, `db`, `server`, `auth`, `cli`, `log`) |
 | [`packages`](packages) | Optional Go extension modules (`sso`, `mail`, `verify`, `mfa`, `audit`, `token`) |
