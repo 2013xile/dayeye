@@ -227,6 +227,10 @@ func projectCloud(ctx context.Context, out io.Writer, action, id, dest, template
 	if e != nil {
 		return e
 	}
+	const maxCloudDeployBytes = 64 << 20
+	if len(data) > maxCloudDeployBytes {
+		return fmt.Errorf("binary is %.1f MiB, exceeding the 64 MiB Dayeye Cloud preview limit; Dayeye Cloud is intended for testing and previews — build larger apps with `eye build` and deploy to your own server", float64(len(data))/(1<<20))
+	}
 	_, e = request(ctx, "POST", host, endpoint+"deploy", bytes.NewReader(data), map[string]string{"X-Version": strconv.Itoa(info.Version), "X-Template": p.Template, "X-Arch": info.Arch, "X-Sha256": fmt.Sprintf("%x", sha256.Sum256(data))})
 	if e != nil {
 		return e
