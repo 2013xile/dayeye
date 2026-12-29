@@ -3,7 +3,7 @@ slug: mail
 order: 9
 group: packages
 title: Email Delivery (Mail)
-summary: Send transactional emails via SMTP or Resend with packages/mail, plus local file output for dev testing.
+summary: Send emails via SMTP or Resend with packages/mail.
 ---
 
 ## Three delivery backends, zero dev friction

@@ -3,7 +3,7 @@ slug: token
 order: 13
 group: packages
 title: API 令牌（Token）
-summary: 用 packages/token 为 CI、脚本和外部系统签发可吊销的个人或组织 API Token。
+summary: 用 packages/token 签发可吊销的个人或组织 API Token。
 ---
 
 ## 个人与组织令牌

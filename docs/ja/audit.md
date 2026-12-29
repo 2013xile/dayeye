@@ -3,7 +3,7 @@ slug: audit
 order: 12
 group: packages
 title: 監査ログ（Audit）
-summary: packages/audit で「誰がいつ何を変更したか」を構造化記録し、調査や監査に備えます。
+summary: packages/audit で重要な業務操作の監査ログを記録します。
 ---
 
 ## 重要な業務操作を漏れなく記録

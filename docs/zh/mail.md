@@ -3,7 +3,7 @@ slug: mail
 order: 9
 group: packages
 title: 邮件发送（Mail）
-summary: 用 packages/mail 通过 SMTP、Resend 发送邮件，本地开发还能直接落盘预览。
+summary: 用 packages/mail 通过 SMTP 或 Resend 发送邮件。
 ---
 
 ## 支持的发信方式

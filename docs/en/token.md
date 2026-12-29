@@ -3,7 +3,7 @@ slug: token
 order: 13
 group: packages
 title: API Tokens (Token)
-summary: Issue revocable personal or organization API tokens for CI, scripts, and integrations with packages/token.
+summary: Issue revocable personal or organization API tokens with packages/token.
 ---
 
 ## Personal and organization tokens

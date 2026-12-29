@@ -3,7 +3,7 @@ slug: mfa
 order: 11
 group: packages
 title: 二要素認証（MFA / TOTP）
-summary: packages/mfa/totp で認証アプリのワンタイムコードとバックアップ用リカバリーコードを導入します。
+summary: packages/mfa/totp で認証アプリ 2FA とリカバリーコードを導入します。
 ---
 
 ## 主な機能

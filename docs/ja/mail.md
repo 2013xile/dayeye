@@ -3,7 +3,7 @@ slug: mail
 order: 9
 group: packages
 title: メール送信（Mail）
-summary: packages/mail で SMTP や Resend からメールを送信し、ローカル開発ではファイル出力で手軽に確認できます。
+summary: packages/mail で SMTP や Resend からメールを送信します。
 ---
 
 ## 3 つの送信方式を開発から本番まで切り替え

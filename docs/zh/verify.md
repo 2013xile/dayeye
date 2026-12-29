@@ -3,7 +3,7 @@ slug: verify
 order: 10
 group: packages
 title: 邮箱验证与验证码（Verify）
-summary: 用 packages/verify 生成有时效的一次性验证链接和数字验证码，配合邮件完成账号校验。
+summary: 用 packages/verify 生成一次性验证链接和数字验证码。
 ---
 
 ## 适用场景

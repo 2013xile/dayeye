@@ -3,7 +3,7 @@ slug: verify
 order: 10
 group: packages
 title: Email Verification & OTP (Verify)
-summary: Issue expiring verification links and numeric OTP codes with packages/verify across SQLite, PostgreSQL, and MySQL.
+summary: Issue expiring verification links and numeric OTP codes with packages/verify.
 ---
 
 ## Common flows

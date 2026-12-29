@@ -3,7 +3,7 @@ slug: audit
 order: 12
 group: packages
 title: Audit Logging (Audit)
-summary: Record who changed what and when with packages/audit for debugging, accountability, and compliance.
+summary: Record structured activity and audit logs with packages/audit.
 ---
 
 ## Track critical business actions

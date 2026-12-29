@@ -3,7 +3,7 @@ slug: audit
 order: 12
 group: packages
 title: 审计日志（Audit）
-summary: 用 packages/audit 记录谁在什么时候改了哪些数据，方便排查问题和满足合规要求。
+summary: 用 packages/audit 记录关键业务操作与审计日志。
 ---
 
 ## 记录关键业务操作

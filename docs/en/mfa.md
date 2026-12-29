@@ -3,7 +3,7 @@ slug: mfa
 order: 11
 group: packages
 title: Two-Factor Auth (MFA / TOTP)
-summary: Protect accounts with authenticator-app TOTP codes and backup recovery codes using packages/mfa/totp.
+summary: Add authenticator-app 2FA and backup recovery codes with packages/mfa/totp.
 ---
 
 ## Capabilities

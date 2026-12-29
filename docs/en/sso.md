@@ -3,7 +3,7 @@ slug: sso
 order: 8
 group: packages
 title: Single Sign-On (SSO)
-summary: Add GitHub, Google, or standard OIDC sign-in with packages/sso — or have your Agent add another provider.
+summary: Add GitHub, Google, or standard OIDC single sign-on with packages/sso.
 ---
 
 ## Supported providers

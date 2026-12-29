@@ -3,7 +3,7 @@ slug: token
 order: 13
 group: packages
 title: API トークン（Token）
-summary: packages/token で CI・スクリプト・外部連携向けの個人／組織 API トークンを発行・管理します。
+summary: packages/token で個人・組織向けの API トークンを発行します。
 ---
 
 ## 個人トークンと組織トークン

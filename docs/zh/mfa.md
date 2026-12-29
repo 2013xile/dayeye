@@ -3,7 +3,7 @@ slug: mfa
 order: 11
 group: packages
 title: 双重验证（MFA / TOTP）
-summary: 用 packages/mfa/totp 为账号加上身份验证器动态口令和备用恢复码。
+summary: 用 packages/mfa/totp 接入身份验证器 2FA 和备用恢复码。
 ---
 
 ## 功能说明

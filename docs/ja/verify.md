@@ -3,7 +3,7 @@ slug: verify
 order: 10
 group: packages
 title: メール確認と認証コード（Verify）
-summary: packages/verify で有効期限付きの確認リンクや数字 OTP を発行し、アカウント検証を安全に実装します。
+summary: packages/verify で確認リンクと数字 OTP コードを発行します。
 ---
 
 ## 主な使い道

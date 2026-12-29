@@ -3,7 +3,7 @@ slug: sso
 order: 8
 group: packages
 title: シングルサインオン（SSO）
-summary: packages/sso で GitHub・Google・標準 OIDC を導入、またはエージェントで独自プロバイダーを追加します。
+summary: packages/sso で GitHub・Google・標準 OIDC ログインを導入します。
 ---
 
 ## 標準対応プロバイダー

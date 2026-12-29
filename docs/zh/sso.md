@@ -3,7 +3,7 @@ slug: sso
 order: 8
 group: packages
 title: 单点登录（SSO）
-summary: 用 packages/sso 接入 GitHub、Google 或标准 OIDC，或让 Agent 补上飞书、钉钉等登录方式。
+summary: 用 packages/sso 接入 GitHub、Google 或标准 OIDC 单点登录。
 ---
 
 ## 支持的登录方式
