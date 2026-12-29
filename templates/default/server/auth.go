@@ -2,13 +2,12 @@ package server
 
 import (
 	"context"
-	"github.com/2013xile/dayeye/core/auth"
-	"github.com/danielgtaylor/huma/v2"
-	"go.laravel.com/db"
-	"net"
 	"net/mail"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/2013xile/dayeye/core/auth"
+	"go.laravel.com/db"
 )
 
 type Credentials struct {
@@ -90,23 +89,16 @@ func (a *app) setup(ctx context.Context, in *setupInput) (*response[map[string]b
 	return ok(map[string]bool{"needsSetup": false})
 }
 
-type loginInput struct {
-	Body Credentials
-	host string
-}
+type loginInput struct{ Body Credentials }
 
-func (in *loginInput) Resolve(ctx huma.Context) []error {
-	in.host, _, _ = net.SplitHostPort(ctx.RemoteAddr())
-	return nil
-}
 func (a *app) login(ctx context.Context, in *loginInput) (*response[User], error) {
 	if _, ok := auth.Actor[deviceSession](ctx); ok {
 		return nil, failure(403)
 	}
-	if !a.limit.Allow(in.host) {
+	email := strings.ToLower(strings.TrimSpace(in.Body.Email))
+	if !a.limit.Allow("email:" + email) {
 		return nil, failure(429)
 	}
-	email := strings.ToLower(strings.TrimSpace(in.Body.Email))
 	row, e := a.d.SelectOne[struct{ ID, PasswordHash string }](ctx, "SELECT id,password_hash FROM users WHERE email=?", email)
 	hash := row.PasswordHash
 	if e != nil || hash == "!" {

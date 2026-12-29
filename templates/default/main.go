@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,6 +18,7 @@ import (
 	"example.com/dayeye-app/server"
 	"github.com/2013xile/dayeye/core/cli"
 	"github.com/2013xile/dayeye/core/config"
+	database "github.com/2013xile/dayeye/core/db"
 	"github.com/2013xile/dayeye/core/log"
 	transport "github.com/2013xile/dayeye/core/server"
 	"github.com/spf13/cobra"
@@ -30,21 +32,31 @@ var defaultConfig []byte
 
 type settings struct {
 	server.PublicConfig `koanf:",squash"`
-	LogLevel            string `koanf:"log_level"`
-	LogFormat           string `koanf:"log_format"`
-	Addr                string `koanf:"addr"`
-	Socket              string `koanf:"socket"`
-	Origin              string `koanf:"origin"`
-	DataDir             string `koanf:"data_dir"`
-	Timezone            string `koanf:"timezone"`
-	DatabaseURL         string `koanf:"database_url"`
-	APIURL              string `koanf:"api_url"`
-	Session             string `koanf:"session"`
+	LogLevel            string        `koanf:"log_level"`
+	LogFormat           string        `koanf:"log_format"`
+	Addr                string        `koanf:"addr"`
+	Socket              string        `koanf:"socket"`
+	Origin              string        `koanf:"origin"`
+	DataDir             string        `koanf:"data_dir"`
+	Timezone            string        `koanf:"timezone"`
+	DatabaseURL         string        `koanf:"database_url"`
+	APIURL              string        `koanf:"api_url"`
+	Session             string        `koanf:"session"`
+	TrustedProxies      []string      `koanf:"trusted_proxies"`
+	MaxOpenConns        int           `koanf:"db_max_open_conns"`
+	MaxIdleConns        int           `koanf:"db_max_idle_conns"`
+	ConnMaxLifetime     time.Duration `koanf:"db_conn_max_lifetime"`
 }
 
 func loadSettings() (settings, error) {
 	path := os.Getenv("CONFIG")
 	opts := config.Options{EmbeddedTOML: defaultConfig, File: "config.toml", EnvFile: ".env"}
+	opts.Normalize = func(key string, value any) (any, error) {
+		if key == "trusted_proxies" {
+			return transport.TrustedProxyList(value)
+		}
+		return value, nil
+	}
 	if path != "" {
 		opts.File = path
 		opts.Strict = true
@@ -69,7 +81,7 @@ func run(ctx context.Context, args []string) error {
 	}
 	cfg, err := loadSettings()
 	if err != nil {
-		return errors.New("invalid application configuration")
+		return fmt.Errorf("invalid application configuration: %w", err)
 	}
 	if _, err := log.Init(log.Config{Level: cfg.LogLevel, Format: cfg.LogFormat}); err != nil {
 		return err
@@ -120,23 +132,39 @@ func run(ctx context.Context, args []string) error {
 	}
 	zone, err := time.LoadLocation(cfg.Timezone)
 	if err != nil {
-		return errors.New("invalid TIMEZONE")
+		return fmt.Errorf("invalid TIMEZONE: %w", err)
 	}
 	if cfg.DatabaseURL == "" {
 		cfg.DatabaseURL = "sqlite:" + cfg.DataDir + "/app.sqlite"
 	}
-	d, err := server.Open(cfg.DatabaseURL)
+	d, err := server.OpenWithPool(cfg.DatabaseURL, database.PoolConfig{MaxOpenConns: cfg.MaxOpenConns, MaxIdleConns: cfg.MaxIdleConns, ConnMaxLifetime: cfg.ConnMaxLifetime})
 	if err != nil {
-		return errors.New("database configuration failed")
+		return cfg.startupError("database configuration failed", err)
 	}
 	defer d.Close()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	h, err := server.Start(ctx, d, cfg.Origin, web, cfg.PublicConfig, func() time.Time { return time.Now().In(zone) })
+	h, err := server.Start(ctx, d, cfg.Origin, web, cfg.PublicConfig, func() time.Time { return time.Now().In(zone) }, cfg.TrustedProxies...)
 	if err != nil {
-		return fmt.Errorf("database migration/startup failed (%T), check database permissions and version", err)
+		return cfg.startupError("database migration/startup failed", err)
 	}
 	slog.Info("starting server", "addr", cfg.Addr, "socket", cfg.Socket)
 	defer slog.Info("server stopped")
 	return transport.ListenAndServe(ctx, transport.Config{Addr: cfg.Addr, Socket: cfg.Socket}, h)
+}
+
+// Driver errors can include the DSN or its user information in plain text.
+func (cfg settings) startupError(stage string, err error) error {
+	message := err.Error()
+	secrets := []string{cfg.DatabaseURL, cfg.Session}
+	if u, e := url.Parse(cfg.DatabaseURL); e == nil && u.User != nil {
+		password, _ := u.User.Password()
+		secrets = append(secrets, u.User.String(), password)
+	}
+	for _, secret := range secrets {
+		if secret != "" {
+			message = strings.ReplaceAll(message, secret, "[REDACTED]")
+		}
+	}
+	return fmt.Errorf("%s: %s", stage, message)
 }

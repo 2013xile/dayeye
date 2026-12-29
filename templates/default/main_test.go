@@ -100,3 +100,29 @@ app_logo = "/embedded.svg"`)
 	t.Setenv("APP_LOGO", "")
 	check("Environment name", "")
 }
+
+func TestRuntimeSettings(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("CONFIG", "settings.toml")
+	if err := os.WriteFile("settings.toml", []byte(`trusted_proxies = ["127.0.0.1", "::1"]`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := loadSettings()
+	if err != nil || strings.Join(cfg.TrustedProxies, ",") != "127.0.0.1/32,::1/128" {
+		t.Fatal(cfg.TrustedProxies, err)
+	}
+	t.Setenv("TRUSTED_PROXIES", "172.16.0.0/12, 127.0.0.1")
+	t.Setenv("DB_MAX_OPEN_CONNS", "5")
+	t.Setenv("DB_MAX_IDLE_CONNS", "2")
+	t.Setenv("DB_CONN_MAX_LIFETIME", "45m")
+	cfg, err = loadSettings()
+	if err != nil || strings.Join(cfg.TrustedProxies, ",") != "172.16.0.0/12,127.0.0.1/32" || cfg.MaxOpenConns != 5 || cfg.MaxIdleConns != 2 || cfg.ConnMaxLifetime != 45*time.Minute {
+		t.Fatal(cfg.TrustedProxies, err)
+	}
+	cfg.DatabaseURL = "postgres://user:private@localhost/app"
+	cfg.Session = "sensitive"
+	msg := cfg.startupError("startup", errors.New("denied "+cfg.DatabaseURL+" private "+cfg.Session)).Error()
+	if strings.Contains(msg, "private") || strings.Contains(msg, "sensitive") || !strings.Contains(msg, "denied") {
+		t.Fatal("unsafe startup diagnostics")
+	}
+}

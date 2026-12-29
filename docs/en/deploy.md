@@ -51,6 +51,8 @@ eye build
 
 Drop it onto any Linux VPS or Docker container, set `ORIGIN` to your public URL, put Caddy or Nginx in front for HTTPS, and back up `DATA_DIR` (or your external database). To override settings from a server file, set `CONFIG=/etc/my-app/config.toml`.
 
+Behind Caddy, Nginx or Cloudflare, set `TRUSTED_PROXIES` to the comma-separated IPs or CIDRs of the proxies you trust, for example `127.0.0.1,::1` for a local proxy. Configure the proxy to overwrite client-supplied forwarding headers. Leave this unset for direct connections.
+
 ## Standalone App CLI and device login
 
 Every API your Agent builds is automatically documented at `/openapi.json` and exposed as a CLI. Use `eye build --cli` to compile a lightweight client-only CLI (without frontend assets or database drivers) for teammates or machines running AI Agents:

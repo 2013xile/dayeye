@@ -41,6 +41,10 @@ Keep secrets and environment-specific overrides out of Git. Use an untracked `.e
 
 Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. An optional `SOCKET` takes precedence over TCP.
 
+Behind a reverse proxy, set `TRUSTED_PROXIES` to its IPs or CIDRs separated by commas, or use a `trusted_proxies` array in TOML. Only trust proxies that sanitize forwarding headers. Leave it empty for direct access. Use `transport.ClientIP(r)` for client limits. Set `ORIGIN` to the public HTTPS origin to enable secure cookies and HSTS.
+
+SQLite defaults to one connection. Close rows before another query and use the transaction handle inside transactions. Override pool settings with `DB_MAX_OPEN_CONNS`, `DB_MAX_IDLE_CONNS` and `DB_CONN_MAX_LIFETIME` (for example `30m`).
+
 Use standard Go `log/slog` in business code, for example `slog.Info("order created", "order_id", id)`. Use `log.FromContext(ctx)` from Dayeye Core to include the request ID. Set `LOG_LEVEL` to `debug`, `info` (default), `warn` or `error` and `LOG_FORMAT` to `text` (default) or `json`. Logs go to stderr. Sensitive attribute names are masked. Keep secrets out of messages, paths and error text.
 
 ## On-demand extensions

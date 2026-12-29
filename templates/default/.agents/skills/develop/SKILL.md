@@ -29,6 +29,10 @@ Use `APP_NAME` and `APP_LOGO` for runtime branding overrides. These values are p
 
 Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. Export `CONFIG` to require an external TOML or YAML file in place of the optional working-directory file. An optional `SOCKET` takes precedence over TCP.
 
+Behind a reverse proxy, set `TRUSTED_PROXIES` to its IPs or CIDRs separated by commas, or use a `trusted_proxies` array in TOML. Only trust proxies that sanitize forwarding headers. Leave it empty for direct access. Use `transport.ClientIP(r)` for client limits. Set `ORIGIN` to the public HTTPS origin to enable secure cookies and HSTS.
+
+SQLite defaults to one connection. Close rows before another query and use the transaction handle inside transactions. Override pool settings with `DB_MAX_OPEN_CONNS`, `DB_MAX_IDLE_CONNS` and `DB_CONN_MAX_LIFETIME` (for example `30m`).
+
 Use standard Go `log/slog` in business code, for example `slog.Info("order created", "order_id", id)`. Use `log.FromContext(ctx)` from Dayeye Core to include the request ID. Set `LOG_LEVEL` to `debug`, `info` (default), `warn` or `error` and `LOG_FORMAT` to `text` (default) or `json`. Logs go to stderr. Sensitive attribute names are masked. Keep secrets out of messages, paths and error text.
 
 ## On-Demand Extensions
@@ -46,11 +50,11 @@ Include each extension's LICENSE, THIRD_PARTY.md and NOTICES.txt with redistribu
 
 ## Database drivers
 
-The default build uses only SQLite. In `server/database.go`, add the indicated import and change the return line in `Open` to one of the following.
+The default build uses only SQLite. In `server/database.go`, add the indicated import and change the return line in `OpenWithPool` to one of the following.
 
 | Import | Return line |
 | --- | --- |
-| `"go.laravel.com/db/postgres"` | `return database.Open(url, sqlite.Driver, postgres.Driver)` |
-| `"go.laravel.com/db/mysql"` | `return database.Open(url, sqlite.Driver, mysql.Driver)` |
+| `"go.laravel.com/db/postgres"` | `return database.OpenWithPool(url, pool, sqlite.Driver, postgres.Driver)` |
+| `"go.laravel.com/db/mysql"` | `return database.OpenWithPool(url, pool, sqlite.Driver, mysql.Driver)` |
 
 Run `go mod tidy`, rebuild and set `DATABASE_URL` to a `postgres://` or `mysql://` URL. The existing migrations use `d.Schema()` and queries use bound parameters. Neither requires changes. Moving existing data is a separate operation.

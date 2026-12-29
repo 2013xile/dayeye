@@ -13,6 +13,7 @@ import (
 	"example.com/dayeye-app/database/migrations"
 	"github.com/2013xile/dayeye/core/auth"
 	database "github.com/2013xile/dayeye/core/db"
+	"github.com/2013xile/dayeye/core/log"
 	transport "github.com/2013xile/dayeye/core/server"
 	"github.com/alexedwards/scs/v2"
 	"github.com/danielgtaylor/huma/v2"
@@ -31,7 +32,7 @@ type app struct {
 }
 
 type problem struct {
-	status    int
+	Status    int               `json:"status"`
 	Code      string            `json:"code"`
 	Message   string            `json:"message"`
 	RequestID string            `json:"requestId"`
@@ -39,7 +40,7 @@ type problem struct {
 }
 
 func (p *problem) Error() string  { return p.Message }
-func (p *problem) GetStatus() int { return p.status }
+func (p *problem) GetStatus() int { return p.Status }
 func failure(status int, fields ...string) *problem {
 	code, message := "internal_error", "The request could not be completed."
 	switch status {
@@ -58,7 +59,7 @@ func failure(status int, fields ...string) *problem {
 	case 503:
 		code, message = "service_unavailable", "Service unavailable. Reload to retry."
 	}
-	p := &problem{status, code, message, rand.Text(), map[string]string{}}
+	p := &problem{status, code, message, "", map[string]string{}}
 	for _, k := range fields {
 		p.Fields[k] = "invalid"
 	}
@@ -69,18 +70,25 @@ func coded(status int, code, message string) *problem {
 	p.Code, p.Message = code, message
 	return p
 }
-func fail(w http.ResponseWriter, status int) { writeProblem(w, failure(status)) }
-func writeProblem(w http.ResponseWriter, p *problem) {
+func (p *problem) identify(ctx context.Context) *problem {
+	p.RequestID = log.RequestID(ctx)
+	if p.RequestID == "" {
+		p.RequestID = rand.Text()
+	}
+	return p
+}
+func fail(w http.ResponseWriter, r *http.Request, status int) { writeProblem(w, r, failure(status)) }
+func writeProblem(w http.ResponseWriter, r *http.Request, p *problem) {
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(p.status)
-	json.NewEncoder(w).Encode(p)
+	w.WriteHeader(p.Status)
+	json.NewEncoder(w).Encode(p.identify(r.Context()))
 }
 
 func New(d *db.DB, origin string, web fs.FS, now func() time.Time) (http.Handler, error) {
 	return Start(context.Background(), d, origin, web, PublicConfig{}, now)
 }
 
-func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, public PublicConfig, now func() time.Time) (http.Handler, error) {
+func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, public PublicConfig, now func() time.Time, trustedProxies ...string) (http.Handler, error) {
 	if err := database.Migrate(ctx, d, migrations.All); err != nil {
 		return nil, err
 	}
@@ -106,7 +114,10 @@ func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, public Publi
 	if origin == "http://127.0.0.1:8080" {
 		origins = append(origins, "http://127.0.0.1:5173")
 	}
-	r, err := transport.NewRouter(transport.RouterOptions{TrustedOrigins: origins, CrossOriginDenied: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { fail(w, 403) })})
+	r, err := transport.NewRouter(transport.RouterOptions{
+		TrustedOrigins: origins, TrustedProxies: trustedProxies, HSTS: s.Cookie.Secure,
+		CrossOriginDenied: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fail(w, r, 403) }),
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -119,7 +130,7 @@ func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, public Publi
 			next.ServeHTTP(w, r)
 		})
 	})
-	r.Post("/oauth/device", a.devices.StartHandler(origin))
+	r.Post("/oauth/device", a.devices.StartHandlerWithIP(origin, transport.ClientIP))
 	r.Post("/oauth/token", a.devices.TokenHandler)
 	r.Group(func(api chi.Router) {
 		api.Use(a.authenticate(origins), s.LoadAndSave)
@@ -139,7 +150,7 @@ func Start(ctx context.Context, d *db.DB, origin string, web fs.FS, public Publi
 			return nil, err
 		}
 	}
-	r.HandleFunc("/api/*", func(w http.ResponseWriter, r *http.Request) { fail(w, 404) })
+	r.HandleFunc("/api/*", func(w http.ResponseWriter, r *http.Request) { fail(w, r, 404) })
 	if ctx.Done() != nil {
 		go store.RunCleanup(ctx, 5*time.Minute)
 	}
@@ -153,20 +164,66 @@ func ok[T any](body T) (*response[T], error) { return &response[T]{body}, nil }
 type empty struct{}
 
 func operation(method, path, tag, id, summary string, status int) huma.Operation {
-	return huma.Operation{Method: method, Path: "/api/" + path, Tags: []string{tag}, OperationID: tag + "-" + id, Summary: summary, DefaultStatus: status, MaxBodyBytes: 32768, SkipValidateBody: true}
+	return huma.Operation{Method: method, Path: "/api/" + path, Tags: []string{tag}, OperationID: tag + "-" + id, Summary: summary, DefaultStatus: status, MaxBodyBytes: 32768}
+}
+
+// Keep malformed JSON and schema errors on the same 422 contract. Huma
+// commits the HTTP status separately after transforming the response body.
+type apiContext = huma.Context
+type bodyContext struct{ apiContext }
+
+func (c bodyContext) Unwrap() huma.Context { return c.apiContext }
+func (c bodyContext) SetStatus(status int) {
+	if status == http.StatusBadRequest {
+		status = http.StatusUnprocessableEntity
+	}
+	c.apiContext.SetStatus(status)
+}
+
+func transformProblem(ctx huma.Context, _ string, v any) (any, error) {
+	switch e := v.(type) {
+	case *problem:
+		return e.identify(ctx.Context()), nil
+	case *huma.ErrorModel:
+		status := e.Status
+		if status == 400 && ctx.Operation().RequestBody != nil {
+			status = 422
+		}
+		p := failure(status)
+		if status == 422 {
+			for _, detail := range e.Errors {
+				key := strings.TrimPrefix(detail.Location, "body.")
+				// Huma reports missing properties at the parent object.
+				if key == "body" {
+					if name, ok := strings.CutPrefix(detail.Message, "expected required property "); ok {
+						key, _, _ = strings.Cut(name, " ")
+					}
+				}
+				p.Fields[key] = "invalid"
+			}
+			if len(p.Fields) == 0 {
+				p.Fields["body"] = "invalid"
+			}
+		}
+		return p.identify(ctx.Context()), nil
+	}
+	return v, nil
 }
 
 func (a *app) api(r chi.Router) huma.API {
 	cfg := huma.DefaultConfig("Dayeye", "1.0.0")
 	cfg.CreateHooks = nil
-	cfg.Transformers = []huma.Transformer{func(_ huma.Context, _ string, v any) (any, error) {
-		if e, ok := v.(*huma.ErrorModel); ok {
-			return failure(e.Status), nil
-		}
-		return v, nil
-	}}
+	cfg.Transformers = []huma.Transformer{transformProblem}
 	api := transport.NewAPI(r, cfg)
+	api.UseMiddleware(func(ctx huma.Context, next func(huma.Context)) {
+		if ctx.Operation().RequestBody != nil {
+			ctx = bodyContext{ctx}
+		}
+		next(ctx)
+	})
 	huma.Register(api, operation("GET", "health", "system", "health", "Check database readiness", 200), func(ctx context.Context, _ *empty) (*response[map[string]bool], error) {
+		ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		defer cancel()
 		if a.d.Pool().PingContext(ctx) != nil {
 			return nil, failure(503)
 		}

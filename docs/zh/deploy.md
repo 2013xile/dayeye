@@ -51,6 +51,8 @@ eye build
 
 将该文件部署到任意 Linux 服务器或 Docker 容器即可运行。上线前设置正式域名 `ORIGIN`、前置 Caddy 或 Nginx 提供 HTTPS，并定期备份 `DATA_DIR` 或外部数据库。如需使用服务器上的外部配置文件，设置 `CONFIG=/etc/my-app/config.toml`。
 
+使用 Caddy、Nginx 或 Cloudflare 时，将 `TRUSTED_PROXIES` 设为可信代理的 IP 或 CIDR，多个值用逗号分隔。本机代理可用 `127.0.0.1,::1`。配置代理覆盖客户端传入的转发头。直连时留空。
+
 ## 独立业务 CLI 与设备码登录
 
 你在 Dayeye 中编写的业务接口会自动生成 OpenAPI 文档（`/openapi.json`）及配套 CLI。使用 `eye build --cli` 可以单独编出不含前端资源和数据库驱动的轻量客户端 CLI，分发给团队成员或安装到运行 AI Agent 的机器上：

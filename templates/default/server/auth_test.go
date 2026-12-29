@@ -135,3 +135,62 @@ func TestAuth(t *testing.T) {
 	}
 	expect(t, h, "POST", "session", account, nil, 429)
 }
+
+func TestProblemDetails(t *testing.T) {
+	_, h := testServer(t, testURL(t))
+	for _, tc := range []struct{ body, field string }{
+		{"{}", "password"}, {`{"email":42,"password":"private"}`, "email"}, {`{"email":"a@b.co","password":"private","extra":true}`, "extra"}, {"[", "body"},
+	} {
+		w := expect(t, h, "POST", "setup", tc.body, nil, 422)
+		var p problem
+		check(t, json.Unmarshal(w.Body.Bytes(), &p))
+		if p.Status != 422 || p.Code != "validation_error" || p.Fields[tc.field] != "invalid" || p.RequestID == "" || p.RequestID != w.Header().Get("X-Request-Id") || strings.Contains(w.Body.String(), "private") {
+			t.Fatal(w.Body.String())
+		}
+	}
+	for _, w := range []*httptest.ResponseRecorder{expect(t, h, "GET", "me", "", nil, 401), call(h, "POST", "session", "{}", nil, "https://evil.test")} {
+		var p problem
+		check(t, json.Unmarshal(w.Body.Bytes(), &p))
+		if p.RequestID == "" || p.RequestID != w.Header().Get("X-Request-Id") {
+			t.Fatal(w.Body.String())
+		}
+	}
+}
+
+func TestProxyLimitsAndSecureSession(t *testing.T) {
+	const public = "https://tenant.example.org"
+	d := probe(t, testURL(t))
+	h, err := Start(t.Context(), d, public, nil, PublicConfig{}, time.Now, "127.0.0.1")
+	check(t, err)
+	request := func(path, ip, body string, status int) *httptest.ResponseRecorder {
+		t.Helper()
+		r := httptest.NewRequest("POST", path, strings.NewReader(body))
+		r.RemoteAddr = "127.0.0.1:1234"
+		r.Header.Set("X-Forwarded-For", ip)
+		r.Header.Set("Origin", public)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != status || w.Header().Get("Strict-Transport-Security") != "max-age=31536000" {
+			t.Fatal(path, w.Code, w.Body)
+		}
+		return w
+	}
+	const user = `{"email":"ada@example.org","password":"test-only-123","displayName":"Ada"}`
+	request("/api/setup", "192.0.2.1", user, 201)
+	for range 12 {
+		request("/api/session", "192.0.2.1", "{}", 422)
+	}
+	request("/api/session", "192.0.2.1", user, 429)
+	w := request("/api/session", "192.0.2.2", user, 200)
+	if !w.Result().Cookies()[0].Secure {
+		t.Fatal("session must be secure")
+	}
+	for range 60 {
+		request("/oauth/device", "192.0.2.1", "", 200)
+	}
+	request("/oauth/device", "192.0.2.1", "", 503)
+	w = request("/oauth/device", "192.0.2.2", "", 200)
+	if !strings.Contains(w.Body.String(), public+"/oauth/authorize") {
+		t.Fatal("incorrect device origin")
+	}
+}

@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/2013xile/dayeye/core/auth"
+	transport "github.com/2013xile/dayeye/core/server"
 )
 
 type deviceSession struct{ subject, token string }
@@ -19,18 +20,23 @@ func (a *app) authenticate(origins []string) func(http.Handler) http.Handler {
 				token := auth.BearerToken(r)
 				subject, err := a.store.DeviceSubject(r.Context(), token)
 				if errors.Is(err, auth.ErrDenied) {
-					fail(w, 401)
+					fail(w, r, 401)
 					return
 				}
 				if err != nil {
-					fail(w, 500)
+					fail(w, r, 500)
 					return
 				}
 				// Never combine a CLI identity with ambient browser credentials.
 				r.Header.Del("Cookie")
 				r = r.WithContext(auth.WithActor(r.Context(), deviceSession{subject, token}))
 			} else if r.Method != "GET" && r.Method != "HEAD" && !slices.Contains(origins, r.Header.Get("Origin")) {
-				fail(w, 403)
+				fail(w, r, 403)
+				return
+			}
+			// Count malformed login attempts before Huma validates the request.
+			if r.Method == "POST" && r.URL.Path == "/api/session" && !a.limit.Allow("ip:"+transport.ClientIP(r)) {
+				fail(w, r, 429)
 				return
 			}
 			next.ServeHTTP(w, r)
@@ -40,12 +46,12 @@ func (a *app) authenticate(origins []string) func(http.Handler) http.Handler {
 
 func (a *app) approve(w http.ResponseWriter, r *http.Request) {
 	if r.Header.Get("Authorization") != "" {
-		fail(w, 403)
+		fail(w, r, 403)
 		return
 	}
 	actor, problem := a.actor(r.Context())
 	if problem != nil {
-		writeProblem(w, problem)
+		writeProblem(w, r, problem)
 		return
 	}
 	var decision struct {
@@ -53,7 +59,7 @@ func (a *app) approve(w http.ResponseWriter, r *http.Request) {
 		Approve *bool  `json:"approve"`
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&decision) != nil || decision.Approve == nil || decision.Code == "" {
-		fail(w, 422)
+		fail(w, r, 422)
 		return
 	}
 	var err error
@@ -63,7 +69,7 @@ func (a *app) approve(w http.ResponseWriter, r *http.Request) {
 		err = a.devices.DenyDevice(decision.Code)
 	}
 	if err != nil {
-		writeProblem(w, coded(400, "expired_token", "The code is invalid or has expired."))
+		writeProblem(w, r, coded(400, "expired_token", "The code is invalid or has expired."))
 		return
 	}
 	w.WriteHeader(204)

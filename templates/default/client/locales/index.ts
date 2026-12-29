@@ -5,8 +5,8 @@ import zh from "./zh.json";
 
 export type MessageKey = keyof typeof en;
 export const locales = {
-  zh: { lang: "zh-CN", messages: zh satisfies Record<MessageKey, string> },
-  en: { lang: "en", messages: en satisfies Record<keyof typeof zh, string> },
+  zh: { messages: zh satisfies Record<MessageKey, string> },
+  en: { messages: en satisfies Record<keyof typeof zh, string> },
 };
 export type Locale = keyof typeof locales;
 

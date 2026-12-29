@@ -20,9 +20,6 @@ export function DevicePage({
   const decision = useMutation({
     mutationFn: (value: "approved" | "denied") =>
       api("device/approve", { code, approve: value === "approved" }),
-    onError: (error) => {
-      if (error instanceof ApiError && error.status === 401) location.reload();
-    },
   });
   const invalid =
     !/^[A-Z2-7]{4}-[A-Z2-7]{4}$/.test(code) ||

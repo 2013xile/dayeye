@@ -1,7 +1,7 @@
 import "./style.css";
 import { Preferences } from "./preferences";
 import { General, Appearance } from "./pages/settings";
-import { useEffect } from "react";
+import { Component, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   createRootRoute,
@@ -12,20 +12,39 @@ import {
   Navigate,
   useLocation,
 } from "@tanstack/react-router";
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
-} from "@tanstack/react-query";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Shell } from "./layouts/shell";
 import { DevicePage } from "./pages/device";
 import { Home } from "./pages/home";
 import { Auth, type Setup } from "./pages/auth";
 import { Spinner } from "./ui/components/spinner";
-import { api, ApiError, useLocale, type User } from "./lib";
-const client = new QueryClient({
-  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
-});
+import { Button } from "./ui/components/button";
+import { api, ApiError, client, useLocale, type User } from "./lib";
+function ErrorFallback() {
+  const { t } = useLocale();
+  return (
+    <main
+      role="alert"
+      className="grid min-h-dvh place-content-center justify-items-center gap-4 p-6 text-center"
+    >
+      <h1 className="text-lg font-semibold">{t("errors.unexpected")}</h1>
+      <Button onClick={() => window.location.reload()}>
+        {t("common.reload")}
+      </Button>
+    </main>
+  );
+}
+
+class ErrorBoundary extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? <ErrorFallback /> : this.props.children;
+  }
+}
+
 function App() {
   const { pathname, searchStr } = useLocation();
   const { t } = useLocale();
@@ -115,12 +134,15 @@ const device = createRoute({
   path: "/oauth/authorize",
 });
 const router = createRouter({
+  defaultErrorComponent: ErrorFallback,
   routeTree: root.addChildren([general, appearance, home, login, device]),
 });
 createRoot(document.getElementById("root")!).render(
   <Preferences>
     <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
+      <ErrorBoundary>
+        <RouterProvider router={router} />
+      </ErrorBoundary>
     </QueryClientProvider>
   </Preferences>,
 );

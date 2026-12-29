@@ -433,7 +433,7 @@ async function settings(p, shot) {
   assert.equal(await p.evaluate(() => localStorage.lang), "auto");
   assert.equal(
     await p.locator("html").getAttribute("lang"),
-    mobile ? "en" : "zh-CN",
+    mobile ? "en" : "zh",
   );
   await chooseLanguage(p, "简体中文");
   await sidebarLink(p, "外观");
@@ -637,6 +637,18 @@ async function auth(p, shot, restart) {
     .getByRole("alert")
     .filter({ hasText: /授权码无效/ })
     .waitFor();
+
+  await p.reload();
+  const approve = p.getByRole("button", { name: "确认授权" });
+  await approve.waitFor();
+  await p.context().clearCookies();
+  await p.evaluate(() => {
+    window.beforeExpiry = true;
+  });
+  await approve.click();
+  await login.waitFor();
+  assert.equal(await p.evaluate(() => window.beforeExpiry), true);
+  assert.equal(new URL(p.url()).pathname, "/login");
 }
 try {
   for (const width of [1440, 390]) await scenario(width);

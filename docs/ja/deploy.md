@@ -51,6 +51,8 @@ eye build
 
 Linux VPS や Docker コンテナーに配置し、`ORIGIN` に公開 URL を設定、前段に Caddy や Nginx で HTTPS を付け、`DATA_DIR`（または外部 DB）を定期的にバックアップしてください。サーバー上の別ファイルを使う場合は `CONFIG=/etc/my-app/config.toml` を指定します。
 
+Caddy、Nginx、Cloudflare の背後で動かす場合は、信頼するプロキシの IP または CIDR をカンマ区切りで `TRUSTED_PROXIES` に設定します。同一ホストの例は `127.0.0.1,::1` です。クライアントから届く転送ヘッダーはプロキシで上書きし、直接接続の場合はこの設定を空にしてください。
+
 ## 独立した業務 CLI とデバイスログイン
 
 実装した API は自動で `/openapi.json` と CLI に公開されます。`eye build --cli` でフロントエンドや DB ドライバーを含まない軽量なクライアント専用 CLI をビルドし、チームやエージェント環境へ配布できます：

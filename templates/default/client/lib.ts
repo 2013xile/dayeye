@@ -1,5 +1,10 @@
+import { QueryClient } from "@tanstack/react-query";
 import { errorKey } from "./locales";
 export { useLocale } from "./preferences";
+export const client = new QueryClient({
+  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
+});
+
 export type User = {
   id: string;
   email: string;
@@ -31,6 +36,15 @@ export async function api<T>(
     signal: AbortSignal.timeout(12000),
   });
   if (!res.ok) {
+    if (
+      res.status === 401 &&
+      path !== "me" &&
+      !(path === "session" && method === "POST") &&
+      client.getQueryData(["me"])
+    ) {
+      void client.cancelQueries({ queryKey: ["me"], exact: true });
+      client.setQueryData(["me"], null);
+    }
     const body = await res.json().catch(() => null);
     throw new ApiError(res.status, body?.fieldErrors, body?.code);
   }
