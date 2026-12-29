@@ -78,7 +78,7 @@ func TestAccessLog(t *testing.T) {
 				t.Fatal(line)
 			}
 			if m["msg"] == "panic" {
-				if m["panic"] != "internal failure" || w.Body.String() != "Internal Server Error\n" {
+				if !strings.Contains(m["stack"].(string), "TestAccessLog") || m["panic"] != "internal failure" || w.Body.String() != "Internal Server Error\n" {
 					t.Fatal(line, w.Body)
 				}
 			} else if m["msg"] != "http" || m["status"] != float64(tc.status) || m["bytes"] != float64(w.Body.Len()) || m["duration_ms"] == nil {

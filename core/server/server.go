@@ -23,6 +23,10 @@ import (
 )
 
 type RouterOptions struct {
+	TrustedProxies []string
+	HSTS           bool
+	// MaxBodyBytes defaults to 1 MiB. Negative values disable the router limit.
+	MaxBodyBytes      int64
 	TrustedOrigins    []string
 	CrossOriginDenied http.Handler
 	// BypassPatterns uses net/http ServeMux syntax. Only exempt routes that
@@ -31,6 +35,10 @@ type RouterOptions struct {
 }
 
 func NewRouter(opts RouterOptions) (chi.Router, error) {
+	trusted, err := parseProxies(opts.TrustedProxies)
+	if err != nil {
+		return nil, err
+	}
 	protection := http.NewCrossOriginProtection()
 	if opts.CrossOriginDenied != nil {
 		protection.SetDenyHandler(opts.CrossOriginDenied)
@@ -44,7 +52,7 @@ func NewRouter(opts RouterOptions) (chi.Router, error) {
 		protection.AddInsecureBypassPattern(pattern)
 	}
 	r := chi.NewRouter()
-	r.Use(accessLog, protection.Handler, middleware.Compress(5))
+	r.Use(accessLog, trusted.middleware(opts.HSTS, opts.MaxBodyBytes), protection.Handler, middleware.Compress(5))
 	return r, nil
 }
 
@@ -84,8 +92,9 @@ func MountSPA(r chi.Router, distFS fs.FS) error {
 }
 
 type Config struct {
-	Addr, Socket    string
-	ShutdownTimeout time.Duration
+	Addr, Socket                                              string
+	ShutdownTimeout                                           time.Duration
+	ReadHeaderTimeout, ReadTimeout, WriteTimeout, IdleTimeout time.Duration
 }
 
 func listen(cfg Config) (net.Listener, error) {
@@ -131,7 +140,13 @@ func ListenAndServe(ctx context.Context, cfg Config, handler http.Handler) error
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second}
+	srv := &http.Server{
+		Handler:           handler,
+		ReadHeaderTimeout: cmp.Or(cfg.ReadHeaderTimeout, 5*time.Second),
+		ReadTimeout:       cmp.Or(cfg.ReadTimeout, 30*time.Second),
+		WriteTimeout:      cmp.Or(cfg.WriteTimeout, 60*time.Second),
+		IdleTimeout:       cmp.Or(cfg.IdleTimeout, 90*time.Second),
+	}
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve(ln) }()
 	select {

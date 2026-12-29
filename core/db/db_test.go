@@ -90,3 +90,22 @@ func TestMySQLRegistration(t *testing.T) {
 		t.Fatal(d.Dialect())
 	}
 }
+
+func TestPoolSettings(t *testing.T) {
+	file := "sqlite:" + t.TempDir() + "/test.db"
+	for _, tc := range []struct {
+		url        string
+		open, want int
+	}{
+		{file, 0, 1}, {file, 4, 4}, {"sqlite::memory:", 3, 1}, {"mysql://localhost/test", 0, 25}, {"postgres://localhost/test", 0, 25}, {"postgresql://localhost/test", 6, 6},
+	} {
+		d, err := OpenWithPool(tc.url, PoolConfig{MaxOpenConns: tc.open}, testdb.Drivers...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n := d.Pool().Stats().MaxOpenConnections; n != tc.want {
+			t.Errorf("%s: got %d, want %d", tc.url, n, tc.want)
+		}
+		d.Close()
+	}
+}

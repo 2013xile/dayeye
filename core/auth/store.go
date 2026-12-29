@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"log/slog"
 	"time"
 
 	"github.com/alexedwards/scs/v2"
@@ -67,7 +68,7 @@ func (s *SQLStore) Cleanup(ctx context.Context) error {
 	return err
 }
 
-// RunCleanup blocks until cancellation or a database error. Run it once per
+// RunCleanup blocks until cancellation, retrying errors on the next tick. Run it once per
 // store with the application's lifetime context.
 func (s *SQLStore) RunCleanup(ctx context.Context, interval time.Duration) error {
 	if interval <= 0 {
@@ -80,8 +81,8 @@ func (s *SQLStore) RunCleanup(ctx context.Context, interval time.Duration) error
 		case <-ctx.Done():
 			return ctx.Err()
 		case <-ticker.C:
-			if err := s.Cleanup(ctx); err != nil {
-				return err
+			if err := s.Cleanup(ctx); err != nil && ctx.Err() == nil {
+				slog.ErrorContext(ctx, "session cleanup failed", "error", err)
 			}
 		}
 	}

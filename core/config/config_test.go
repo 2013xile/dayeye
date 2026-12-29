@@ -166,3 +166,17 @@ func TestEmbeddedTOMLErrors(t *testing.T) {
 		t.Fatal("unreadable file ignored")
 	}
 }
+
+func TestSecretSafeErrors(t *testing.T) {
+	t.Setenv("TEST_SAFE_DB_PORT", "secret-value")
+	if _, err := Load(settings{}, Options{Prefix: "TEST_SAFE_"}); err == nil || !strings.Contains(strings.ToLower(err.Error()), "port") || strings.Contains(err.Error(), "secret-value") {
+		t.Fatal(err)
+	}
+	path := t.TempDir() + "/.env"
+	if err := os.WriteFile(path, []byte("SESSION='secret-value"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(settings{}, Options{EnvFile: path}); err == nil || !strings.Contains(err.Error(), ".env") || strings.Contains(err.Error(), "secret-value") {
+		t.Fatal(err)
+	}
+}

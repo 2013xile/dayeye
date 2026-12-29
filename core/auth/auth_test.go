@@ -141,7 +141,7 @@ func TestLimiterCapacity(t *testing.T) {
 		}
 	}
 	now = now.Add(time.Second)
-	if l.Allow("overflow") || !l.Allow("0") || l.Allow("0") {
+	if !l.Allow("0") || !l.Allow("overflow") || l.Allow("0") || l.attempts["1"] != nil || len(l.attempts) != maxKeys {
 		t.Fatal("full limiter lost existing limits")
 	}
 	now = now.Add(59 * time.Second)
@@ -151,5 +151,65 @@ func TestLimiterCapacity(t *testing.T) {
 	l.Reset("0")
 	if l.recent.Len() != 1 {
 		t.Fatal("stale key")
+	}
+}
+
+func TestLimiterFlood(t *testing.T) {
+	l := NewLimiter(1, time.Minute)
+	for i := range maxKeys + 100 {
+		if !l.Allow(strconv.Itoa(i)) {
+			t.Fatal(i)
+		}
+	}
+	if !l.Allow("legitimate") || l.Allow("legitimate") || len(l.attempts) != maxKeys || l.recent.Len() != maxKeys {
+		t.Fatal("capacity must not reject new keys or bypass existing limits")
+	}
+}
+
+func TestCleanupRetries(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+	defer cancel()
+	d, err := db.Open("sqlite::memory:", testdb.Drivers...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close()
+	s, err := NewSessionStore(ctx, d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = s.Commit("expired", []byte("old"), time.Now().Add(-time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	// SQLite FAIL preserves the marker written before the first deletion failed.
+	for _, stmt := range []string{"CREATE TABLE failures(n INTEGER)",
+		`CREATE TRIGGER fail_once BEFORE DELETE ON sessions WHEN NOT EXISTS(SELECT 1 FROM failures)
+ BEGIN INSERT INTO failures VALUES(1); SELECT RAISE(FAIL,'transient'); END`} {
+		if _, err = d.Exec(ctx, stmt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	done := make(chan error, 1)
+	go func() { done <- s.RunCleanup(ctx, 5*time.Millisecond) }()
+	for {
+		n, err := d.SelectOne[int](ctx, "SELECT count(*) FROM sessions")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n == 0 {
+			break
+		}
+		select {
+		case err := <-done:
+			t.Fatal("cleanup exited early", err)
+		case <-time.After(5 * time.Millisecond):
+		}
+	}
+	if n, err := d.SelectOne[int](ctx, "SELECT count(*) FROM failures"); err != nil || n != 1 {
+		t.Fatal(n, err)
+	}
+	cancel()
+	if err = <-done; !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
 	}
 }

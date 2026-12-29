@@ -177,9 +177,19 @@ func deviceResponse(w http.ResponseWriter, data any, err error) {
 
 // StartHandler and TokenHandler are POST handlers independent of browser cookies.
 func (f *DeviceFlow) StartHandler(base string) http.HandlerFunc {
+	return f.StartHandlerWithIP(base, func(r *http.Request) string {
+		host, _, err := net.SplitHostPort(r.RemoteAddr)
+		if err != nil {
+			return r.RemoteAddr
+		}
+		return host
+	})
+}
+
+// StartHandlerWithIP limits starts by the caller's trusted client IP resolver.
+func (f *DeviceFlow) StartHandlerWithIP(base string, clientIP func(*http.Request) string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		host, _, _ := net.SplitHostPort(r.RemoteAddr)
-		if !f.starts.Allow(host) {
+		if !f.starts.Allow(clientIP(r)) {
 			deviceResponse(w, nil, ErrBusy)
 			return
 		}

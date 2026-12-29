@@ -17,6 +17,16 @@ import (
 	"github.com/knadh/koanf/v2"
 )
 
+// Parser and decoder errors may quote the entire input, including secrets.
+// Keep the cause for errors.Is/As but expose only the source or field in logs.
+type inputError struct {
+	source string
+	cause  error
+}
+
+func (e *inputError) Error() string { return "invalid configuration in " + e.source }
+func (e *inputError) Unwrap() error { return e.cause }
+
 type Options struct {
 	// EmbeddedTOML holds optional TOML defaults embedded in the binary.
 	// It overrides struct defaults before File, EnvFile, process environment
@@ -44,7 +54,7 @@ func Load[T any](defaults T, opts Options) (T, error) {
 	k := koanf.New(".")
 	if len(opts.EmbeddedTOML) > 0 {
 		if err := k.Load(rawbytes.Provider(opts.EmbeddedTOML), toml.Parser()); err != nil {
-			return zero, fmt.Errorf("embedded TOML: %w", err)
+			return zero, &inputError{"embedded TOML", err}
 		}
 	}
 	if opts.File != "" {
@@ -60,7 +70,7 @@ func Load[T any](defaults T, opts Options) (T, error) {
 				return zero, fmt.Errorf("unsupported config file %q", opts.File)
 			}
 			if err = k.Load(rawbytes.Provider(raw), p); err != nil {
-				return zero, fmt.Errorf("%s: %w", opts.File, err)
+				return zero, &inputError{opts.File, err}
 			}
 		} else if opts.Strict || !errors.Is(err, os.ErrNotExist) {
 			return zero, err
@@ -71,7 +81,10 @@ func Load[T any](defaults T, opts Options) (T, error) {
 		var err error
 		env, err = godotenv.Read(opts.EnvFile)
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
-			return zero, err
+			if _, ok := err.(*os.PathError); ok {
+				return zero, err
+			}
+			return zero, &inputError{opts.EnvFile, err}
 		}
 	}
 	keys := make(map[string]string)
@@ -113,7 +126,12 @@ func Load[T any](defaults T, opts Options) (T, error) {
 		}
 	}
 	if err := k.Unmarshal("", &defaults); err != nil {
-		return zero, fmt.Errorf("decode config: %w", err)
+		source := "typed settings"
+		var field interface{ Name() string }
+		if errors.As(err, &field) && field.Name() != "" {
+			source = field.Name()
+		}
+		return zero, &inputError{source, err}
 	}
 	if v, ok := any(&defaults).(interface{ Validate() error }); ok {
 		if err := v.Validate(); err != nil {

@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"runtime/debug"
 	"time"
 
 	"github.com/2013xile/dayeye/core/log"
@@ -34,7 +35,7 @@ func accessLog(next http.Handler) http.Handler {
 		out := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
 		defer func() {
 			if p := recover(); p != nil {
-				logger.ErrorContext(ctx, "panic", "method", method, "path", path, "panic", fmt.Sprint(p))
+				logger.ErrorContext(ctx, "panic", "method", method, "path", path, "panic", fmt.Sprint(p), "stack", string(debug.Stack()))
 				if out.Status() == 0 {
 					http.Error(out, http.StatusText(500), 500)
 				}

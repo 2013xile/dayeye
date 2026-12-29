@@ -75,7 +75,8 @@ func (l *Limiter) Allow(key string) bool {
 	elem := l.attempts[key]
 	if elem == nil {
 		if len(l.attempts) >= maxKeys {
-			return false
+			oldest := l.recent.Remove(l.recent.Front()).(*attempts)
+			delete(l.attempts, oldest.key)
 		}
 		elem = l.recent.PushBack(&attempts{key: key})
 		l.attempts[key] = elem
