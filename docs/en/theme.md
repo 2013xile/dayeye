@@ -3,16 +3,16 @@ slug: theme
 order: 3
 group: guide
 title: Theme & Visual Style
-summary: Pick a shadcn theme you like — or describe the look in plain words — and let your Agent apply it.
+summary: Pick a shadcn theme — or describe the look in plain words — and let your Agent apply it.
 ---
 
-## Pick a look you like first
+## Pick a theme reference
 
 Dayeye is styled with Tailwind CSS v4 and shadcn/ui, with semantic color tokens in `client/ui/theme.css`. You don't need to write CSS yourself:
 
 - Browse [shadcn.io](https://shadcn.io/) or [tweakcn.com](https://tweakcn.com/) and copy the page URL, CSS variables, or install command for a theme you like.
 - Or search Google / GitHub for `shadcn theme` plus a keyword, such as `shadcn theme linear`, `shadcn theme warm`, or `shadcn theme blue`.
-- Or just describe the vibe in plain English (for example, "crisp blue accent, subtle rounded corners, compact tables").
+- Or describe the vibe in plain words (for example, "crisp blue accent, subtle rounded corners, compact tables").
 
 ## Hand it to your Agent
 
@@ -22,4 +22,8 @@ Update this Dayeye app's theme using <paste theme URL, CSS variables, or a plain
 
 ## Check light and dark modes
 
-Open Settings inside your app and switch between Light, Dark, and System. If anything looks too faint or off-balance, take a screenshot and ask your Agent to adjust it.
+The starter includes a built-in `Preferences Panel` for switching between Light, Dark, and System. If anything looks too faint or off-balance, take a screenshot and ask your Agent to adjust it.
+
+```ui
+preferences
+```

@@ -6,7 +6,7 @@ title: 应用名称与 Logo
 summary: 把默认的 Dayeye 标识换成你自己的产品名字、Logo 和浏览器标签页图标。
 ---
 
-## 直接交给 Agent 改好
+## 通过 Agent 修改
 
 告诉 Agent 你想要的应用名称，再给它一张本地图片路径，或者直接描述你想让它画一个什么样的极简 SVG Logo：
 

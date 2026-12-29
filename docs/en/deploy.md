@@ -3,17 +3,17 @@ slug: deploy
 order: 7
 group: guide
 title: Deploy & Configuration
-summary: Keep config clean across environments, publish to Dayeye Cloud in one command, self-host anywhere, or ship a standalone App CLI.
+summary: Separate static config from secrets, deploy to Dayeye Cloud, self-host a single binary, or ship a standalone App CLI.
 ---
 
-## Two layers of configuration
+## Config files and environment variables
 
-- **Non-sensitive app config goes in `config.toml`**: settings like `app_name` and `app_logo` are committed to Git and embedded automatically by both `eye deploy` and `eye build`. Change them once and they work everywhere.
+- **Non-sensitive app config goes in `config.toml`**: settings like `app_name` and `app_logo` are committed to Git and embedded automatically by both `eye deploy` and `eye build`.
 - **Secrets and environment overrides stay out of Git**: keep database URLs, SMTP passwords, and SSO secrets in `.env` locally, manage them with `eye env` on Dayeye Cloud, or pass server environment variables (or `CONFIG=/path/to/file.toml`) when self-hosting.
 
 Precedence from highest to lowest: process environment variables > `.env` > config file on disk > embedded `config.toml`.
 
-## Deploy to Dayeye Cloud in one command
+## Deploy to Dayeye Cloud
 
 If you haven't signed in yet, run `eye login <cloud-url>` and approve in your browser. Then, from your project folder:
 
@@ -40,9 +40,9 @@ eye env unset KEY
 Review my latest changes in <project-name>, run the tests to make sure everything passes, list any environment variables that need to be set in Cloud, and wait for my confirmation before running eye deploy.
 ```
 
-## Self-host anywhere with a single binary
+## Self-host a single binary
 
-Zero Cloud lock-in. Build one self-contained executable (Go backend, React UI, and embedded `config.toml`):
+Build one self-contained executable (Go backend, React UI, and embedded `config.toml`):
 
 ```sh
 eye build
@@ -51,9 +51,9 @@ eye build
 
 Drop it onto any Linux VPS or Docker container, set `ORIGIN` to your public URL, put Caddy or Nginx in front for HTTPS, and back up `DATA_DIR` (or your external database). To override settings from a server file, set `CONFIG=/etc/my-app/config.toml`.
 
-## Build a standalone App CLI for humans and AI Agents
+## Standalone App CLI and device login
 
-Every API your Agent builds is automatically documented at `/openapi.json` and exposed as a CLI. Alongside `./bin/my-app cli`, you can build a lightweight client-only CLI binary (`eye build --cli`, without frontend assets or database drivers) to share with teammates or install on any machine running an AI Agent:
+Every API your Agent builds is automatically documented at `/openapi.json` and exposed as a CLI. Use `eye build --cli` to compile a lightweight client-only CLI (without frontend assets or database drivers) for teammates or machines running AI Agents:
 
 ```sh
 eye build --cli
@@ -61,4 +61,8 @@ eye build --cli
 ./bin/my-app-cli --help
 ```
 
-Sign-in uses browser device authorization — no passwords or cookies pasted into terminals or chat prompts.
+Sign-in uses browser device authorization (Agents can pass `login --start --json` for non-blocking two-step approval) — no passwords or cookies pasted into terminals or prompts:
+
+```ui
+device-approve
+```

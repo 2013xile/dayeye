@@ -16,8 +16,14 @@ summary: packages/sso で GitHub・Google・標準 OIDC を導入、またはエ
 
 `ALLOW_SIGNUP` と組み合わせることで、初回 SSO ログイン時の自動アカウント作成を許可するか、招待済みユーザーのみに制限するかを制御できます。
 
+## UI コンポーネントと導入プロンプト
+
+```ui
+auth-flow
+```
+
 ```prompt
-Dayeye 公式の packages/sso を使って、このアプリに <GitHub / Google / OIDC サービス名> ログインを追加してください。新規登録は <既存・招待ユーザーのみ / 初回ログイン時に自動作成> にします。プロバイダー側で設定するコールバック URL と環境変数名を教えてもらい、シークレットはコードに書かないでください。
+この Dayeye アプリに <GitHub / Google / OIDC サービス名> ログインを追加してください。バックエンドには公式の packages/sso を組み込み、フロントエンドでは必要に応じて npx shadcn@latest add https://dayeye.dev/r/auth-flow.json を使ってログイン画面にプロバイダーボタンを追加してください。新規登録は <既存・招待ユーザーのみ / 初回ログイン時に自動作成> にし、コールバック URL と環境変数一覧を教えてください。シークレットはコードに書かないでください。
 ```
 
 ## Feishu・WeCom・DingTalk・Passkey などが必要な場合

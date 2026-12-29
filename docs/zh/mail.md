@@ -6,7 +6,7 @@ title: 邮件发送（Mail）
 summary: 用 packages/mail 通过 SMTP、Resend 发送邮件，本地开发还能直接落盘预览。
 ---
 
-## 三种发信方式，开发和上线平滑切换
+## 支持的发信方式
 
 `packages/mail` 是 Dayeye 官方的轻量发信模块，支持三种发信后端：
 

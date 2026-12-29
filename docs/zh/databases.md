@@ -6,7 +6,7 @@ title: 数据库
 summary: 默认 SQLite 零配置起步，需要时随时切换到 PostgreSQL 或 MySQL。
 ---
 
-## 默认用 SQLite 零配置起步
+## 默认使用 SQLite
 
 Dayeye 默认使用 SQLite，数据保存在本地 `data/app.sqlite` 里。不用安装任何数据库服务就能启动，对于大多数内部工具、管理后台和中小团队应用来说，速度够快、备份就是一个文件，完全够用。
 

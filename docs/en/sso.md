@@ -16,8 +16,14 @@ summary: Add GitHub, Google, or standard OIDC sign-in with packages/sso — or h
 
 Pair it with `ALLOW_SIGNUP` to control whether first-time SSO sign-ins can create new accounts or are restricted to existing/invited users.
 
+## UI component and integration prompt
+
+```ui
+auth-flow
+```
+
 ```prompt
-Use Dayeye's official packages/sso module to add <GitHub / Google / OIDC provider> sign-in to this app, with sign-up set to <invite-only / auto-create on first sign-in>. List the callback URL and environment variables I need to configure, and keep all secrets out of code.
+Add <GitHub / Google / OIDC provider> single sign-on to this Dayeye app: wire official packages/sso on the backend, and install or extend the sign-in screen (npx shadcn@latest add https://dayeye.dev/r/auth-flow.json) with the provider button on the frontend. Set sign-up to <invite-only / auto-create on first sign-in>, list the callback URL and environment variables I need to configure, and keep all secrets out of code.
 ```
 
 ## Need Feishu, WeCom, DingTalk, or Passkey?

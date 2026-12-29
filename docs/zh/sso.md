@@ -8,16 +8,22 @@ summary: 用 packages/sso 接入 GitHub、Google 或标准 OIDC，或让 Agent �
 
 ## 支持的登录方式
 
-`packages/sso` 是 Dayeye 官方按需引入的单点登录模块，内置三种常用接入方式：
+`packages/sso` 是 Dayeye 官方按需引入的单点登录模块，内置三种接入方式：
 
 - **GitHub**：适合开发者工具或开源团队内部应用。
 - **Google**：适合使用 Google Workspace 或个人 Gmail 登录。
 - **标准 OIDC**：兼容 Auth0、Okta、Keycloak、Authing、Microsoft Entra 等任意标准 OpenID Connect 服务。
 
-同时可配合 `ALLOW_SIGNUP` 控制是否允许新用户通过 SSO 自动创建账号（纯内部系统可以关闭自主注册，仅允许已有或受邀账号绑定登录）。
+同时可配合 `ALLOW_SIGNUP` 控制是否允许新用户通过 SSO 自动创建账号（内部系统可以关闭自主注册，仅允许已有或受邀账号绑定登录）。
+
+## 配套界面与接入提示词
+
+```ui
+auth-flow
+```
 
 ```prompt
-请使用 Dayeye 官方的 packages/sso，为当前应用接入 <GitHub / Google / 标准 OIDC 服务名称> 登录，并把注册策略设为 <仅允许已有或受邀账号 / 允许首次登录自动注册>。告诉我需要在第三方后台填写的回调地址和要配置的环境变量，不要把密钥写进代码。
+请为当前 Dayeye 应用接入 <GitHub / Google / 标准 OIDC 服务名称> 单点登录：后端引入官方 packages/sso，前端按需运行 npx shadcn@latest add https://dayeye.dev/r/auth-flow.json（或复用现有登录页）补齐第三方登录按钮，注册策略设为 <仅允许已有或受邀账号 / 允许首次登录自动注册>。告诉我需要在第三方后台填写的回调地址和要配置的环境变量，不要把密钥写进代码。
 ```
 
 ## 需要飞书、企业微信、钉钉或 Passkey？
