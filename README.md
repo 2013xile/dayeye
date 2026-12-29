@@ -8,6 +8,10 @@
   <a href="https://dayeye.dev/llm.txt">llm.txt</a>
 </p>
 
+<p align="center">
+  <sub><strong>dayeye</strong> <code>/ˈdeɪˌaɪ/</code> <em>n.</em> — An archaic or dialect term for the daisy, recorded in print as early as the 1850s.</sub>
+</p>
+
 > [!NOTE]
 > **Experimental** — Dayeye is in early development and evolving rapidly. APIs, project conventions, optional Go packages, and UI blocks may change before `1.0`.
 
