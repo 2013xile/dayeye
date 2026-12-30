@@ -1,60 +1,84 @@
 ---
 name: develop
-description: 在当前 Go 与 React 应用内开发、检查业务决定和回归测试。
+description: Build and verify features in this Go + React Dayeye application, including SQL migrations, Huma APIs, React UI pages, i18n, branding, database drivers, optional Dayeye packages, and regression tests.
 ---
 
-从 AGENTS.md、server/ 的 Go 测试和 tests/e2e.mjs 查阅现行规则。迁移按版本追加，服务端用会话身份限制数据范围。界面沿用本地控件和中英双语。改变规则时记录适用范围和关联测试，区分演示假设与正式决定。用隔离数据库检查成功、拒绝和失败路径，页面修改用真实浏览器回读结果。
+Read `AGENTS.md`, `server/` tests, and `tests/e2e.mjs` before making changes so new code follows existing conventions. Distinguish temporary demo assumptions from final product rules, and update the corresponding Go and browser tests whenever behavior changes.
 
-Use Dayeye Core v0.1.0 without workspace replacements. Register typed Huma operations in server/, append migrations, and verify persistent SQL sessions across restarts. Check `go run . openapi` and `go run . cli --help` alongside browser tests. Use the matching pre-release Go proxy described in README.md until the module is published.
+## Feature development workflow
 
-Put each new migration in a numbered file under `database/migrations/` and append it to the registry in `all.go`. Keep applied migrations unchanged. Inside Run, get the transaction with `d := db.From(ctx)`. Use `d.Schema().Create(ctx, name, func(t *db.Blueprint) { ... })` or `d.Schema().Alter` for schema changes. Bound every indexed string with `t.String("id").Length(64)`, match foreign key types and collations, and use `?` parameters with d.Exec. Avoid dialect-specific DDL. Run the SQLite tests before and after changing drivers.
+1. **Schema**: Add a numbered migration under `database/migrations/` and append it to `all.go`. Never modify an already-applied migration.
+2. **Backend API**: Register typed Huma operations in `server/`, enforce authentication and resource scope server-side from the session, and return stable API error codes with English messages.
+3. **Frontend UI**: Add routes and pages under `client/pages/` using `@tanstack/react-router`, `@tanstack/react-query`, `react-hook-form`, and `zod`. Reuse layouts and controls from `client/ui/blocks/`, `client/ui/components/` (`shadcn/ui` Base UI `base-lyra`), and Tailwind v4 tokens in `client/ui/theme.css`.
+4. **Tests & contract**:
+   - Add Go tests covering success, unauthorized/forbidden, and invalid-input paths against an isolated temporary database.
+   - Verify persistent SQL sessions across restarts when touching auth.
+   - Verify UI changes in a real browser via `tests/e2e.mjs` (desktop and mobile).
+   - Check `CGO_ENABLED=0 go run . openapi` and `CGO_ENABLED=0 go run . cli --help` whenever API operations change.
 
-## Interface text and API errors
+## Database migrations and drivers
 
-The starter uses i18next and react-i18next. Add each flat key to the canonical `client/locales/en.json` and its translation to `client/locales/zh.json`. Preserve placeholders such as `{{name}}` in both files. Use `const { t } = useTranslation()` from `react-i18next` or `const { t } = useLocale()` when you need preferences. Call `t("auth.signIn")` or `t("device.title", { name })` and pass translated labels into shared blocks.
+Inside a migration `Run`, obtain the transaction handle with `d := db.From(ctx)`. Use `d.Schema().Create(ctx, name, func(t *db.Blueprint) { ... })` or `d.Schema().Alter` for schema changes.
 
-Return stable API codes with English messages and translate `errors.<code>` on the client using `errorKey`. To add a language, register its JSON dictionary in both `locales` and the i18next resources in `client/locales/index.ts`. Check its keys against English in both directions. Run `pnpm typecheck` and verify both language switchers and a page reload.
+- Bound every indexed string with `t.String("id").Length(64)`.
+- Match foreign key column types and collations.
+- Use `?` placeholders with `d.Exec` and avoid dialect-specific DDL so migrations stay portable across SQLite, PostgreSQL, and MySQL.
+- SQLite defaults to a single connection: close rows before issuing another query, and use the transaction handle inside transactions. Tune pools with `DB_MAX_OPEN_CONNS`, `DB_MAX_IDLE_CONNS`, and `DB_CONN_MAX_LIFETIME` (e.g. `30m`).
 
-## Starter home and online documentation
+The default build bundles only SQLite. To add PostgreSQL or MySQL, run `go get` for the driver, update `server/database.go`, and run `go mod tidy`:
 
-Replace `client/pages/home.tsx` with the business dashboard and update its assertions in `tests/e2e.mjs`. The sidebar in `client/layouts/shell.tsx` places **Get Help** above **Settings**. It shares the localized documentation URL with the Home link. Verify that the English and Chinese links open the live documentation in a new tab on desktop, in the collapsed sidebar and on mobile.
-
-## Application branding
-
-Commit only non-sensitive settings such as `app_name` and `app_logo` in `config.toml`. Both `eye deploy` and `eye build` embed it. Check the binary in an empty directory, then check working-directory overrides. Saving `config.toml` restarts the backend under `eye dev`. Keep secrets in an untracked `.env` locally or use `eye env set --from-file` with a private file on Cloud.
-
-Use `APP_NAME` and `APP_LOGO` for runtime branding overrides. These values are public via `GET /api/setup`. Render custom SVG as an image, never as HTML. Check the browser title, sign-in page and collapsed sidebar in `tests/e2e.mjs`. Only an empty users table permits administrator setup with `displayName`, `email` and `password`. Preserve the concurrent setup test in `server/auth_test.go`.
-
-## Runtime and logging
-
-Set `ADDR`, `ORIGIN`, `DATA_DIR` and `TIMEZONE` as shown in `.env.example`. Export `CONFIG` to require an external TOML or YAML file in place of the optional working-directory file. An optional `SOCKET` takes precedence over TCP.
-
-Behind a reverse proxy, set `TRUSTED_PROXIES` to its IPs or CIDRs separated by commas, or use a `trusted_proxies` array in TOML. Only trust proxies that sanitize forwarding headers. Leave it empty for direct access. Use `transport.ClientIP(r)` for client limits. Set `ORIGIN` to the public HTTPS origin to enable secure cookies and HSTS.
-
-SQLite defaults to one connection. Close rows before another query and use the transaction handle inside transactions. Override pool settings with `DB_MAX_OPEN_CONNS`, `DB_MAX_IDLE_CONNS` and `DB_CONN_MAX_LIFETIME` (for example `30m`).
-
-Use standard Go `log/slog` in business code, for example `slog.Info("order created", "order_id", id)`. Use `log.FromContext(ctx)` from Dayeye Core to include the request ID. Set `LOG_LEVEL` to `debug`, `info` (default), `warn` or `error` and `LOG_FORMAT` to `text` (default) or `json`. Logs go to stderr. Sensitive attribute names are masked. Keep secrets out of messages, paths and error text.
-
-## On-Demand Extensions
-
-Use the release proxy in README.md for unpublished modules. Install only the extensions the application needs. Keep credentials in the deployment environment, register exact HTTPS callbacks and run `go mod tidy` after adding imports.
-
-- Run `go get github.com/2013xile/dayeye/packages/sso@v0.1.0`. Import `sso` and the selected subpackage. Use `github.New(github.Config{...})` from `packages/sso/github` or `oidc.New(ctx, issuer, cfg)` from `packages/sso/oidc`. For Google, import `github.com/2013xile/dayeye/packages/sso/google` and use `google.New(sso.OAuthConfig{...})` for static endpoints or `oidc.New(ctx, google.Issuer, cfg)` for discovery. Supply ClientID, ClientSecret, RedirectURL and optional Scopes. Append `sso.Migration()` after users. Share one `sso.Manager{Providers: providers, Secure: true}` and wire Start and Callback to GET routes. Keep first administrator setup password-only. Check errors and verified email, bind issuer and subject, reject email collisions and issue the local session only after authorization. Test replay and failure paths.
-- Run `go get github.com/2013xile/dayeye/packages/mail@v0.1.0`. Select `mail.NewResendMailer(key, from)`, `mail.NewSMTPMailer(mail.SMTPConfig{...})` or `mail.NewFileMailer(path)` for private development. Reuse the mailer and call `Send(ctx, mail.Message{To: address, Subject: subject, Text: text})`. Keep verification and reset tokens single-use and time-limited.
-- Run `go get github.com/2013xile/dayeye/packages/verify@v0.1.0` for one-time links or numeric codes. Append `verify.Migration()` and share `verify.NewStore(d)`. Use `IssueLink` and `ConsumeLink` or `IssueOTP` and `VerifyOTP` with distinct purposes, normalized subjects, short lifetimes and resend limits. For codes, supply `verify.WithOTPKey(key)` from protected configuration. Schedule `Cleanup` and test expiry, lockout and replay.
-- For authenticator apps, run `go get github.com/2013xile/dayeye/packages/mfa/totp@v0.1.0`. Import both `packages/mfa` and `packages/mfa/totp`, append `mfa.Migration()` and pass the cipher from `mfa.NewAEAD` to `totp.NewStore`. Keep the 32-byte key outside the database. Rate limit checks and show recovery codes only once.
-- For structured activity logs, run `go get github.com/2013xile/dayeye/packages/audit@v0.1.0`. Append `audit.Migration()` and share `audit.NewStore(d)`. Pass the transaction context to `Record`, snapshot actor and target names, keep secrets out of metadata and paginate `List` with `BeforeID`.
-- For `go.laravel.com/db/postgres` or `go.laravel.com/db/mysql`, import the driver and update one line as shown below.
-
-Include each extension's LICENSE, THIRD_PARTY.md and NOTICES.txt with redistributions. Rebuild and test with the selected providers and database.
-
-## Database drivers
-
-The default build uses only SQLite. In `server/database.go`, add the indicated import and change the return line in `OpenWithPool` to one of the following.
-
-| Import | Return line |
+| Import | `OpenWithPool` return line in `server/database.go` |
 | --- | --- |
 | `"go.laravel.com/db/postgres"` | `return database.OpenWithPool(url, pool, sqlite.Driver, postgres.Driver)` |
 | `"go.laravel.com/db/mysql"` | `return database.OpenWithPool(url, pool, sqlite.Driver, mysql.Driver)` |
 
-Run `go mod tidy`, rebuild and set `DATABASE_URL` to a `postgres://` or `mysql://` URL. The existing migrations use `d.Schema()` and queries use bound parameters. Neither requires changes. Moving existing data is a separate operation.
+Rebuild and set `DATABASE_URL` to a `postgres://` or `mysql://` connection string. Run the SQLite tests before and after adding a driver. Moving existing data between engines is a separate operation.
+
+## Interface text and API errors
+
+The frontend uses `i18next` and `react-i18next`.
+
+- Add every new flat key to canonical `client/locales/en.json` and keep `client/locales/zh.json` (plus any added locales) in sync. Preserve interpolation placeholders such as `{{name}}`.
+- In components, call `const { t } = useTranslation()` (or `const { t } = useLocale()` when preferences are also needed) and pass translated labels into shared blocks.
+- Map backend error codes on the client via `errorKey` (`errors.<code>`).
+- To add another language, register its JSON file in `locales` and the `i18next` resources in `client/locales/index.ts`, run `pnpm typecheck`, and verify switching and page reload in Playwright.
+
+## Starter home, branding, and configuration
+
+- Replace `client/pages/home.tsx` with your application dashboard and update `tests/e2e.mjs` accordingly. The sidebar in `client/layouts/shell.tsx` places **Get Help** above **Settings** with localized documentation links.
+- Commit only non-sensitive settings (`app_name`, `app_logo`) in `config.toml`; both `eye build` and `eye deploy` embed it into the binary, and `eye dev` restarts the backend when `config.toml` changes. Verify the binary in an empty directory as well as with working-directory overrides.
+- Keep secrets out of Git: use an untracked `.env` locally or `eye env set --from-file` on Cloud.
+- `APP_NAME` and `APP_LOGO` override branding at runtime and are exposed via `GET /api/setup`. Render custom SVG logos as an image (`<img>`), never as raw HTML.
+- Only an empty `users` table permits first administrator setup (`displayName`, `email`, `password`). Keep first-admin setup password-only and preserve the concurrent setup test in `server/auth_test.go`.
+
+## Runtime, reverse proxy, and logging
+
+- Configure `ADDR`, `ORIGIN`, `DATA_DIR`, and `TIMEZONE` per `.env.example`. Export `CONFIG` to require an external TOML or YAML file instead of the optional working-directory `config.toml`. `SOCKET` takes precedence over TCP `ADDR`.
+- Behind a reverse proxy, set `TRUSTED_PROXIES` (comma-separated IPs/CIDRs, or `trusted_proxies` array in TOML) only for proxies that sanitize forwarding headers. Leave it empty for direct access. Use `transport.ClientIP(r)` for rate limiting, and set `ORIGIN` to the public HTTPS origin to enable secure cookies and HSTS.
+- Use standard `log/slog` in business code (e.g. `slog.Info("order created", "order_id", id)`) and `log.FromContext(ctx)` from Dayeye Core to include request IDs. Configure `LOG_LEVEL` (`debug`, `info`, `warn`, `error`) and `LOG_FORMAT` (`text`, `json`). Logs write to stderr with sensitive attribute names masked; never embed secrets in messages, paths, or error strings.
+
+## Optional Dayeye packages
+
+Install only the packages the application needs, keep credentials in environment variables, and run `go mod tidy` after adding imports. Include each package's `LICENSE`, `THIRD_PARTY.md`, and `NOTICES.txt` in redistributions.
+
+- **SSO (`github.com/2013xile/dayeye/packages/sso@v0.1.0`)**
+  - Import `sso` plus `packages/sso/github`, `packages/sso/google`, or `packages/sso/oidc`.
+  - Construct providers with `github.New(...)`, `google.New(sso.OAuthConfig{...})` (static endpoints), or `oidc.New(ctx, issuer, cfg)` (discovery, including `google.Issuer`), providing `ClientID`, `ClientSecret`, exact HTTPS `RedirectURL`, and optional `Scopes`.
+  - Append `sso.Migration()` after users, share one `sso.Manager{Providers: providers, Secure: true}`, and wire `Start` and `Callback` to `GET` routes.
+  - Keep first-admin setup password-only; verify errors and verified email, bind `(issuer, subject)`, reject email collisions, issue a local session only after authorization, and test replay/failure paths.
+- **Mail (`github.com/2013xile/dayeye/packages/mail@v0.1.0`)**
+  - Choose `mail.NewResendMailer(key, from)`, `mail.NewSMTPMailer(mail.SMTPConfig{...})`, or `mail.NewFileMailer(path)` for local development.
+  - Reuse one mailer instance and call `Send(ctx, mail.Message{To, Subject, Text})`. Keep verification and reset tokens single-use and short-lived.
+- **Verification links & OTP (`github.com/2013xile/dayeye/packages/verify@v0.1.0`)**
+  - Append `verify.Migration()` and share `verify.NewStore(d)` (pass `verify.WithOTPKey(key)` from protected config for OTP codes).
+  - Use `IssueLink`/`ConsumeLink` or `IssueOTP`/`VerifyOTP` with distinct purposes, normalized subjects, short TTLs, and resend limits. Schedule `Cleanup` and test expiry, lockout, and replay.
+- **Authenticator 2FA (`github.com/2013xile/dayeye/packages/mfa@v0.1.0` + `packages/mfa/totp`)**
+  - Run `go get github.com/2013xile/dayeye/packages/mfa@v0.1.0` (or `.../packages/mfa/totp@v0.1.0`), import both `packages/mfa` and `packages/mfa/totp`, append `mfa.Migration()`, and pass `mfa.NewAEAD(key32)` to `totp.NewStore`.
+  - Keep the 32-byte encryption key outside the database, rate-limit verification checks, and show recovery codes only once.
+- **Audit logs (`github.com/2013xile/dayeye/packages/audit@v0.1.0`)**
+  - Append `audit.Migration()` and share `audit.NewStore(d)`.
+  - Pass the transaction context to `Record`, snapshot actor and target names, keep secrets out of metadata, and paginate `List` with `BeforeID`.
+- **API tokens (`github.com/2013xile/dayeye/packages/token@v0.1.0`)**
+  - Append `token.Migration()` and share `token.NewStore(d, token.WithDefaultPrefix("app_pat_"))` (prefix must match `^[a-z0-9_]{2,16}_$`).
+  - Return `issued.Plaintext` only once over an authenticated channel and never log credentials.
+  - Extract credentials via `token.BearerFromRequest(r)`, verify with `store.Verify(ctx, plaintext)`, check current owner permissions plus `t.HasScope(...)`, and schedule `store.Prune(ctx, cutoff)`.

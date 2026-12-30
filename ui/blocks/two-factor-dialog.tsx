@@ -16,14 +16,14 @@ export function TwoFactorDialog({
   error,
   onClose,
   onSubmit,
-  t = (_, en) => en,
+  t = (text) => text,
 }: {
   dialog: FactorStep;
   pending?: boolean;
   error?: ReactNode;
   onClose: () => void;
   onSubmit: (data: FormData) => void;
-  t?: (zh: string, en: string) => string;
+  t?: (text: string) => string;
 }) {
   const firstInput = useRef<HTMLInputElement>(null);
   const [valid, setValid] = useState(false);
@@ -54,17 +54,17 @@ export function TwoFactorDialog({
                     aria-hidden
                     className="shrink-0 text-muted-foreground"
                   />
-                  {t("保存备用恢复码", "Save your recovery codes")}
+                  {t("Save your recovery codes")}
                 </span>
               ) : disabling ? (
-                t("关闭双重验证", "Turn off two-factor authentication")
+                t("Turn off two-factor authentication")
               ) : (
-                t("设置身份验证器", "Set up authenticator app")
+                t("Set up authenticator app")
               )}
             </Dialog.Title>
             {!codes && (
               <Dialog.Close
-                aria-label={t("关闭", "Close")}
+                aria-label={t("Close")}
                 disabled={pending}
                 className="-mr-1 -mt-0.5 flex size-7 shrink-0 items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground"
               >
@@ -74,19 +74,10 @@ export function TwoFactorDialog({
           </div>
           <Dialog.Description className="text-xs text-muted-foreground mt-1 leading-relaxed">
             {codes
-              ? t(
-                  "当无法使用验证器时，可用恢复码登录。每个恢复码仅限使用一次，关闭此窗口后将不再显示。",
-                  "Use these if you lose access to your authenticator app. Each code works once and will not be shown again.",
-                )
+              ? t("Use these if you lose access to your authenticator app. Each code works once and will not be shown again.")
               : disabling
-                ? t(
-                    "关闭后，登录管理员账号将仅需邮箱和密码。请输入当前密码和验证码以确认操作。",
-                    "Signing in will only require your email and password. Confirm with your current password and a valid code.",
-                  )
-                : t(
-                    "使用 1Password、Google Authenticator 或 Apple 密码等验证器应用绑定此管理员账号。",
-                    "Use 1Password, Google Authenticator, or Apple Passwords to protect this administrator account.",
-                  )}
+                ? t("Signing in will only require your email and password. Confirm with your current password and a valid code.")
+                : t("Use 1Password, Google Authenticator, or Apple Passwords to protect this administrator account.")}
           </Dialog.Description>
           {codes ? (
             <>
@@ -105,7 +96,7 @@ export function TwoFactorDialog({
                     />
                   }
                 >
-                  {t("我已妥善保存", "I've saved these codes")}
+                  {t("I've saved these codes")}
                 </Dialog.Close>
               </div>
             </>
@@ -125,21 +116,18 @@ export function TwoFactorDialog({
                 <>
                   <div className="grid grid-cols-1 gap-3">
                     <p className="text-xs font-medium">
-                      {t("1. 扫描二维码", "1. Scan this QR code")}
+                      {t("1. Scan this QR code")}
                     </p>
                     <div
                       role="img"
-                      aria-label={t("验证器二维码", "Authenticator QR code")}
+                      aria-label={t("Authenticator QR code")}
                       className="w-36 h-36 p-1 bg-white border mx-0 flex items-center justify-center"
                     >
                       {setup.qr}
                     </div>
                     <div className="grid gap-1.5">
                       <p className="text-[11px] text-muted-foreground">
-                        {t(
-                          "无法扫描？手动输入密钥",
-                          "Can't scan? Enter setup key manually",
-                        )}
+                        {t("Can't scan? Enter setup key manually")}
                       </p>
                       <div className="flex items-center justify-between gap-2 bg-muted/50 border px-3 py-2">
                         <code className="font-mono text-xs tracking-wider select-all break-all max-w-[21ch]">
@@ -154,10 +142,7 @@ export function TwoFactorDialog({
                       htmlFor="setup-code"
                       className="text-xs font-medium max-[360px]:tracking-tight"
                     >
-                      {t(
-                        "2. 输入 6 位动态验证码",
-                        "2. Enter the 6-digit verification code",
-                      )}
+                      {t("2. Enter the 6-digit verification code")}
                     </label>
                     <Input
                       ref={firstInput}
@@ -182,7 +167,7 @@ export function TwoFactorDialog({
                       htmlFor="current-password"
                       className="text-xs font-medium"
                     >
-                      {t("当前密码", "Current password")}
+                      {t("Current password")}
                     </label>
                     <Input
                       ref={firstInput}
@@ -198,7 +183,7 @@ export function TwoFactorDialog({
                       htmlFor="disable-code"
                       className="text-xs font-medium"
                     >
-                      {t("6 位验证码或恢复码", "6-digit code or recovery code")}
+                      {t("6-digit code or recovery code")}
                     </label>
                     <Input
                       id="disable-code"
@@ -218,7 +203,7 @@ export function TwoFactorDialog({
                   render={<Button type="button" variant="outline" size="sm" />}
                   disabled={pending}
                 >
-                  {t("取消", "Cancel")}
+                  {t("Cancel")}
                 </Dialog.Close>
                 <Button
                   type="submit"
@@ -227,8 +212,8 @@ export function TwoFactorDialog({
                   disabled={pending || (!!setup && !valid)}
                 >
                   {disabling
-                    ? t("确认关闭", "Turn off 2FA")
-                    : t("验证并启用", "Verify & enable")}
+                    ? t("Turn off 2FA")
+                    : t("Verify & enable")}
                 </Button>
               </div>
             </form>

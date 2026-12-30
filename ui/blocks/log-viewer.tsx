@@ -80,7 +80,7 @@ export function LogViewer({
   error,
   loading,
   refresh,
-  t = (_, en) => en,
+  t = (text) => text,
 }: {
   lines: string[];
   paused: boolean;
@@ -89,7 +89,7 @@ export function LogViewer({
   error?: boolean;
   loading?: boolean;
   refresh: () => void;
-  t?: (zh: string, en: string) => string;
+  t?: (text: string) => string;
 }) {
   const [filter, setFilter] = useState("");
   const query = filter.trim().toLowerCase();
@@ -99,12 +99,12 @@ export function LogViewer({
     const el = ref.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines, query]);
-  const hint = t("筛选日志...", "Filter logs...");
+  const hint = t("Filter logs...");
   return (
     <div className="min-w-0 border border-neutral-800 bg-neutral-950 text-neutral-200 text-xs">
       <div
         role="group"
-        aria-label={t("日志控制", "Log controls")}
+        aria-label={t("Log controls")}
         className="flex flex-wrap gap-3 items-center justify-between bg-neutral-900 border-b border-neutral-800 p-3 sm:px-4"
       >
         <div className="flex items-center gap-3 min-w-0 flex-auto sm:max-w-sm">
@@ -123,10 +123,10 @@ export function LogViewer({
               }
             />
             {paused
-              ? t("已暂停", "Paused")
+              ? t("Paused")
               : connected
-                ? t("实时", "Live")
-                : t("连接中", "Connecting")}
+                ? t("Live")
+                : t("Connecting")}
           </span>
           <label className="flex min-w-0 flex-1 items-center gap-2 px-2 border border-neutral-700 bg-neutral-950 text-neutral-400 focus-within:border-neutral-400">
             <Search size={14} />
@@ -143,7 +143,7 @@ export function LogViewer({
         <div className="grid grid-cols-3 w-full sm:w-auto min-w-0 text-[11px] sm:text-xs border border-neutral-700 divide-x divide-neutral-700 [&>button]:px-1 sm:[&>button]:px-2 [&>button]:h-7 [&>button]:inline-flex [&>button]:items-center [&>button]:justify-center [&>button]:gap-1 [&>button]:hover:bg-neutral-800 [&>button]:disabled:opacity-50">
           <BaseButton onClick={() => setPaused(!paused)}>
             {paused ? <Play size={13} /> : <Pause size={13} />}
-            {paused ? t("继续", "Resume") : t("暂停", "Pause")}
+            {paused ? t("Resume") : t("Pause")}
           </BaseButton>
           <CopyButton
             variant="ghost"
@@ -157,19 +157,19 @@ export function LogViewer({
               size={13}
               className={loading ? "motion-safe:animate-spin" : ""}
             />
-            {t("刷新", "Refresh")}
+            {t("Refresh")}
           </BaseButton>
         </div>
       </div>
       {error && (
         <p className="p-3 text-rose-400" role="alert">
-          {t("无法读取日志", "Logs unavailable")}
+          {t("Logs unavailable")}
         </p>
       )}
       <div
         role="log"
         aria-live="off"
-        aria-label={t("运行日志", "Runtime Logs")}
+        aria-label={t("Runtime Logs")}
         ref={ref}
         tabIndex={0}
         className="h-[420px] overflow-auto py-2 font-mono leading-5 [color-scheme:dark]"
@@ -180,13 +180,13 @@ export function LogViewer({
         {!visible.length && (
           <p className="p-4 text-neutral-400">
             {query
-              ? t("没有匹配的日志", "No matching logs")
-              : t("等待日志…", "Waiting for logs…")}
+              ? t("No matching logs")
+              : t("Waiting for logs…")}
           </p>
         )}
       </div>
       <div className="border-t border-neutral-800 py-2 px-4 text-neutral-400">
-        {visible.length} / {lines.length} {t("行", "lines")}
+        {visible.length} / {lines.length} {t("lines")}
       </div>
     </div>
   );

@@ -20,7 +20,7 @@ const releaseURL = "https://github.com/2013xile/dayeye/releases/download/v" + ve
 const maxArchive = 16 << 20
 
 func source(ctx context.Context, name, from string) ([]byte, error) {
-	if name != "default" && name != "crm" {
+	if name != "default" {
 		return nil, errors.New("unknown template")
 	}
 	if from != "" {

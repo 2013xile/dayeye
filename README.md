@@ -110,7 +110,7 @@ pnpm dev                 # Terminal 2
 
 ## Guides
 
-All guides live in [`docs/`](docs/) and are published with copyable Agent prompts and live UI previews at [dayeye.dev/docs](https://dayeye.dev/docs):
+All guides are published with copyable Agent prompts and live UI previews at [dayeye.dev/docs](https://dayeye.dev/docs):
 
 - [Quick Start](https://dayeye.dev/docs/quick-start) — Prerequisites, Eye CLI installation, and creating your first project
 - [App Name & Logo](https://dayeye.dev/docs/branding) — Configure `app_name`, `app_logo`, `public/logo.svg`, and adaptive `public/favicon.svg`
@@ -159,7 +159,6 @@ Available blocks include `app-shell`, `preferences-panel`, `auth-flow`, `device-
 | Path | Description |
 | --- | --- |
 | [`templates/default`](templates/default/README.md) | Default Go + React starter template |
-| [`examples/crm`](examples/crm/README.md) | Early CRM example (work in progress) |
 | [`apps/eye`](apps/eye) | `eye` CLI (`new`, `dev`, `build`, `build --cli`, `login`, `deploy`, `env`, `pull`, `logs`, `cloud`) |
 | [`core`](core/README.md) | Shared Go runtime packages (`config`, `db`, `server`, `auth`, `cli`, `log`) |
 | [`packages`](packages) | Optional Go extension modules (`sso`, `mail`, `verify`, `mfa`, `audit`, `token`) |
@@ -200,7 +199,6 @@ You can also inspect and call Cloud operations directly via `eye cloud --help`, 
 - **Run starter, CRM, and Eye CLI verification** (requires Playwright Chromium; optionally set `TEST_DATABASE_URL` and `TEST_MYSQL_URL`):
   ```sh
   scripts/verify/verify.sh templates/default
-  scripts/verify/verify.sh examples/crm
   scripts/verify/verify-eye.sh
   ```
 - **Build & verify a release archive**:

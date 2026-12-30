@@ -12,7 +12,7 @@ export function EnvEditor({
   entries,
   suspended = false,
   locale = "en-GB",
-  t = (_, en) => en,
+  t = (text) => text,
   onSave,
   onImport,
   onDelete,
@@ -24,7 +24,7 @@ export function EnvEditor({
   entries?: EnvEntry[];
   suspended?: boolean;
   locale?: string;
-  t?: (zh: string, en: string) => string;
+  t?: (text: string) => string;
   onSave: (variable: Variable) => Promise<void>;
   onImport: (variables: Variable[]) => Promise<void>;
   onDelete: (key: string) => Promise<void>;
@@ -51,14 +51,11 @@ export function EnvEditor({
   const editing = mode === "edit";
   const { variables, errors } = parseEnv(source);
   const problems = {
-    key: t("变量名无效或已保留", "Invalid or reserved name"),
-    value: t(
-      "值须为 1–8192 个字符的单行文本",
-      "Use a single line of 1–8192 characters",
-    ),
-    pair: t("请使用 KEY=VALUE 格式", "Use KEY=VALUE"),
-    quote: t("引号不匹配", "Unmatched quotes"),
-    duplicate: t("变量名重复", "Duplicate name"),
+    key: t("Invalid or reserved name"),
+    value: t("Use a single line of 1–8192 characters"),
+    pair: t("Use KEY=VALUE"),
+    quote: t("Unmatched quotes"),
+    duplicate: t("Duplicate name"),
   };
   const valid = bulk
     ? variables.length > 0 && errors.length === 0
@@ -86,18 +83,15 @@ export function EnvEditor({
         await onDelete(remove);
         if (key === remove) reset();
         setRemove("");
-        setStatus(t("变量已删除", "Variable deleted"));
+        setStatus(t("Variable deleted"));
       } else {
         if (bulk) await onImport(variables);
         else await onSave({ key, value });
         reset();
         setStatus(
           bulk
-            ? t(
-                `已导入 ${variables.length} 个变量`,
-                `Imported ${variables.length} variables`,
-              )
-            : t("变量已保存", "Variable saved"),
+            ? t(`Imported ${variables.length} variables`)
+            : t("Variable saved"),
         );
       }
     } catch (e) {
@@ -117,10 +111,7 @@ export function EnvEditor({
       {header?.(pending, run)}
       {suspended && (
         <p role="status">
-          {t(
-            "实例已停用，变量仅供查看。",
-            "This instance is suspended. Variables are read-only.",
-          )}
+          {t("This instance is suspended. Variables are read-only.")}
         </p>
       )}
       <form
@@ -138,10 +129,10 @@ export function EnvEditor({
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="font-medium">
             {bulk
-              ? t("批量导入 .env", "Bulk import .env")
+              ? t("Bulk import .env")
               : editing
-                ? t("编辑变量", "Edit variable")
-                : t("添加变量", "Add variable")}
+                ? t("Edit variable")
+                : t("Add variable")}
           </h2>
           <Button
             type="button"
@@ -153,12 +144,12 @@ export function EnvEditor({
             {mode === "add" ? (
               <>
                 <FileInput size={14} />
-                {t("批量导入 .env", "Bulk import .env")}
+                {t("Bulk import .env")}
               </>
             ) : (
               <>
                 <X size={14} />
-                {t("取消", "Cancel")}
+                {t("Cancel")}
               </>
             )}
           </Button>
@@ -166,10 +157,7 @@ export function EnvEditor({
         {bulk ? (
           <>
             <label className="text-xs min-w-0">
-              {t(
-                "每行一个 KEY=VALUE，同名变量将被覆盖。",
-                "One KEY=VALUE per line. Existing names will be overwritten.",
-              )}
+              {t("One KEY=VALUE per line. Existing names will be overwritten.")}
               <textarea
                 className="min-w-0 w-full resize-y border px-3 py-2 text-sm font-mono leading-6 bg-muted/25"
                 name="env"
@@ -187,7 +175,7 @@ export function EnvEditor({
               <ul role="alert" className="max-h-32 overflow-y-auto">
                 {errors.map(({ line, reason }) => (
                   <li key={line}>
-                    {t(`第 ${line} 行`, `Line ${line}`)} · {problems[reason]}
+                    {t(`Line ${line}`)} · {problems[reason]}
                   </li>
                 ))}
               </ul>
@@ -197,13 +185,10 @@ export function EnvEditor({
                 aria-live="polite"
                 className="text-xs text-muted-foreground"
               >
-                {t(
-                  `已解析 ${variables.length} 个变量`,
-                  `Parsed ${variables.length} variables`,
-                )}
+                {t(`Parsed ${variables.length} variables`)}
               </span>
               <Button type="submit" disabled={disabled || !valid}>
-                {t("导入变量", "Import variables")}
+                {t("Import variables")}
               </Button>
             </div>
           </>
@@ -211,7 +196,7 @@ export function EnvEditor({
           <>
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_1fr_auto] items-end">
               <label className="text-xs min-w-0">
-                {t("变量名", "Key")}
+                {t("Key")}
                 <Input
                   name="key"
                   placeholder="API_KEY"
@@ -225,7 +210,7 @@ export function EnvEditor({
                 />
               </label>
               <label className="text-xs min-w-0">
-                {t("新值", "New value")}
+                {t("New value")}
                 <Input
                   name="value"
                   type="password"
@@ -239,7 +224,7 @@ export function EnvEditor({
                 />
               </label>
               <Button type="submit" disabled={disabled || !valid}>
-                {t("保存变量", "Save variable")}
+                {t("Save variable")}
               </Button>
             </div>
             {key && !validKey(key) ? (
@@ -248,10 +233,7 @@ export function EnvEditor({
               <p role="alert">{problems.value}</p>
             ) : (
               <p className="text-xs text-muted-foreground">
-                {t(
-                  "使用大写字母、数字和下划线，不能以数字开头，最多 64 位。同名变量将被覆盖。",
-                  "Use up to 64 uppercase letters, digits or underscores. Start with a letter or underscore. Existing names will be overwritten.",
-                )}
+                {t("Use up to 64 uppercase letters, digits or underscores. Start with a letter or underscore. Existing names will be overwritten.")}
               </p>
             )}
           </>
@@ -260,12 +242,12 @@ export function EnvEditor({
       {(error || loadError) && <p role="alert">{error || loadError}</p>}
       {(pending || status) && (
         <p role="status" className="text-xs">
-          {pending ? t("正在应用…", "Applying…") : status}
+          {pending ? t("Applying…") : status}
         </p>
       )}
       <section className="grid gap-3 min-w-0">
         <h2 className="font-medium flex items-center gap-2">
-          {t("已保存的变量", "Saved variables")}
+          {t("Saved variables")}
           {entries && (
             <span className="px-1.5 bg-muted text-xs">{entries.length}</span>
           )}
@@ -273,19 +255,19 @@ export function EnvEditor({
         <div className="border min-w-0">
           <table
             className="w-full table-fixed text-xs"
-            aria-label={t("已保存的变量", "Saved variables")}
+            aria-label={t("Saved variables")}
           >
             <thead>
               <tr className="border-b!">
-                <th>{t("变量名", "Key")}</th>
+                <th>{t("Key")}</th>
                 <th className="hidden lg:table-cell w-40">
-                  {t("值", "Value")}
+                  {t("Value")}
                 </th>
                 <th className="hidden lg:table-cell w-52">
-                  {t("更新时间", "Updated")}
+                  {t("Updated")}
                 </th>
                 <th className="w-24 lg:w-32 text-right">
-                  {t("操作", "Actions")}
+                  {t("Actions")}
                 </th>
               </tr>
             </thead>
@@ -296,7 +278,7 @@ export function EnvEditor({
                     colSpan={4}
                     className="text-center py-8 text-muted-foreground"
                   >
-                    {t("尚未添加变量", "No variables yet")}
+                    {t("No variables yet")}
                   </td>
                 </tr>
               )}
@@ -337,7 +319,7 @@ export function EnvEditor({
                             disabled={disabled}
                             onClick={() => run("delete")}
                           >
-                            {t("确认删除", "Delete")}
+                            {t("Delete")}
                           </Button>
                           <Button
                             variant="ghost"
@@ -345,7 +327,7 @@ export function EnvEditor({
                             disabled={disabled}
                             onClick={() => setRemove("")}
                           >
-                            {t("取消", "Cancel")}
+                            {t("Cancel")}
                           </Button>
                         </div>
                       ) : (
@@ -354,7 +336,7 @@ export function EnvEditor({
                             size="icon-sm"
                             variant="ghost"
                             disabled={disabled || !validKey(item.key)}
-                            aria-label={t("编辑", "Edit") + " " + item.key}
+                            aria-label={t("Edit") + " " + item.key}
                             onClick={() => {
                               reset("edit", item.key);
                               requestAnimationFrame(() =>
@@ -368,7 +350,7 @@ export function EnvEditor({
                             size="icon-sm"
                             variant="ghost"
                             disabled={disabled}
-                            aria-label={t("删除", "Delete") + " " + item.key}
+                            aria-label={t("Delete") + " " + item.key}
                             onClick={() => setRemove(item.key)}
                           >
                             <Trash2 size={14} />

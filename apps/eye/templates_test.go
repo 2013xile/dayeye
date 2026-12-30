@@ -13,13 +13,13 @@ import (
 
 func TestChecksum(t *testing.T) {
 	sum := strings.Repeat("f", 64)
-	line := sum + "  crm.zip\n"
-	for _, input := range []string{"", line + line, sum + "  default.zip", sum + "  dir/crm.zip", sum + "  crm.zip.extra", line[1:], strings.Repeat("z", 64) + "  crm.zip"} {
-		if _, err := checksum([]byte(input), "crm.zip"); err == nil {
+	line := sum + "  default.zip\n"
+	for _, input := range []string{"", line + line, sum + "  other.zip", sum + "  dir/default.zip", sum + "  default.zip.extra", line[1:], strings.Repeat("z", 64) + "  default.zip"} {
+		if _, err := checksum([]byte(input), "default.zip"); err == nil {
 			t.Errorf("accepted %q", input)
 		}
 	}
-	got, err := checksum([]byte(sum+"  default.zip\n"+strings.ToUpper(sum)+" *crm.zip\r\n"), "crm.zip")
+	got, err := checksum([]byte(sum+"  other.zip\n"+strings.ToUpper(sum)+" *default.zip\r\n"), "default.zip")
 	if err != nil || got != sum {
 		t.Fatal(got, err)
 	}
@@ -36,8 +36,8 @@ func TestTemplateRelease(t *testing.T) {
 		}
 		switch r.URL.Path {
 		case "/v1/SHA256SUMS":
-			fmt.Fprintf(w, "%x  crm.zip\n", sha256.Sum256([]byte(content)))
-		case "/v1/crm.zip":
+			fmt.Fprintf(w, "%x  default.zip\n", sha256.Sum256([]byte(content)))
+		case "/v1/default.zip":
 			http.Redirect(w, r, "/asset", http.StatusFound)
 		case "/asset":
 			fmt.Fprint(w, content)
@@ -49,7 +49,7 @@ func TestTemplateRelease(t *testing.T) {
 	t.Setenv("DAYEYE_TEMPLATE_URL", server.URL+"/v1/")
 	load := func() {
 		t.Helper()
-		b, err := source(t.Context(), "crm", "")
+		b, err := source(t.Context(), "default", "")
 		if err != nil || string(b) != content {
 			t.Fatal(string(b), err)
 		}
@@ -61,11 +61,11 @@ func TestTemplateRelease(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(dir, "dayeye", "templates", "v"+version, "crm.zip")
+	path := filepath.Join(dir, "dayeye", "templates", "v"+version, "default.zip")
 	if err = os.WriteFile(path, []byte("bad"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = source(t.Context(), "crm", ""); err == nil {
+	if _, err = source(t.Context(), "default", ""); err == nil {
 		t.Fatal("accepted corrupt cached template")
 	}
 }

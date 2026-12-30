@@ -14,9 +14,9 @@ const { values } = parseArgs({
 });
 const common = ["app-shell", "auth-layout", "preferences"];
 const starter = [...common, "device-approve"];
-const crm = [...common, "data-table"];
 const cloud = [
-  ...crm,
+  ...common,
+  "data-table",
   "device-approve",
   "two-factor-dialog",
   "log-viewer",
@@ -74,7 +74,6 @@ async function sync(app, client, blocks) {
 }
 
 await sync(join(root, "templates/default"), "client", starter);
-await sync(join(root, "examples/crm"), "client", crm);
 if (!values["local-only"]) {
   for (const name of ["cloud", "site"]) {
     // Linked worktrees must opt into updating external checkouts.

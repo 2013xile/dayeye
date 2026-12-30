@@ -6,7 +6,7 @@ export function CopyButton({
   text,
   iconOnly = false,
   label,
-  t = (_, en) => en,
+  t = (text) => text,
   className = "",
   disabled = false,
   variant = "outline",
@@ -14,7 +14,7 @@ export function CopyButton({
   text: string;
   iconOnly?: boolean;
   label?: string;
-  t?: (zh: string, en: string) => string;
+  t?: (text: string) => string;
   className?: string;
   disabled?: boolean;
   variant?: "outline" | "ghost";
@@ -22,10 +22,10 @@ export function CopyButton({
   const { copy, status } = useCopy(text);
   const title =
     status === "copied"
-      ? t("已复制", "Copied")
+      ? t("Copied")
       : status === "failed"
-        ? t("请手动复制", "Copy manually")
-        : (label ?? t("复制", "Copy"));
+        ? t("Copy manually")
+        : (label ?? t("Copy"));
   const Icon =
     status === "copied" ? Check : status === "failed" ? AlertCircle : Copy;
   return (

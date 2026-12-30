@@ -76,7 +76,7 @@ func newRoot() (*cobra.Command, error) {
 func newProjectCommand() *cobra.Command {
 	create := &cobra.Command{Use: "new <name>", Short: "Create a project from a release or local template", Args: cobra.ExactArgs(1)}
 	from := create.Flags().String("from", "", "Use a trusted local template ZIP")
-	tpl := create.Flags().String("template", "default", "Project template (default | crm)")
+	tpl := create.Flags().String("template", "default", "Project template (default)")
 	create.RunE = func(cmd *cobra.Command, args []string) error {
 		name := args[0]
 		if !validName.MatchString(name) {

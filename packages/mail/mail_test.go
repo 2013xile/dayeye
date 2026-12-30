@@ -54,7 +54,7 @@ func TestConcurrentFileMail(t *testing.T) {
 }
 
 func TestMIME(t *testing.T) {
-	msg := Message{"a@example.org", "验证邮箱", "第一行\n第二行\r\n第三行\r链接"}
+	msg := Message{"a@example.org", "Verify café", "Line 1 — naïve\nLine 2\r\nLine 3\rlink"}
 	var out strings.Builder
 	if err := writeMessage(&out, "from@example.org", msg); err != nil {
 		t.Fatal(err)
@@ -71,7 +71,7 @@ func TestMIME(t *testing.T) {
 		t.Fatal(m.Header, err)
 	}
 	body, err := io.ReadAll(quotedprintable.NewReader(m.Body))
-	if err != nil || string(body) != "第一行\r\n第二行\r\n第三行\r\n链接" {
+	if err != nil || string(body) != "Line 1 — naïve\r\nLine 2\r\nLine 3\r\nlink" {
 		t.Fatal(string(body), err)
 	}
 }

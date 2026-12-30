@@ -17,12 +17,12 @@ cd "$work"
  export XDG_CACHE_HOME="$work/cache" DAYEYE_TEMPLATE_URL="file://$work/mirror"
  ln -s "$release" mirror
  "$EYE" new blank
- "$EYE" new trade --template crm
+ "$EYE" new devapp
  unlink mirror
  "$EYE" new offline
  cmp blank/go.mod offline/go.mod
- "$EYE" new --template crm local --from "$release/crm.zip"
- cmp trade/go.mod local/go.mod
+ "$EYE" new local --from "$release/default.zip"
+ cmp blank/go.mod local/go.mod
  mkdir mirror
  cp "$release"/{SHA256SUMS,default.zip} mirror/
  printf 'corruption' >>mirror/default.zip
@@ -33,7 +33,7 @@ cd "$work"
  ln -s blank alias
  if "$EYE" new alias; then exit 1; fi
 )
-for app in blank trade;do
+for app in blank devapp;do
  (
  cd "$app"
  test -s .agents/skills/develop/SKILL.md && test -s AGENTS.md
@@ -41,7 +41,7 @@ for app in blank trade;do
  test ! -e docs
  test ! -e data
  test ! -e node_modules
- node -e 'const p=require("./.dayeye/project.json");require("assert")(p.name===process.argv[1]&&p.digest.length===64&&p.template===(p.name==="trade"?"crm":"default"))' "$app"
+ node -e 'const p=require("./.dayeye/project.json");require("assert")(p.name===process.argv[1]&&p.digest.length===64&&p.template==="default")' "$app"
  "$EYE" build
  ADDR=127.0.0.1:19082 "bin/$app" &
  pid=$!
@@ -61,14 +61,14 @@ node -e 'const p=require("./package.json"); p.scripts.build="rm -f web/dist/inde
 if "$EYE" build >log 2>&1;then exit 1;fi
 grep 'missing web/dist/index.html' log
 sha256sum -c previous
-cd ../trade
+cd ../devapp
 cp "$root/scripts/verify/cli-dev.mjs" .
 TEST_DATABASE_URL= node cli-dev.mjs
 
 arch=amd64
 if [ "$(go env GOARCH)" = amd64 ];then arch=arm64;fi
 "$EYE" build --os linux --arch "$arch"
-go version -m bin/trade | grep "GOARCH=$arch"
+go version -m bin/devapp | grep "GOARCH=$arch"
 if [[ -n ${TEST_DATABASE_URL:-} ]]; then
   "$root/scripts/verify/test-drivers.sh" "$PWD"
   node cli-dev.mjs

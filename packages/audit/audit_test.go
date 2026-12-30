@@ -61,7 +61,7 @@ func testStore(t *testing.T, dsn string, driver db.Driver) {
 	at := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 	e := Entry{OccurredAt: at.Format(timestamp), ActorType: ActorAdmin, ActorID: "u", ActorName: "Ada", Action: "instance.create",
 		TargetType: "instance", TargetID: "i", TargetName: "my-app", RequestID: "req", IP: "::1",
-		Metadata: map[string]any{"data": []any{map[string]any{"token": "never-store", "label": "测试"}}}}
+		Metadata: map[string]any{"data": []any{map[string]any{"token": "never-store", "label": "café"}}}}
 	check(s.Record(ctx, e))
 	raw, err := d.SelectOne[string](ctx, "SELECT metadata FROM audit_logs")
 	check(err)

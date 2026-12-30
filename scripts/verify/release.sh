@@ -12,9 +12,8 @@ use_core_proxy "$proxy"
 work=$(mktemp -d)
 echo "Release at $work"
 cp -R "$proxy" "$work/core-proxy"
-for tpl in default crm;do
+for tpl in default;do
  src=templates/default
- if [ "$tpl" = crm ];then src=examples/crm;fi
  for mode in manual cli;do
  (
  id="$mode-$tpl"

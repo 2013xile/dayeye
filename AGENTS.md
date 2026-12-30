@@ -1,37 +1,35 @@
-# 在 Dayeye 仓库中工作
+# Working in the Dayeye Repository
 
-本仓库维护 Dayeye 框架的工具、模板、参考应用、独立业务薄库、Skills 与验收测试。**本文件仅面向维护 Dayeye 自身的 Coding Agent；生成给用户项目的 `AGENTS.md` 需独立维护，严禁原样复制本文件。**
+This repository maintains the Dayeye CLI, core library, optional Go packages, starter template, shared UI kit, and verification scripts. **This file is strictly for agents maintaining Dayeye itself; `templates/default/AGENTS.md` is maintained separately for generated user applications and must never be replaced with this file.**
 
-## 接手任务流程
+## Repository layout
 
-1. 检查当前目录、已有代码、Git 状态与局部指引。任务范围以用户指令为准。
-2. 先阅读对应项目的 README、AGENTS.md 和相关测试。以实际代码和自动化验收确认现行行为。
-3. 先明确一条可观察的验收路径，再做最小完整改动。可用可撤销假设推进时记录假设；涉及业务授权边界、删除真实数据、公开发布等重大决策必须先向用户确认。
-4. 在实际模块目录运行测试，同时覆盖成功与失败路径。未实现的命令严禁写成已通过；新增启动或运行方式需同步更新项目 README。
+- `apps/eye/` — `eye` CLI (`new`, `dev`, `build`, `deploy`, `env`, `logs`, `open`, `cloud`).
+- `core/` — `github.com/2013xile/dayeye/core` (config, `go.laravel.com/db` helpers, HTTP/transport, sessions, `slog` logging, OpenAPI CLI).
+- `packages/` — Optional Go modules: `sso`, `mail`, `verify`, `mfa` (`mfa/totp`), `audit`, and `token`.
+- `templates/default/` — Standalone starter application (Go + React + Vite + Tailwind v4 + Playwright E2E) packaged as `default.zip`.
+- `ui/` — Canonical UI primitives (`ui/components/`) and blocks (`ui/blocks/`) built on shadcn/ui Base UI (`base-lyra`).
+- `scripts/` — Release packaging (`build-eye-release.sh`), UI sync (`sync-ui.mjs`), license collection (`licenses.py`), and verification suites (`scripts/verify/`).
 
-## 工程红线
+## Task workflow
 
-- **保留用户改动**：绝不回滚或覆盖用户已有修改。
-- **后端栈纪律**：使用普通 Go 函数、`chi` 路由与显式依赖传入。数据库首选独立 `go.laravel.com/db`（先验证 `CGO_ENABLED=0` 纯 Go SQLite 与 PG 路径）；若遇兼容阻塞可记录最小重现后回退至 `sqlx + goose`，禁止静默换成 GORM 或引入重型全栈框架。
-- **前端栈纪律**：自主实现 Dayeye Admin，允许按需采用 `shadcn/ui` 基础控件与官方默认主题变量；禁止复制第三方 Admin 整套工程、页面或品牌样式。业务差异留在具体业务页。
-- **模板完全独立**：生成项目必须可脱离 Dayeye 仓库独立复制并运行，严禁绝对路径依赖、仅在 `go.work` 下生效的 `replace`、以及 `workspace:` 或指向仓库外的前端链接。不为首版提前编写插件接口、通用配置引擎或泛型 CRUD 层。
-- **合规与安全**：每个新增依赖记录版本、来源、用途及商用再分发条件。严禁提交凭据、演示数据库、依赖目录或构建产物。未经用户明确要求，禁止安装全局工具、创建远程仓库、发布包或执行线上部署。
-- **文档与测试同步**：仓库内 Agent 规则、用户项目指引与业务知识分别维护。变更既有契约时同步更新关联验收，严禁靠删断言让测试通过。
+1. Inspect the working directory, Git status, and local README/tests in the affected module first. Confirm current behavior from code and tests rather than assumptions.
+2. Define a concrete verification path before making minimal, complete edits. Ask the user before making irreversible or high-impact changes (breaking public contracts, deleting real data, publishing releases, or deploying).
+3. Run tests inside the affected module covering both happy and failure paths. Never report an unverified command as passing, and update the relevant README whenever commands or behavior change.
 
-## 完成交接要求
+## Engineering rules
 
-交接时清晰报告：
-1. 用户现在可以做什么（含最短启动与停止步骤）；
-2. 实际执行过的命令与真实结果；
-3. 未验证项及原因；
-4. 记录验证环境、工具链和日期。发布 Eye 和导出模板时保留 Apache-2.0 正文与第三方声明。
+- **Preserve user edits**: Never revert or overwrite uncommitted changes made by the user.
+- **Backend stack**: Use plain Go functions, `chi` routing, typed Huma operations, explicit dependency passing, and `go.laravel.com/db` with `CGO_ENABLED=0` support for SQLite, PostgreSQL, and MySQL. Avoid introducing heavy frameworks or ORMs.
+- **Frontend stack**: Keep the starter UI lean and self-owned on React, TypeScript, Tailwind v4, and shadcn/ui Base UI (`base-lyra`). Sync shared primitives/blocks from `ui/` using `node scripts/sync-ui.mjs` rather than hand-diverging copies.
+- **Template independence**: `templates/default` must copy, build, and pass tests completely outside this repository (`GOWORK=off`). Never add local `replace` directives, workspace-only links, or speculative abstractions (plugin engines, generic CRUD layers).
+- **Optional packages boundary**: Keep all six optional packages (`sso`, `mail`, `verify`, `mfa` + `mfa/totp`, `audit`, `token`) independently tested, included in the release build, and out of `templates/default/go.mod`.
+- **Security and licensing**: Record every new dependency in `THIRD_PARTY.md` and `NOTICES.txt` and keep Apache-2.0 `LICENSE` intact across exports and releases. Never commit secrets, databases, `node_modules`, or build artifacts.
+- **Repository boundary**: This public repository only maintains the `eye` client integration for Dayeye Cloud via the checked-in OpenAPI spec and HTTP APIs. Builds and tests must succeed without any private repository present.
 
-## 仓库边界
+## Verification and handoff
 
-本仓库只维护 Cloud 的客户端接入。Cloud 控制面、Runner、管理端和部署脚本属于独立私有仓库。内部文档在 dayeye-internal 中维护。两边通过 `scripts/build-eye-release.sh` 生成的发行包和 HTTP API 协作。公开项目的构建与测试应能在没有私有仓库的机器上独立完成。
-
-## Commits and documentation
-
-Use English for commit subjects and bodies, README files and code comments. Preserve localized UI text and test fixtures. Check the Git author and committer before committing. Use the contributor's own identity and never substitute a bot account.
-
-Keep the shared packages/mfa package and its packages/mfa/totp subpackage optional. Test packages/mfa, packages/verify and packages/audit independently and include them in the release proxy. Keep all three out of the starter dependency graph.
+- Run Go checks with `GOWORK=off CGO_ENABLED=0 go vet ./...` and `GOWORK=off CGO_ENABLED=0 go test -count=1 ./...` inside each modified Go module.
+- Check UI sync with `node scripts/sync-ui.mjs --check --local-only`.
+- Check commits and git author/committer identity before committing; use the contributor's identity and never substitute a bot account.
+- Report clearly when handing off: what works (with shortest run/stop commands), the exact commands executed with real outcomes, and anything not verified.

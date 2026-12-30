@@ -1,9 +1,28 @@
-# 应用事实
+# Application Facts
 
-见 README.md 的开发、构建、验证步骤。main.go 负责配置与嵌入，server/ 为 chi 路由和会话，database/migrations 为版本迁移，client/ 为双语 React 界面。浏览器验收在 tests/，Go 测试随包。测试通过临时数据目录 运行。
+This is a standalone Dayeye application using Go (`chi` + `Huma` + `go.laravel.com/db`) and React (`Vite` + `TanStack Router` + `TanStack Query` + `Tailwind v4` + `shadcn/ui`).
 
-- 在项目根执行 `pnpm install --frozen-lockfile`，分别运行 `CGO_ENABLED=0 go run .` 和 `pnpm dev`。浏览 http://127.0.0.1:5173 ，Ctrl+C 停止。
-- [开发指引](.agents/skills/develop/SKILL.md) · [认证测试](server/auth_test.go) · [启动和验收](README.md)。
-- `CGO_ENABLED=0 go test -count=1 ./...`，`pnpm typecheck && pnpm build && pnpm test:e2e`。默认测试使用临时 SQLite。敏感值不入库。
+## Layout
 
-Use Dayeye Core v0.1.0 without workspace replacements. Register typed Huma operations in server/, append migrations, and verify persistent SQL sessions across restarts. Check `go run . openapi` and `go run . cli --help` alongside browser tests. Use the matching pre-release Go proxy described in README.md until the module is published.
+- `main.go` — Configuration loading (`config.toml` + `.env` + env vars), embedded `web/dist`, HTTP server, `openapi`, and `cli` subcommands.
+- `config.toml` — Committed non-sensitive app defaults (`app_name`, `app_logo`). Keep secrets in untracked `.env` locally or `eye env` on Cloud.
+- `server/` — Database opener (`database.go`), typed Huma routes, session auth, device auth, and Go tests (`auth_test.go`, `device_test.go`, `database_test.go`).
+- `database/migrations/` — Numbered, append-only SQL migrations registered in `all.go`.
+- `client/` — React application (`pages/`, `layouts/`, `locales/`, and editable UI primitives/blocks in `client/ui/`). Replace `client/pages/home.tsx` with your app dashboard when ready.
+- `tests/e2e.mjs` — Playwright end-to-end tests against a temporary SQLite database.
+
+## Common commands
+
+- **Develop**: Run `eye dev` (starts backend with auto-restart + Vite HMR at `http://127.0.0.1:5173`, Ctrl+C to stop). Without `eye`, run `pnpm install --frozen-lockfile`, then `CGO_ENABLED=0 go run .` and `pnpm dev` in separate terminals.
+- **Verify**:
+  - `CGO_ENABLED=0 go vet ./... && CGO_ENABLED=0 go test -count=1 ./...`
+  - `pnpm typecheck && pnpm build && pnpm test:e2e`
+  - `CGO_ENABLED=0 go run . openapi` and `CGO_ENABLED=0 go run . cli --help`
+- **Build & deploy**: `eye build`, `eye build --cli`, `eye deploy`, `eye env set --from-file <file>`.
+
+## Key references & invariants
+
+- Read [.agents/skills/develop/SKILL.md](.agents/skills/develop/SKILL.md) before implementing features, migrations, i18n, branding, database drivers, or optional Dayeye packages.
+- See [README.md](README.md) for setup and deployment details and [server/auth_test.go](server/auth_test.go) for session and setup invariants.
+- Keep `github.com/2013xile/dayeye/core v0.1.0` without local workspace `replace` directives.
+- Enforce authentication and authorization on the server using the active session, verify persistent SQL sessions across restarts, and never commit secrets or local database files.

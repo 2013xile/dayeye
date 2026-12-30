@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, existsSync, appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
+
 const work = process.cwd();
 if (!existsSync(work + "/core-proxy")) {
   execFileSync(
@@ -27,7 +28,7 @@ Object.assign(
   ),
 );
 process.env.GOWORK = "off";
-for (const name of ["cli-default", "cli-crm", "manual-default", "manual-crm"]) {
+for (const name of ["cli-default", "manual-default"]) {
   execFileSync("go", ["mod", "download", "github.com/2013xile/dayeye/core"], {
     cwd: work + "/" + name,
   });
@@ -39,8 +40,8 @@ const { chromium } = createRequire(work + "/manual-default/package.json")(
 const browser = await chromium.launch();
 const base = "http://127.0.0.1:19085";
 const read = (f) => readFileSync(f, "utf8");
+
 async function verify(name, pg) {
-  const demo = name.endsWith("-crm");
   const label = name + "-" + (pg ? "pg" : "sqlite");
   const tag = "release_" + crypto.randomUUID().replaceAll("-", "");
   const dir = work + "/" + tag;
@@ -86,7 +87,6 @@ async function verify(name, pg) {
       ],
       {
         env: {
-          ...(demo ? { DEMO_MODE: "true" } : {}),
           ADDR: base.slice(7),
           ORIGIN: base,
           DATABASE_URL: db?.href ?? "",
@@ -127,51 +127,33 @@ async function verify(name, pg) {
     assert.equal(code, 0);
     child = null;
   }
-  const p = await browser.newPage({ locale: "zh-CN" });
+  const p = await browser.newPage({ locale: "en-US" });
   const pass = crypto.randomUUID();
   async function login(first) {
-    await p.goto(base + (demo ? "/customers?id=c01" : "/"));
+    await p.goto(base + "/");
     if (!first)
       assert.equal((await p.request.get(base + "/api/me")).status(), 200);
-    if (demo) {
-      if (first) await p.getByText(/A 组销售/).click();
-      await p.locator("textarea").waitFor();
-      if (first) {
-        await p.locator("textarea").fill(tag);
-        await p.getByText("保存跟进").click();
-        await p.getByText("v4").waitFor();
-      }
-      await p.reload();
-      await p.getByText("v4").waitFor();
-      await p.locator("dialog section").getByText(tag).waitFor();
-    } else {
-      if (first) {
-        await p.locator("[name=displayName]").fill("Backup");
-        await p.locator("[name=email]").fill("backup@example.org");
-        await p.locator("[name=password]").fill(pass);
-        await p.getByText("创建并继续").click();
-      }
-      if (first) {
-        await p.getByRole("heading", { name: "登录" }).waitFor();
-        await p.locator("[name=email]").fill("backup@example.org");
-        await p.locator("[name=password]").fill(pass);
-        await p.getByRole("button", { name: "登录", exact: true }).click();
-      }
-      await p
-        .getByRole("heading", {
-          name: "The right start for vibe coding business apps",
-          exact: true,
-        })
-        .waitFor();
-      assert.equal(await p.locator(".bento-cell").count(), 6);
-      await p.goto(base + "/unknown");
-      await p.getByText(/页面不存在/).waitFor();
+    if (first) {
+      await p.locator("[name=displayName]").fill("Backup");
+      await p.locator("[name=email]").fill("backup@example.org");
+      await p.locator("[name=password]").fill(pass);
+      await p.getByRole("button", { name: "Create account", exact: true }).click();
+      await p.getByRole("heading", { name: "Sign in" }).waitFor();
+      await p.locator("[name=email]").fill("backup@example.org");
+      await p.locator("[name=password]").fill(pass);
+      await p.getByRole("button", { name: "Sign in", exact: true }).click();
     }
+    await p
+      .getByRole("heading", {
+        name: "The right start for vibe coding",
+        exact: true,
+      })
+      .waitFor();
+    assert.equal(await p.locator(".bento-cell").count(), 6);
+    await p.goto(base + "/unknown");
+    await p.getByText(/Page not found/).waitFor();
     const me = await (await p.request.get(base + "/api/me")).json();
-    assert.equal(
-      me.email,
-      demo ? "linxia@yuanfan.example" : "backup@example.org",
-    );
+    assert.equal(me.email, "backup@example.org");
     for (const path of ["/assets/nothing.js", "/api/missing"]) {
       const r = await p.request.get(base + path, {
         headers: { Accept: "text/html" },
@@ -234,13 +216,9 @@ async function verify(name, pg) {
       );
   }
 }
+
 try {
-  for (const name of [
-    "manual-default",
-    "cli-default",
-    "manual-crm",
-    "cli-crm",
-  ]) {
+  for (const name of ["manual-default", "cli-default"]) {
     await verify(name, false);
     if (process.env.TEST_DATABASE_URL) {
       // Build an opt-in PostgreSQL variant without changing the release files.

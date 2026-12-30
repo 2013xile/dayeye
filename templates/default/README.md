@@ -6,7 +6,7 @@ This standalone application uses Go, React and TypeScript. Use Go 1.27.5, Node.j
 
 Install dependencies with `pnpm install --frozen-lockfile`. In separate terminals at the project root, run `CGO_ENABLED=0 go run .` and `pnpm dev`. Open [the application](http://127.0.0.1:5173) and create your first administrator. Press Ctrl+C in both terminals to stop.
 
-After signing in, explore the six examples on Home. Click **Start Building** or choose **Get Help** above **Settings** in the bottom-left sidebar to open the latest [Dayeye documentation](https://dayeye.dev/docs) in a new tab. In Chinese, **帮助文档** opens the [Chinese documentation](https://dayeye.dev/zh/docs). Replace `client/pages/home.tsx` with your own dashboard whenever you are ready.
+After signing in, explore the six examples on Home. Click **Start Building** or choose **Get Help** above **Settings** in the bottom-left sidebar to open the latest [Dayeye documentation](https://dayeye.dev/docs) in a new tab. When the interface is switched to Chinese, the sidebar link opens the [Chinese documentation](https://dayeye.dev/zh/docs). Replace `client/pages/home.tsx` with your own dashboard whenever you are ready.
 
 If the default ports are busy, update `ADDR` and the port and proxy in `vite.config.ts`. Set `ORIGIN` to the origin the browser uses.
 
@@ -53,12 +53,7 @@ The starter uses email and password sign-in. See [On-Demand Extensions](.agents/
 
 ## Server and application CLI
 
-Run the executable with no arguments or with `serve`. Press Ctrl+C to stop. Set `SOCKET` to serve a Unix socket. The generated application requires `github.com/2013xile/dayeye/core v0.1.0`. Before publication, obtain the matching core-proxy directory from the trusted Eye release and set the following in your shell before building.
-
-```sh
-export GOPROXY="file:///absolute/path/to/core-proxy,https://proxy.golang.org,direct"
-export GONOSUMDB="github.com/2013xile/dayeye/*"
-```
+Run the executable with no arguments or with `serve`. Press Ctrl+C to stop. Set `SOCKET` to serve a Unix socket. The generated application uses `github.com/2013xile/dayeye/core v0.1.0` directly from the Go module proxy (no local workspace replacements required).
 
 Print the OpenAPI 3.1 contract with `./bin/app openapi` or read `/openapi.json` on the server. Run `./bin/app cli --help` and `./bin/app cli system health --json`. Set `API_URL` and `ORIGIN` for a different server and supply the session cookie value via `SESSION` for private operations. Keep session values out of source control.
 

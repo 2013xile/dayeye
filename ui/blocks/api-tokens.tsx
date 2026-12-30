@@ -40,7 +40,7 @@ export type ApiTokenLabels = {
   never: string;
   reveal: string;
   warning: string;
-  copy: (zh: string, en: string) => string;
+  copy?: (text: string) => string;
   done: string;
   revoke: string;
   revokeWarning: string;
