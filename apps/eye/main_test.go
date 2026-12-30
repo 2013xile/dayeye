@@ -11,7 +11,7 @@ import (
 
 func TestPaths(t *testing.T) {
 	t.Chdir(t.TempDir())
-	for _, n := range []string{"../escape", "Foo", "0abc", "a/b", "/tmp/out", "a.b", ""} {
+	for _, n := range []string{"../escape", "Foo", "-abc", "a/b", "/tmp/out", "a.b", ""} {
 		if command(context.Background(), []string{"new", n}) == nil {
 			t.Fatal(n)
 		}
@@ -28,6 +28,11 @@ func TestPaths(t *testing.T) {
 		z.Close()
 		if e := unpack("test", Project{}, buf.Bytes(), nil); e == nil || !strings.Contains(e.Error(), "invalid entry") {
 			t.Fatal(n, e)
+		}
+	}
+	for _, n := range []string{"2013xile", "0abc", "my-app"} {
+		if !validName.MatchString(n) {
+			t.Fatal(n)
 		}
 	}
 	if files, _ := os.ReadDir("."); len(files) != 0 {

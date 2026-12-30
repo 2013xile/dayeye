@@ -80,7 +80,7 @@ func newProjectCommand() *cobra.Command {
 	create.RunE = func(cmd *cobra.Command, args []string) error {
 		name := args[0]
 		if !validName.MatchString(name) {
-			return errors.New("expected name matching [a-z][a-z0-9-]*")
+			return errors.New("expected name matching [a-z0-9][a-z0-9-]*")
 		}
 		b, err := source(cmd.Context(), *tpl, *from)
 		if err != nil {

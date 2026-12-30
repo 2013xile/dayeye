@@ -8,7 +8,7 @@ summary: 用 packages/audit 记录关键业务操作与审计日志。
 
 ## 记录关键业务操作
 
-业务系统上线后，经常需要追查「这条记录是谁改的」「这个账号是谁删的」。`packages/audit` 是 Dayeye 官方的结构化审计日志包（支持 SQLite、PostgreSQL 和 MySQL）：
+应用上线后，经常需要追查「这条记录是谁改的」「这个账号是谁删的」。`packages/audit` 是 Dayeye 官方的结构化审计日志包（支持 SQLite、PostgreSQL 和 MySQL）：
 
 - **记录完整上下文**：包含操作人（`actor`）、动作（`action`）、目标对象（`target`）、结果（成功/失败）、请求 ID 和来源 IP。
 - **自动脱敏与快照**：附带的 `metadata` 会自动过滤常见敏感字段（如密码、Token），并保留目标名称快照，哪怕原记录被删也能看懂历史。

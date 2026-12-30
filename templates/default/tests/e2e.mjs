@@ -143,7 +143,7 @@ async function sidebarLink(p, name) {
   await p.getByRole("link", { name, exact: true }).click();
 }
 
-const slogan = "The right start for vibe coding business apps";
+const slogan = "The right start for vibe coding";
 const home = (p) => p.getByRole("heading", { name: slogan, exact: true });
 
 async function productionHome(p, en = false) {
@@ -152,20 +152,20 @@ async function productionHome(p, en = false) {
     await p.locator(".bento-cell h2").allTextContents(),
     en
       ? [
-          "Full-Stack Single Binary",
           "Modular Packages",
-          "Agent-Callable by Default",
+          "App Shell & Auth",
           "Multi-Database Ready",
-          "Admin Foundation",
           "Agent-Ready Conventions",
+          "Agent-Callable by Default",
+          "Full-Stack Single Binary",
         ]
       : [
-          "单文件全栈架构",
           "按需装配的能力生态",
-          "原生支持 Agent 调用",
+          "基础界面与登录",
           "多数据库支持",
-          "企业级后台底座",
           "面向 Agent 的工程规范",
+          "原生支持 Agent 调用",
+          "单文件全栈架构",
         ],
   );
   const visuals = await p

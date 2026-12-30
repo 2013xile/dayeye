@@ -22,9 +22,9 @@ import (
 //go:embed catalog/cloud-openapi.json
 var cloudSpec []byte
 
-const version = "0.1.0"
+const version = "0.1.1"
 
-var validName = regexp.MustCompile("^[a-z][a-z0-9-]*$")
+var validName = regexp.MustCompile("^[a-z0-9][a-z0-9-]*$")
 
 type Project struct {
 	Name     string `json:"name"`

@@ -1,4 +1,4 @@
-# ![Dayeye — The right start for vibe coding business apps](assets/dayeye-banner.png)
+# ![Dayeye — The right start for vibe coding](assets/dayeye-banner.png)
 
 <p align="center">
   <a href="https://dayeye.dev">Website</a> ·
@@ -15,40 +15,40 @@
 > [!NOTE]
 > **Experimental** — Dayeye is in early development and evolving rapidly. APIs, project conventions, optional Go packages, and UI blocks may change before `1.0`.
 
-No more hunting for libraries or wiring up boilerplate. Focus on your business, and let your coding agent build on a solid Go + React foundation.
+No coding background needed, and no rebuilding login, databases, or other basics from scratch. Build with your favorite coding agent, own your code, and deploy anywhere.
 
 ## Just skip reading this page
 
 It's the Age of Agents. Paste this into **Claude Code**, **Codex**, **Cursor**, or **OpenCode** — let it read [`dayeye.dev/llm.txt`](https://dayeye.dev/llm.txt) and tell you what Dayeye is and how to start:
 
 ```text
-Please read https://dayeye.dev/llm.txt and tell me what Dayeye is, how it compares to standard web frameworks, Supabase, or PocketBase, what advantages it brings for building business apps, and how we should get started.
+Please read https://dayeye.dev/llm.txt and tell me what Dayeye is, how it compares to standard web frameworks, Supabase, or PocketBase, what advantages it brings for building apps, and how we should get started.
 ```
 
 ## Why Dayeye
 
-Coding agents made writing code easy. Building a business app that lasts still takes time.
+Coding agents make it possible to build apps without knowing how to code, yet starting from scratch every time still takes a lot of effort.
 
-Every new project forces you through the same groundwork: picking a stack, building auth and sessions, setting up database migrations, putting together a real admin interface — and setting guardrails so your agent doesn't let the codebase drift by day three.
+Stack choices, login, databases, a basic UI, and project rules have to be rebuilt on almost every project. Non-technical builders don't know what to pick, agents produce a different setup each time, and the same pitfalls keep coming back.
 
-Dayeye gives you a clean **Go + React** full-stack codebase that compiles to a **single executable**:
+The catch: there is a lot to get right, and your time is expensive. Leave the groundwork to us and focus on what you want to build. Dayeye gives you a clean **Go + React** codebase that compiles to a **single executable**:
 
-- **Multi-database ready** — SQLite out of the box, with PostgreSQL and MySQL ready whenever your project needs them.
-- **Modular packages & UI blocks** — Opt-in Go packages for SSO, mail, verification, 2FA, audit logs, and API tokens, paired with reusable business blocks built on [shadcn/ui](https://ui.shadcn.com) and [Base UI](https://base-ui.com).
-- **Agent-callable by default** — Every typed business API automatically generates OpenAPI 3.1 and a CLI, so agents and scripts can operate your app natively.
+- **Multi-database ready**: Zero-config SQLite for local dev and preview; switch to PostgreSQL or MySQL whenever you go live.
+- **Modular packages & UI blocks**: Opt-in Go packages for SSO, mail, verification, 2FA, API tokens, and audit logs, paired with reusable app blocks built on [shadcn/ui](https://ui.shadcn.com) and [Base UI](https://base-ui.com).
+- **Agent-callable by default**: Every API automatically generates OpenAPI 3.1 and a standalone CLI, so agents and scripts can operate your app natively.
 
-No black-box runtime. **100% of the source code is yours.**
+No black-box runtime. **Own your code and deploy it anywhere.**
 
 ## What's inside
 
 | Pillar | What you get |
 | --- | --- |
-| **Full-Stack Single Binary** | Go (`chi` + `Huma`) + React (`Vite` + `TanStack Router` + `Tailwind v4`), embedded into one executable with SQL migrations. |
 | **Modular Packages** | Lean starter by default; add only the `packages/*` modules your app needs. |
-| **Agent-Callable by Default** | Typed APIs auto-generate `/openapi.json`, an embedded `cli` subcommand, and a standalone lightweight client (`eye build --cli`). |
-| **Multi-Database Ready** | SQLite zero-config by default; switch to PostgreSQL or MySQL by adding the driver and setting `DATABASE_URL`. |
-| **Admin Foundation** | Responsive app shell, email/password auth, SQL sessions, RFC 8628 device auth, `i18next` i18n (EN/ZH), and light/dark themes. |
+| **App Shell & Auth** | Responsive navigation layout, email/password login, SQL sessions, RFC 8628 device auth, `i18next` i18n (EN/ZH), and light/dark themes. |
+| **Multi-Database Ready** | SQLite zero-config for dev and preview; switch to PostgreSQL or MySQL for production by adding the driver and setting `DATABASE_URL`. |
 | **Agent-Ready Conventions** | Built-in `AGENTS.md`, `.agents/skills/develop/SKILL.md`, and Go + Playwright verification suites. |
+| **Agent-Callable by Default** | Typed APIs auto-generate `/openapi.json`, an embedded `cli` subcommand, and a standalone lightweight client (`eye build --cli`). |
+| **Full-Stack Single Binary** | Go (`chi` + `Huma`) + React (`Vite` + `TanStack Router` + `Tailwind v4`), embedded into one executable with SQL migrations. |
 
 ## Quick start
 

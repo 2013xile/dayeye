@@ -96,9 +96,9 @@ export function Home() {
             <span>/</span>
             <span>{t("home.ai")}</span>
             <span>/</span>
-            <span>{t("home.light")}</span>
+            <span>{t("home.friendly")}</span>
             <span>/</span>
-            <span>{t("home.source")}</span>
+            <span>{t("home.light")}</span>
           </div>
           <div className="flex flex-wrap items-end justify-between gap-4 mt-0.5">
             <p className="max-w-[62ch] text-[13.5px] text-muted-foreground leading-[1.7]">
@@ -116,31 +116,6 @@ export function Home() {
         </section>
 
         <div className="bento-frame">
-          <Cell
-            icon={Layers}
-            badge="Go · React"
-            title={t("home.binary")}
-            subtitle={t("home.binaryHelp")}
-          >
-            <div className="flex items-center justify-between gap-2 text-muted-foreground">
-              <span>$ eye build</span>
-              <span className="ok-text font-medium">{t("home.single")}</span>
-            </div>
-            <hr />
-            <div className="mini-grid">
-              <div className="mini-box">
-                <small>server/</small>Go API
-              </div>
-              <div className="mini-box">
-                <small>client/</small>React UI
-              </div>
-              <div className="mini-box">
-                <small>database/</small>
-                {t("home.migrations")}
-              </div>
-            </div>
-          </Cell>
-
           <Cell
             icon={Box}
             badge={t("home.modularBadge")}
@@ -169,24 +144,17 @@ export function Home() {
           </Cell>
 
           <Cell
-            icon={Terminal}
-            badge="CLI · OpenAPI"
-            title={t("home.agents")}
-            subtitle={t("home.agentsHelp")}
+            icon={LayoutGrid}
+            title={t("home.admin")}
+            subtitle={t("home.adminHelp")}
           >
-            <div className="mini-row">
-              <span>
-                <span className="text-[10px] font-semibold px-[5px] py-px border bg-muted mr-1.5">
-                  POST
-                </span>
-                /api/customers
-              </span>
-              <span className="text-muted-foreground">→ openapi.json</span>
+            <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+              <strong className="text-foreground font-medium">
+                {t("home.built")}
+              </strong>
+              <span>{t("home.features")}</span>
             </div>
-            <div className="mini-row">
-              <span>$ app cli customers create</span>
-              <span className="ok-text font-medium">✓ {t("home.ready")}</span>
-            </div>
+            <Wireframe />
           </Cell>
 
           <Cell
@@ -217,20 +185,6 @@ export function Home() {
           </Cell>
 
           <Cell
-            icon={LayoutGrid}
-            title={t("home.admin")}
-            subtitle={t("home.adminHelp")}
-          >
-            <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-              <strong className="text-foreground font-medium">
-                {t("home.built")}
-              </strong>
-              <span>{t("home.features")}</span>
-            </div>
-            <Wireframe />
-          </Cell>
-
-          <Cell
             icon={Sparkle}
             title={t("home.conventions")}
             subtitle={t("home.conventionsHelp")}
@@ -246,6 +200,52 @@ export function Home() {
             <div className="mini-row">
               <span>tests/</span>
               <span className="ok-text">{t("home.checks")}</span>
+            </div>
+          </Cell>
+
+          <Cell
+            icon={Terminal}
+            badge="CLI · OpenAPI"
+            title={t("home.agents")}
+            subtitle={t("home.agentsHelp")}
+          >
+            <div className="mini-row">
+              <span>
+                <span className="text-[10px] font-semibold px-[5px] py-px border bg-muted mr-1.5">
+                  POST
+                </span>
+                /api/tasks
+              </span>
+              <span className="text-muted-foreground">→ openapi.json</span>
+            </div>
+            <div className="mini-row">
+              <span>$ myapp-cli tasks create</span>
+              <span className="ok-text font-medium">✓ {t("home.ready")}</span>
+            </div>
+          </Cell>
+
+          <Cell
+            icon={Layers}
+            badge="Go · React"
+            title={t("home.binary")}
+            subtitle={t("home.binaryHelp")}
+          >
+            <div className="flex items-center justify-between gap-2 text-muted-foreground">
+              <span>$ eye build</span>
+              <span className="ok-text font-medium">{t("home.single")}</span>
+            </div>
+            <hr />
+            <div className="mini-grid">
+              <div className="mini-box">
+                <small>server/</small>Go API
+              </div>
+              <div className="mini-box">
+                <small>client/</small>React UI
+              </div>
+              <div className="mini-box">
+                <small>database/</small>
+                {t("home.migrations")}
+              </div>
             </div>
           </Cell>
         </div>
