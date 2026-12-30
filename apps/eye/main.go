@@ -22,7 +22,7 @@ import (
 //go:embed catalog/cloud-openapi.json
 var cloudSpec []byte
 
-const version = "0.1.2"
+const version = "0.1.3"
 
 var validName = regexp.MustCompile("^[a-z0-9][a-z0-9-]*$")
 
