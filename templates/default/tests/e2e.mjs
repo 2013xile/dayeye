@@ -153,7 +153,7 @@ async function productionHome(p, en = false) {
     en
       ? [
           "Modular Packages",
-          "App Shell & Auth",
+          "Starter UI & Blocks",
           "Multi-Database Ready",
           "Agent-Ready Conventions",
           "Agent-Callable by Default",
@@ -161,7 +161,7 @@ async function productionHome(p, en = false) {
         ]
       : [
           "按需装配的能力生态",
-          "基础界面与登录",
+          "基础界面和可复用组件",
           "多数据库支持",
           "面向 Agent 的工程规范",
           "原生支持 Agent 调用",

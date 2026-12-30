@@ -44,7 +44,7 @@ No black-box runtime. **Own your code and deploy it anywhere.**
 | Pillar | What you get |
 | --- | --- |
 | **Modular Packages** | Lean starter by default; add only the `packages/*` modules your app needs. |
-| **App Shell & Auth** | Responsive navigation layout, email/password login, SQL sessions, RFC 8628 device auth, `i18next` i18n (EN/ZH), and light/dark themes. |
+| **Starter UI & Blocks** | Responsive navigation layout, email/password login, SQL sessions, RFC 8628 device auth, `i18next` i18n (EN/ZH), and light/dark themes. |
 | **Multi-Database Ready** | SQLite zero-config for dev and preview; switch to PostgreSQL or MySQL for production by adding the driver and setting `DATABASE_URL`. |
 | **Agent-Ready Conventions** | Built-in `AGENTS.md`, `.agents/skills/develop/SKILL.md`, and Go + Playwright verification suites. |
 | **Agent-Callable by Default** | Typed APIs auto-generate `/openapi.json`, an embedded `cli` subcommand, and a standalone lightweight client (`eye build --cli`). |

@@ -96,8 +96,6 @@ export function Home() {
             <span>/</span>
             <span>{t("home.ai")}</span>
             <span>/</span>
-            <span>{t("home.friendly")}</span>
-            <span>/</span>
             <span>{t("home.light")}</span>
           </div>
           <div className="flex flex-wrap items-end justify-between gap-4 mt-0.5">
