@@ -2,8 +2,10 @@ import type { MessageKey } from "../locales";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { Alert, AlertDescription } from "@/ui/components/alert";
 import { Button } from "../ui/components/button";
 import { Input } from "../ui/components/input";
+import { Label } from "../ui/components/label";
 import { Brand } from "../layouts/shell";
 import { AuthLayout } from "../ui/blocks/auth-layout";
 import { ThemeToggle } from "../ui/blocks/preferences";
@@ -97,12 +99,16 @@ export function Auth({ setup }: { setup: Setup }) {
         {(Object.keys(fields) as (keyof Data)[])
           .filter((k) => first || k !== "displayName")
           .map((k) => (
-            <label key={k}>
-              {fields[k]}
+            <div key={k} className="grid gap-1.5">
+              <Label htmlFor={k} className="text-sm font-medium">
+                {fields[k]}
+              </Label>
               <Input
+                id={k}
                 {...register(k)}
                 type={k === "password" || k === "email" ? k : "text"}
                 aria-invalid={!!errors[k]}
+                aria-describedby={errors[k] ? k + "-error" : undefined}
                 placeholder={
                   k === "email"
                     ? "you@company.com"
@@ -121,15 +127,23 @@ export function Auth({ setup }: { setup: Setup }) {
                 }
               />
               {errors[k] && (
-                <span role="alert">
+                <span
+                  id={k + "-error"}
+                  role="alert"
+                  className="text-xs text-destructive"
+                >
                   {k === "password"
                     ? t("auth.passwordLength")
                     : t("auth.checkField", { name: fields[k] })}
                 </span>
               )}
-            </label>
+            </div>
           ))}
-        {msg && <div role="alert">{t(msg)}</div>}
+        {msg && (
+          <Alert variant="destructive">
+            <AlertDescription>{t(msg)}</AlertDescription>
+          </Alert>
+        )}
         <Button type="submit" disabled={isSubmitting}>
           {first ? t("auth.create") : t("auth.signIn")}
         </Button>

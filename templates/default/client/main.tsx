@@ -1,6 +1,6 @@
 import "./style.css";
 import { Preferences } from "./preferences";
-import { General, Appearance } from "./pages/settings";
+import { General, Appearance, Security } from "./pages/settings";
 import { Component, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -16,6 +16,7 @@ import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Shell } from "./layouts/shell";
 import { DevicePage } from "./pages/device";
 import { Home } from "./pages/home";
+import { Alert, AlertDescription } from "@/ui/components/alert";
 import { Auth, type Setup } from "./pages/auth";
 import { Spinner } from "./ui/components/spinner";
 import { Button } from "./ui/components/button";
@@ -67,7 +68,11 @@ function App() {
     setup.isError ||
     (me.isError && (!(me.error instanceof ApiError) || me.error.status !== 401))
   )
-    return <p role="alert">{t("errors.service_unavailable")}</p>;
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>{t("errors.service_unavailable")}</AlertDescription>
+      </Alert>
+    );
   const params = new URLSearchParams(searchStr);
   if (pathname === "/oauth/authorize") {
     const code = params.get("code") ?? "";
@@ -128,6 +133,11 @@ const appearance = createRoute({
   path: "/settings/appearance",
   component: Appearance,
 });
+const security = createRoute({
+  getParentRoute: () => root,
+  path: "/settings/security",
+  component: Security,
+});
 const login = createRoute({ getParentRoute: () => root, path: "/login" });
 const device = createRoute({
   getParentRoute: () => root,
@@ -135,7 +145,14 @@ const device = createRoute({
 });
 const router = createRouter({
   defaultErrorComponent: ErrorFallback,
-  routeTree: root.addChildren([general, appearance, home, login, device]),
+  routeTree: root.addChildren([
+    general,
+    appearance,
+    security,
+    home,
+    login,
+    device,
+  ]),
 });
 createRoot(document.getElementById("root")!).render(
   <Preferences>

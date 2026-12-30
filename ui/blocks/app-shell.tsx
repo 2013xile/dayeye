@@ -1,5 +1,3 @@
-import { Dialog } from "@base-ui/react/dialog";
-import { Menu } from "@base-ui/react/menu";
 import { EllipsisVertical, PanelLeft, type LucideIcon } from "lucide-react";
 import {
   useState,
@@ -9,6 +7,16 @@ import {
   type ComponentProps,
 } from "react";
 import { Button } from "../components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../components/dropdown-menu";
+import { Sheet, SheetContent, SheetTitle } from "../components/sheet";
 
 type ShellUser = { displayName: string; email: string };
 type MenuAction = { label: string; icon: LucideIcon; onClick: () => void };
@@ -62,8 +70,8 @@ function NavUser({
   rail: boolean;
 }) {
   return (
-    <Menu.Root>
-      <Menu.Trigger
+    <DropdownMenu>
+      <DropdownMenuTrigger
         id="account"
         aria-label={user.email}
         title={user.email}
@@ -79,33 +87,30 @@ function NavUser({
             className="ml-auto shrink-0 text-muted-foreground"
           />
         )}
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner
-          className="z-50"
-          side={desktop ? "right" : "top"}
-          align="end"
-          sideOffset={4}
-        >
-          <Menu.Popup className="border shadow-md bg-popover text-popover-foreground w-56 p-1 text-xs">
-            <div className="flex gap-2 items-center p-2">
-              <Identity user={user} inMenu />
-            </div>
-            <Menu.Separator className="border-t my-1 -mx-1" />
-            {actions.map(({ label, icon: Icon, onClick }) => (
-              <Menu.Item
-                key={label}
-                className="flex w-full items-center gap-2 px-2 py-1.5 outline-none cursor-pointer data-highlighted:bg-accent"
-                onClick={onClick}
-              >
-                <Icon size={15} />
-                {label}
-              </Menu.Item>
-            ))}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        side={desktop ? "right" : "top"}
+        align="end"
+        className="w-56 p-1"
+      >
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex items-center gap-2 text-popover-foreground">
+            <Identity user={user} inMenu />
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator className="my-1" />
+          {actions.map(({ label, icon: Icon, onClick }) => (
+            <DropdownMenuItem
+              key={label}
+              className="cursor-pointer py-1.5"
+              onClick={onClick}
+            >
+              <Icon className="size-[15px]" />
+              {label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -164,7 +169,8 @@ export function AppShell({
     const el = container.current!;
     const observer = new ResizeObserver(([entry]) => {
       // A hidden tab has no layout. Keep the last visible breakpoint.
-      if (entry.contentRect.width > 0) setDesktop(entry.contentRect.width >= 560);
+      if (entry.contentRect.width > 0)
+        setDesktop(entry.contentRect.width >= 560);
     });
     observer.observe(el);
     return () => observer.disconnect();
@@ -205,8 +211,7 @@ export function AppShell({
           variant="ghost"
           {...props}
           className={
-            props.className +
-            (rail ? " w-full px-0!" : " w-full justify-start!")
+            props.className + " w-full text-sm" + (rail ? "" : " justify-start")
           }
           onClick={() => {
             close();
@@ -267,8 +272,8 @@ export function AppShell({
       ref={container}
       className={
         contained
-          ? "relative isolate h-96 overflow-hidden bg-sidebar text-sm"
-          : "md:py-2 md:pr-2"
+          ? "relative isolate h-96 overflow-hidden contain-paint bg-sidebar text-sm"
+          : "bg-sidebar md:py-2 md:pr-2"
       }
     >
       {desktop ? (
@@ -282,23 +287,18 @@ export function AppShell({
           {sidebar}
         </aside>
       ) : (
-        <Dialog.Root open={drawer} onOpenChange={setDrawer}>
-          <Dialog.Portal container={contained ? container : undefined}>
-            <Dialog.Backdrop
-              className={position + " inset-0 bg-black/40 z-20"}
-            />
-            <Dialog.Popup
-              render={<aside />}
-              className={
-                position +
-                " z-30 inset-y-0 left-0 w-64 max-w-full motion-safe:transition-transform data-starting-style:-translate-x-full"
-              }
-            >
-              <Dialog.Title className="sr-only">{name}</Dialog.Title>
-              {sidebar}
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
+        <Sheet open={drawer} onOpenChange={setDrawer}>
+          <SheetContent
+            side="left"
+            container={contained ? container : undefined}
+            render={<aside />}
+            showCloseButton={false}
+            className="max-w-full text-sm data-[side=left]:w-64 data-[side=left]:border-r-0 motion-reduce:transition-none"
+          >
+            <SheetTitle className="sr-only">{name}</SheetTitle>
+            {sidebar}
+          </SheetContent>
+        </Sheet>
       )}
       <Main
         className={

@@ -1,9 +1,18 @@
-import { Dialog } from "@base-ui/react/dialog";
 import { useRef, useState, type ReactNode } from "react";
 import { ShieldCheck, X } from "lucide-react";
 import { Button } from "../components/button";
-import { Input } from "../components/input";
 import { CopyButton } from "../components/copy-button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../components/dialog";
+import { Input } from "../components/input";
+import { Label } from "../components/label";
 
 export type FactorStep =
   | { step: "setup"; setup: { secret: string; qr: ReactNode } }
@@ -31,7 +40,7 @@ export function TwoFactorDialog({
   const codes = dialog.step === "codes";
   const disabling = dialog.step === "disable";
   return (
-    <Dialog.Root
+    <Dialog
       open
       onOpenChange={(open, details) => {
         if (open || pending) return;
@@ -39,14 +48,14 @@ export function TwoFactorDialog({
         onClose();
       }}
     >
-      <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 bg-black/40 z-40" />
-        <Dialog.Popup
-          initialFocus={firstInput}
-          className="fixed z-50 w-[92vw] max-w-md max-h-[90dvh] overflow-y-auto left-1/2 top-1/2 -translate-1/2 bg-background border p-4 min-[360px]:p-5 sm:p-6"
-        >
+      <DialogContent
+        initialFocus={codes ? undefined : firstInput}
+        showCloseButton={false}
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-md"
+      >
+        <DialogHeader>
           <div className="flex items-start justify-between gap-3">
-            <Dialog.Title className="text-base font-semibold tracking-tight text-balance">
+            <DialogTitle className="text-base font-semibold tracking-tight text-balance">
               {codes ? (
                 <span className="flex items-center gap-2">
                   <ShieldCheck
@@ -61,165 +70,165 @@ export function TwoFactorDialog({
               ) : (
                 t("Set up authenticator app")
               )}
-            </Dialog.Title>
+            </DialogTitle>
             {!codes && (
-              <Dialog.Close
+              <DialogClose
                 aria-label={t("Close")}
                 disabled={pending}
-                className="-mr-1 -mt-0.5 flex size-7 shrink-0 items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground"
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="-mr-1 -mt-0.5 shrink-0 text-muted-foreground"
+                  />
+                }
               >
                 <X size={16} />
-              </Dialog.Close>
+              </DialogClose>
             )}
           </div>
-          <Dialog.Description className="text-xs text-muted-foreground mt-1 leading-relaxed">
+          <DialogDescription>
             {codes
-              ? t("Use these if you lose access to your authenticator app. Each code works once and will not be shown again.")
+              ? t(
+                  "Use these if you lose access to your authenticator app. Each code works once and will not be shown again.",
+                )
               : disabling
-                ? t("Signing in will only require your email and password. Confirm with your current password and a valid code.")
-                : t("Use 1Password, Google Authenticator, or Apple Passwords to protect this administrator account.")}
-          </Dialog.Description>
-          {codes ? (
-            <>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 bg-muted/50 border p-4 my-5 font-mono text-xs tracking-wider text-center select-all">
-                {dialog.codes.map((code) => (
-                  <code key={code}>{code}</code>
-                ))}
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
-                <CopyButton t={t} text={dialog.codes.join("\n")} />
-                <Dialog.Close
-                  render={
-                    <Button
-                      size="sm"
-                      className="max-[380px]:px-1 max-[380px]:text-xs"
-                    />
-                  }
-                >
-                  {t("I've saved these codes")}
-                </Dialog.Close>
-              </div>
-            </>
-          ) : (
-            <form
-              className={
-                setup
-                  ? "grid grid-cols-1 gap-5 mt-5"
-                  : "grid grid-cols-1 gap-4 mt-5"
-              }
-              onSubmit={(e) => {
-                e.preventDefault();
-                onSubmit(new FormData(e.currentTarget));
-              }}
-            >
-              {setup ? (
-                <>
-                  <div className="grid grid-cols-1 gap-3">
-                    <p className="text-xs font-medium">
-                      {t("1. Scan this QR code")}
+                ? t(
+                    "Signing in will only require your email and password. Confirm with your current password and a valid code.",
+                  )
+                : t(
+                    "Use 1Password, Google Authenticator, or Apple Passwords to protect this administrator account.",
+                  )}
+          </DialogDescription>
+        </DialogHeader>
+        {codes ? (
+          <>
+            <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 bg-muted/50 border p-4 font-mono text-xs tracking-wider text-center select-all">
+              {dialog.codes.map((code) => (
+                <code key={code}>{code}</code>
+              ))}
+            </div>
+            <DialogFooter className="flex-row flex-wrap items-center justify-between border-t pt-4 sm:justify-between">
+              <CopyButton t={t} text={dialog.codes.join("\n")} />
+              <DialogClose
+                render={
+                  <Button
+                    size="sm"
+                    className="max-[380px]:px-1 max-[380px]:text-xs"
+                  />
+                }
+              >
+                {t("I've saved these codes")}
+              </DialogClose>
+            </DialogFooter>
+          </>
+        ) : (
+          <form
+            className="grid grid-cols-1 gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSubmit(new FormData(e.currentTarget));
+            }}
+          >
+            {setup ? (
+              <>
+                <div className="grid grid-cols-1 gap-3">
+                  <p className="text-xs font-medium">
+                    {t("1. Scan this QR code")}
+                  </p>
+                  <div
+                    role="img"
+                    aria-label={t("Authenticator QR code")}
+                    className="w-36 h-36 p-1 bg-white border mx-0 flex items-center justify-center"
+                  >
+                    {setup.qr}
+                  </div>
+                  <div className="grid gap-1.5">
+                    <p className="text-[11px] text-muted-foreground">
+                      {t("Can't scan? Enter setup key manually")}
                     </p>
-                    <div
-                      role="img"
-                      aria-label={t("Authenticator QR code")}
-                      className="w-36 h-36 p-1 bg-white border mx-0 flex items-center justify-center"
-                    >
-                      {setup.qr}
-                    </div>
-                    <div className="grid gap-1.5">
-                      <p className="text-[11px] text-muted-foreground">
-                        {t("Can't scan? Enter setup key manually")}
-                      </p>
-                      <div className="flex items-center justify-between gap-2 bg-muted/50 border px-3 py-2">
-                        <code className="font-mono text-xs tracking-wider select-all break-all max-w-[21ch]">
-                          {setup.secret.replace(/(.{4})(?=.)/g, "$1 ")}
-                        </code>
-                        <CopyButton t={t} text={setup.secret} />
-                      </div>
+                    <div className="flex items-center justify-between gap-2 bg-muted/50 border px-3 py-2">
+                      <code className="font-mono text-xs tracking-wider select-all break-all max-w-[21ch]">
+                        {setup.secret.replace(/(.{4})(?=.)/g, "$1 ")}
+                      </code>
+                      <CopyButton t={t} text={setup.secret} />
                     </div>
                   </div>
-                  <div className="grid gap-1.5">
-                    <label
-                      htmlFor="setup-code"
-                      className="text-xs font-medium max-[360px]:tracking-tight"
-                    >
-                      {t("2. Enter the 6-digit verification code")}
-                    </label>
-                    <Input
-                      ref={firstInput}
-                      id="setup-code"
-                      onChange={(e) => setValid(/^\d{6}$/.test(e.target.value))}
-                      name="code"
-                      required
-                      autoFocus
-                      maxLength={6}
-                      pattern="[0-9]{6}"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      placeholder="000000"
-                      className="h-10 text-center font-mono text-base md:text-base tracking-[0.35em]"
-                    />
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="grid gap-1.5">
-                    <label
-                      htmlFor="current-password"
-                      className="text-xs font-medium"
-                    >
-                      {t("Current password")}
-                    </label>
-                    <Input
-                      ref={firstInput}
-                      id="current-password"
-                      name="password"
-                      type="password"
-                      autoComplete="current-password"
-                      required
-                    />
-                  </div>
-                  <div className="grid gap-1.5">
-                    <label
-                      htmlFor="disable-code"
-                      className="text-xs font-medium"
-                    >
-                      {t("6-digit code or recovery code")}
-                    </label>
-                    <Input
-                      id="disable-code"
-                      required
-                      name="code"
-                      autoComplete="one-time-code"
-                      maxLength={9}
-                      className="font-mono tracking-wider"
-                      placeholder="000000"
-                    />
-                  </div>
-                </>
-              )}
-              {error}
-              <div className="flex items-center justify-end gap-2 border-t pt-4 mt-1">
-                <Dialog.Close
-                  render={<Button type="button" variant="outline" size="sm" />}
-                  disabled={pending}
-                >
-                  {t("Cancel")}
-                </Dialog.Close>
-                <Button
-                  type="submit"
-                  size="sm"
-                  variant={disabling ? "destructive" : "default"}
-                  disabled={pending || (!!setup && !valid)}
-                >
-                  {disabling
-                    ? t("Turn off 2FA")
-                    : t("Verify & enable")}
-                </Button>
-              </div>
-            </form>
-          )}
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+                </div>
+                <div className="grid gap-1.5">
+                  <Label
+                    htmlFor="setup-code"
+                    className="font-medium leading-normal max-[360px]:tracking-tight"
+                  >
+                    {t("2. Enter the 6-digit verification code")}
+                  </Label>
+                  <Input
+                    ref={firstInput}
+                    id="setup-code"
+                    onChange={(e) => setValid(/^\d{6}$/.test(e.target.value))}
+                    name="code"
+                    required
+                    autoFocus
+                    maxLength={6}
+                    pattern="[0-9]{6}"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder="000000"
+                    className="h-10 text-center font-mono text-base md:text-base tracking-[0.35em]"
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="current-password" className="font-medium">
+                    {t("Current password")}
+                  </Label>
+                  <Input
+                    ref={firstInput}
+                    id="current-password"
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                  />
+                </div>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="disable-code" className="font-medium">
+                    {t("6-digit code or recovery code")}
+                  </Label>
+                  <Input
+                    id="disable-code"
+                    required
+                    name="code"
+                    autoComplete="one-time-code"
+                    maxLength={9}
+                    className="font-mono tracking-wider"
+                    placeholder="000000"
+                  />
+                </div>
+              </>
+            )}
+            {error}
+            <DialogFooter className="flex-row items-center justify-end border-t pt-4 mt-1">
+              <DialogClose
+                render={<Button type="button" variant="outline" size="sm" />}
+                disabled={pending}
+              >
+                {t("Cancel")}
+              </DialogClose>
+              <Button
+                type="submit"
+                size="sm"
+                variant={disabling ? "destructive" : "default"}
+                disabled={pending || (!!setup && !valid)}
+              >
+                {disabling ? t("Turn off 2FA") : t("Verify & enable")}
+              </Button>
+            </DialogFooter>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

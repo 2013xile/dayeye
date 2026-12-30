@@ -1,9 +1,12 @@
-import { locales } from "../locales";
+import { useState } from "react";
+import { PasswordSettings } from "../ui/blocks/password-settings";
+import { locales, type MessageKey } from "../locales";
 import {
   SettingsPanel,
   SettingsRow,
   ThemeModePicker,
 } from "../ui/blocks/preferences";
+import { Label } from "../ui/components/label";
 import { Globe } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -13,7 +16,7 @@ import {
   SelectContent,
   SelectItem,
 } from "../ui/components/select";
-import { useLocale } from "../lib";
+import { api, ApiError, useLocale } from "../lib";
 import type { Setup } from "./auth";
 
 export function Language({ compact = false }: { compact?: boolean }) {
@@ -41,20 +44,20 @@ export function Language({ compact = false }: { compact?: boolean }) {
         id="language"
         className={
           compact
-            ? "w-auto border-transparent! bg-transparent! hover:bg-muted!"
+            ? "border-transparent hover:bg-muted dark:bg-transparent dark:hover:bg-muted"
             : "w-48"
         }
       >
         {compact ? (
           <>
-            <Globe size={15} />
+            <Globe className="size-3.5" />
             {t("settings.short")}
           </>
         ) : (
           <SelectValue />
         )}
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent alignItemWithTrigger={false}>
         {Object.entries(languages).map(([value, label]) => (
           <SelectItem key={value} value={value}>
             {label}
@@ -75,9 +78,9 @@ export function General() {
     >
       <SettingsRow>
         <div className="grid gap-1">
-          <label htmlFor="language" className="text-sm">
+          <Label htmlFor="language" className="text-sm font-medium">
             {t("settings.language")}
-          </label>
+          </Label>
           <p className="text-xs text-muted-foreground">
             {t("settings.languageHelp")}
           </p>
@@ -128,6 +131,55 @@ export function Appearance() {
           onChange={setTheme}
         />
       </SettingsRow>
+    </SettingsPanel>
+  );
+}
+
+function passwordError(error: unknown): MessageKey {
+  if (!(error instanceof ApiError)) return "errors.failed";
+  if (error.code === "invalid_credentials") return "settings.incorrectPassword";
+  if (error.fields.newPassword) return "auth.passwordLength";
+  return error.messageKey;
+}
+
+export function Security() {
+  const { t } = useLocale();
+  const [error, setError] = useState<MessageKey>();
+  return (
+    <SettingsPanel
+      title={t("settings.security")}
+      description={t("settings.securityHelp")}
+      section={t("settings.signInMethods")}
+    >
+      <PasswordSettings
+        hasPassword
+        labels={{
+          title: t("auth.password"),
+          statusSet: t("settings.passwordSet"),
+          statusNotSet: t("settings.passwordNotSet"),
+          description: t("settings.passwordHelp"),
+          action: t("settings.changePassword"),
+          dialogTitle: t("settings.changePassword"),
+          dialogDescription: t("settings.changePasswordHelp"),
+          currentPassword: t("settings.currentPassword"),
+          newPassword: t("settings.newPassword"),
+          confirmPassword: t("settings.confirmPassword"),
+          mismatch: t("settings.passwordMismatch"),
+          cancel: t("common.cancel"),
+          submit: t("settings.changePassword"),
+        }}
+        onOpenChange={() => setError(undefined)}
+        error={error && t(error)}
+        success={t("settings.passwordChanged")}
+        onSubmit={async (values) => {
+          try {
+            await api("password", values);
+          } catch (error) {
+            setError(passwordError(error));
+            throw error;
+          }
+        }}
+      />
     </SettingsPanel>
   );
 }

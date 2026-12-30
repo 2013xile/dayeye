@@ -3,39 +3,6 @@
 @import "@fontsource-variable/geist-mono";
 @source not "./dev";
 
-body {
-  font-family: var(--font-mono-stack);
-  -webkit-font-smoothing: antialiased;
-  background: var(--sidebar);
-}
-/* Flat, razor-sharp Mono / Lyra card border (no mushy shadow, 0px corners) */
-.card {
-  border: 1px solid var(--border) !important;
-  border-radius: var(--radius) !important;
-  box-shadow: none !important;
-}
-.card-flush {
-  gap: 0 !important;
-  padding-block: 0 !important;
-}
-.card-flush > #tableContainer {
-  padding-inline: 0 !important;
-}
-.kpi-card {
-  gap: 0 !important;
-  padding: 16px 18px !important;
-  background: linear-gradient(
-    to top,
-    color-mix(in oklab, var(--foreground) 2.5%, transparent),
-    var(--card)
-  );
-}
-.kpi-card > div {
-  padding-inline: 0 !important;
-}
-.kpi-card.is-active {
-  border-color: var(--foreground) !important;
-}
 .brand-lockup {
   display: inline-flex;
   align-items: center;
@@ -48,37 +15,16 @@ body {
   letter-spacing: -0.025em;
 }
 @layer base {
-  * {
-    border-color: var(--border);
-    border-radius: 0;
-  }
   body {
-    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
     font-size: 14px;
   }
-  button,
-  select {
+  button {
     cursor: pointer;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-  label {
-    display: grid;
-    gap: 6px;
-    font-weight: 500;
-  }
-  select,
-  textarea {
-    background: var(--background);
-    border: 1px solid var(--input);
-    padding: 6px 10px;
-    min-width: 0;
-  }
-  [role="alert"] {
-    color: var(--destructive);
-    font-size: 12px;
   }
 }
 

@@ -36,16 +36,17 @@ export async function api<T>(
     signal: AbortSignal.timeout(12000),
   });
   if (!res.ok) {
+    const body = await res.json().catch(() => null);
     if (
       res.status === 401 &&
       path !== "me" &&
+      !(path === "password" && body?.code === "invalid_credentials") &&
       !(path === "session" && method === "POST") &&
       client.getQueryData(["me"])
     ) {
       void client.cancelQueries({ queryKey: ["me"], exact: true });
       client.setQueryData(["me"], null);
     }
-    const body = await res.json().catch(() => null);
     throw new ApiError(res.status, body?.fieldErrors, body?.code);
   }
   return res.status === 204 ? (undefined as T) : await res.json();

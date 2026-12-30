@@ -89,7 +89,7 @@ async function scenario(width) {
       path: out + "/" + name + width + ".png",
       fullPage:
         !name.startsWith("menu") &&
-        !(await page.locator("dialog[open]").isVisible()),
+        !(await page.getByRole("dialog").isVisible()),
       animations: "disabled",
     });
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
@@ -141,6 +141,8 @@ async function openSidebar(p) {
 async function sidebarLink(p, name) {
   await openSidebar(p);
   await p.getByRole("link", { name, exact: true }).click();
+  if (p.viewportSize().width === 390)
+    await p.locator("aside").waitFor({ state: "hidden" });
 }
 
 const slogan = "The right start for vibe coding";
@@ -148,6 +150,7 @@ const home = (p) => p.getByRole("heading", { name: slogan, exact: true });
 
 async function productionHome(p, en = false) {
   await home(p).waitFor();
+  assert.equal(await p.locator('.cell-head [data-slot="badge"]').count(), 4);
   assert.deepEqual(
     await p.locator(".bento-cell h2").allTextContents(),
     en
@@ -314,6 +317,10 @@ async function checkMenu(p, shot, key) {
   await account.press(key);
   const menu = p.getByRole("menu");
   await menu.getByText(email, { exact: true }).waitFor();
+  assert.equal(await menu.getAttribute("data-slot"), "dropdown-menu-content");
+  await menu.evaluate((el) =>
+    Promise.all(el.getAnimations().map((a) => a.finished)),
+  );
   assert.deepEqual(await menu.getByRole("menuitem").allTextContents(), [
     "退出登录",
   ]);
@@ -344,7 +351,77 @@ async function checkMenu(p, shot, key) {
   await account.and(p.locator(":focus")).waitFor();
 }
 
-async function settings(p, shot) {
+async function changePassword(p, shot, currentPassword, newPassword) {
+  await sidebarLink(p, "安全");
+  await p.waitForURL("**/settings/security");
+  await p.getByRole("heading", { name: "安全", exact: true }).waitFor();
+  await p.getByRole("heading", { name: "密码", exact: true }).waitFor();
+  await p
+    .getByText("已设置", { exact: true })
+    .and(p.locator('[data-slot="badge"]'))
+    .waitFor();
+  assert.equal(await p.locator('input[type="password"]').count(), 0);
+  const trigger = p.getByRole("button", { name: "修改密码", exact: true });
+  const dialog = p.getByRole("dialog", { name: "修改密码" });
+  const current = dialog.getByLabel("当前密码", { exact: true });
+  const next = dialog.getByLabel("新密码", { exact: true });
+  const confirm = dialog.getByLabel("确认新密码", { exact: true });
+  const submit = dialog.getByRole("button", { name: "修改密码" });
+  const alert = dialog.getByRole("alert");
+  async function openDialog() {
+    await trigger.click();
+    await dialog.waitFor();
+    assert.equal(await dialog.getAttribute("data-slot"), "dialog-content");
+    assert.equal(await alert.count(), 0);
+    for (const field of [current, next, confirm])
+      assert.equal(await field.inputValue(), "");
+  }
+  await openDialog();
+  await shot("password-dialog");
+  const requests = [];
+  const record = (request) => {
+    if (request.url().endsWith("/api/password")) requests.push(request);
+  };
+  p.on("request", record);
+  await current.fill("wrong");
+  await next.fill(newPassword);
+  await confirm.fill("mismatch");
+  await submit.click();
+  await alert.filter({ hasText: "两次输入的新密码不一致" }).waitFor();
+  assert.equal(requests.length, 0);
+
+  await confirm.fill(newPassword);
+  await submit.click();
+  await alert.filter({ hasText: "当前密码不正确" }).waitFor();
+  assert.equal(await next.inputValue(), newPassword);
+  assert.equal(await confirm.inputValue(), newPassword);
+  await dialog.getByRole("button", { name: "取消" }).click();
+  await dialog.waitFor({ state: "hidden" });
+  await trigger.and(p.locator(":focus")).waitFor();
+  await openDialog();
+  await current.fill(currentPassword);
+  await next.fill(newPassword);
+  await confirm.fill(newPassword);
+  await submit.click();
+  await dialog.waitFor({ state: "hidden" });
+  await p.getByRole("status").filter({ hasText: "密码已修改" }).waitFor();
+  p.off("request", record);
+  assert.equal(requests.length, 2);
+  assert.equal(requests[1].method(), "POST");
+  assert.deepEqual(requests[1].postDataJSON(), {
+    currentPassword,
+    newPassword,
+  });
+  await shot("security");
+  await openDialog();
+  await p.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal(await p.getByText("密码已修改。").count(), 0);
+  await p.reload();
+  await p.getByRole("heading", { name: "安全", exact: true }).waitFor();
+}
+
+async function settings(p, shot, currentPassword, newPassword) {
   const mobile = p.viewportSize().width === 390;
   const toggle = p.getByLabel(/Toggle Sidebar|切换侧边栏/);
   const sidebar = p.locator("aside");
@@ -356,6 +433,8 @@ async function settings(p, shot) {
     assert.equal(await sidebar.count(), 0);
     await toggle.click();
     await checkWidth(p, 256);
+    assert.equal(await sidebar.getAttribute("data-slot"), "sheet-content");
+    assert.equal(await sidebar.getAttribute("data-side"), "left");
     await p.mouse.click(360, 200);
     await sidebar.waitFor({ state: "hidden" });
   }
@@ -375,8 +454,7 @@ async function settings(p, shot) {
   }
   await sidebarLink(p, "设置");
   await p.waitForURL("**/settings");
-  if (mobile) await sidebar.waitFor({ state: "hidden" });
-  else {
+  if (!mobile) {
     await sidebar.getByRole("link", { name: "外观" }).waitFor();
     await checkRail(p);
     assert.equal(await sidebar.locator("footer a").count(), 0);
@@ -393,14 +471,17 @@ async function settings(p, shot) {
   assert.equal(await popup.getByRole("option").count(), 3);
   await popup
     .getByRole("option", { name: "简体中文", selected: true })
-    .locator('[data-slot="select-item-indicator"]')
+    .locator("svg")
     .waitFor();
   await shot("language");
   await p.keyboard.press("Escape");
   await popup.waitFor({ state: "hidden" });
   assert(await language.evaluate((el) => document.activeElement === el));
   await language.press("Enter");
-  await popup.waitFor();
+  await popup
+    .getByRole("option", { selected: true })
+    .and(p.locator(":focus"))
+    .waitFor();
   await p.keyboard.press("End");
   await p
     .getByRole("option", { name: "English" })
@@ -426,6 +507,14 @@ async function settings(p, shot) {
     await checkWidth(p, 256);
   }
   await sidebarLink(p, "Settings");
+  await sidebarLink(p, "Security");
+  await p.getByText("Configured", { exact: true }).waitFor();
+  await p.getByRole("button", { name: "Change password" }).click();
+  const dialog = p.getByRole("dialog", { name: "Change password" });
+  await dialog.getByLabel("Current password").waitFor();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await dialog.waitFor({ state: "hidden" });
+  await sidebarLink(p, "General");
   await chooseLanguage(p, "简体中文");
   await p.getByRole("heading", { name: "通用" }).waitFor();
   await chooseLanguage(p, /自动检测/);
@@ -468,6 +557,7 @@ async function settings(p, shot) {
   await p.emulateMedia({ colorScheme: "light" });
   await checkTheme("跟随系统", false);
   assert.equal(await p.evaluate(() => localStorage.theme), "system");
+  await changePassword(p, shot, currentPassword, newPassword);
   await sidebarLink(p, "通用");
   await language.waitFor();
   await sidebarLink(p, "返回应用");
@@ -538,16 +628,20 @@ async function auth(p, shot, restart) {
   await key("Enter");
   await p.getByText(/邮箱或密码/).waitFor();
   await chooseLanguage(p, "English");
-  await p.getByText("Invalid email or password.", { exact: true }).waitFor();
+  await p
+    .getByRole("alert")
+    .and(p.locator('[data-slot="alert"]'))
+    .getByText("Invalid email or password.", { exact: true })
+    .waitFor();
   await chooseLanguage(p, "简体中文");
   await p.getByText(/邮箱或密码/).waitFor();
-  const signIn = async () => {
+  const signIn = async (password) => {
     await field("email").fill("ada@example.org");
-    await field("password").fill(pass);
+    await field("password").fill(password);
     await key("Enter");
     await home(p).waitFor();
   };
-  await signIn();
+  await signIn(pass);
   await p.reload();
   await home(p).waitFor();
   assert.equal(
@@ -557,7 +651,8 @@ async function auth(p, shot, restart) {
   );
   await shot("home");
   await productionHome(p);
-  await settings(p, shot);
+  const newPassword = crypto.randomUUID();
+  await settings(p, shot, pass, newPassword);
   await openSidebar(p);
   await p.locator("#account").click();
   await p.getByRole("menuitem", { name: "退出登录" }).waitFor();
@@ -581,10 +676,18 @@ async function auth(p, shot, restart) {
     appName: "Ada Workspace",
     ...(p.viewportSize().width === 390 ? {} : { appLogo: logo }),
   });
-  await signIn();
+  await signIn(newPassword);
   await productionHome(p);
   const server = new URL(p.url()).origin;
+  await sidebarLink(p, "设置");
+  await sidebarLink(p, "安全");
+  await p.getByRole("button", { name: "修改密码" }).click();
+  await field("currentPassword").fill(newPassword);
+  await field("newPassword").fill(pass);
+  await field("confirmPassword").fill(pass);
   await p.context().clearCookies();
+  await p.getByRole("dialog").getByRole("button", { name: "修改密码" }).click();
+  await login.waitFor();
   const grant = await (
     await fetch(server + "/oauth/device", { method: "POST" })
   ).json();
@@ -595,7 +698,7 @@ async function auth(p, shot, restart) {
     "/oauth/authorize?code=" + grant.user_code,
   );
   await field("email").fill("ada@example.org");
-  await field("password").fill(pass);
+  await field("password").fill(newPassword);
   await key("Enter");
   await p.getByText(grant.user_code, { exact: true }).waitFor();
   await p.getByRole("heading", { name: "授权 Ada Workspace CLI" }).waitFor();

@@ -233,6 +233,7 @@ func (a *app) api(r chi.Router) huma.API {
 	huma.Register(api, operation("POST", "setup", "setup", "create", "Create the first administrator", 201), a.setup)
 	huma.Register(api, operation("POST", "session", "session", "login", "Sign in", 200), a.login)
 	huma.Register(api, operation("DELETE", "session", "session", "logout", "Sign out", 204), a.logout)
+	huma.Register(api, operation("POST", "password", "session", "password", "Change password", 204), a.changePassword)
 	huma.Register(api, operation("GET", "me", "session", "me", "Read current identity", 200), a.me)
 	return api
 }

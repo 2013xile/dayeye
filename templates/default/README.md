@@ -8,6 +8,8 @@ Install dependencies with `pnpm install --frozen-lockfile`. In separate terminal
 
 After signing in, explore the six examples on Home. Click **Start Building** or choose **Get Help** above **Settings** in the bottom-left sidebar to open the latest [Dayeye documentation](https://dayeye.dev/docs) in a new tab. When the interface is switched to Chinese, the sidebar link opens the [Chinese documentation](https://dayeye.dev/zh/docs). Replace `client/pages/home.tsx` with your own dashboard whenever you are ready.
 
+Open **Settings → Security** and select **Change password**. In the dialog, enter your current password and the new password twice. The new password must contain at least 8 characters and fit within 72 UTF-8 bytes. A successful change closes the dialog, shows a confirmation under **Password**, and renews your browser session. The `POST /api/password` endpoint requires a web session and rejects CLI device tokens.
+
 If the default ports are busy, update `ADDR` and the port and proxy in `vite.config.ts`. Set `ORIGIN` to the origin the browser uses.
 
 ## Build a standalone executable
@@ -74,7 +76,9 @@ The client and `./bin/my-app cli` share credentials under the user configuration
 
 The project owns its editable React source. Reuse the layouts and panels in `client/ui/blocks/` and the Tailwind v4 tokens in `client/ui/theme.css`. Customize the light and dark browser icon in `public/favicon.svg` and rebuild.
 
-Keep controls in `client/ui/components/`. Follow the shadcn/ui Base UI implementation with the square-cornered Lyra style (`base-lyra`). Reuse [Select](client/ui/components/select.tsx) for language selection. Check the active option, keyboard navigation and focus restoration in a real browser.
+[`components.json`](components.json) configures shadcn/ui v4 for Base UI (`base-lyra`) and Lucide icons. The Mono theme (`buFzoQa`) uses neutral colors, Geist Mono and square corners. Run `pnpm dlx shadcn@latest add <component>` from the project root to add a control to `client/ui/components/`.
+
+The starter includes Alert, Badge, Button, Dialog, DropdownMenu, Input, Label, Select, Sheet and Spinner. Reuse [Select](client/ui/components/select.tsx) for language selection. Check the active option, keyboard navigation and focus restoration in a real browser.
 
 ## Translations
 

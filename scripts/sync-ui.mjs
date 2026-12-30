@@ -12,42 +12,64 @@ const { values } = parseArgs({
     "local-only": { type: "boolean" },
   },
 });
-const common = ["app-shell", "auth-layout", "preferences"];
-const starter = [...common, "device-approve"];
-const cloud = [
-  ...common,
-  "data-table",
+const baseComponents = [
+  "alert",
+  "badge",
+  "button",
+  "dialog",
+  "dropdown-menu",
+  "input",
+  "label",
+  "select",
+  "sheet",
+  "spinner",
+];
+const extendedComponents = [
+  ...baseComponents,
+  "table",
+  "textarea",
+  "switch",
+  "copy-button",
+];
+const starterBlocks = [
+  "app-shell",
+  "auth-layout",
+  "preferences",
+  "password-settings",
   "device-approve",
+];
+const cloudBlocks = [
+  ...starterBlocks,
+  "data-table",
   "two-factor-dialog",
   "log-viewer",
   "env-editor",
   "dotenv",
 ];
-const site = [...cloud, "api-tokens"];
-const files = [
-  "components/LICENSE",
-  "theme.css",
-  ...["button", "input", "select", "spinner"].map(
-    (name) => "components/" + name + ".tsx",
-  ),
-];
 
-function manifest(blocks) {
-  const paths = [
-    ...files,
+function manifest(components, blocks) {
+  return [
+    "components/LICENSE",
+    "theme.css",
+    "utils.ts",
+    ...components.map((name) => `components/${name}.tsx`),
+    ...(components.includes("copy-button") ? ["components/use-copy.ts"] : []),
     ...blocks.map(
       (name) => "blocks/" + name + (name === "dotenv" ? ".ts" : ".tsx"),
     ),
   ];
-  if (blocks === cloud || blocks === site)
-    paths.push("components/use-copy.ts", "components/copy-button.tsx");
-  return paths;
 }
 
-async function sync(app, client, blocks) {
-  const paths = manifest(blocks);
+const starter = manifest(baseComponents, starterBlocks);
+const cloud = manifest(extendedComponents, cloudBlocks);
+const site = manifest(
+  [...extendedComponents, "checkbox"],
+  [...cloudBlocks, "api-tokens"],
+);
+
+async function sync(app, client, paths) {
   if (values.check) {
-    for (const path of manifest(site)) {
+    for (const path of site) {
       const target = join(app, client, "ui", path);
       if (!paths.includes(path) && existsSync(target)) {
         console.error("Unexpected UI copy:", target);

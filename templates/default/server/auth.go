@@ -51,6 +51,10 @@ func (a *app) status(ctx context.Context, _ *empty) (*response[SetupStatus], err
 
 type setupInput struct{ Body Credentials }
 
+func validPassword(password string) bool {
+	return len(password) <= 72 && utf8.RuneCountInString(password) >= 8
+}
+
 func (a *app) setup(ctx context.Context, in *setupInput) (*response[map[string]bool], error) {
 	p := in.Body
 	p.Email = strings.ToLower(strings.TrimSpace(p.Email))
@@ -62,7 +66,7 @@ func (a *app) setup(ctx context.Context, in *setupInput) (*response[map[string]b
 	if p.DisplayName == "" || utf8.RuneCountInString(p.DisplayName) > 80 {
 		return nil, failure(422, "displayName")
 	}
-	if utf8.RuneCountInString(p.Password) < 8 || len(p.Password) > 72 {
+	if !validPassword(p.Password) {
 		return nil, failure(422, "password")
 	}
 	needed, e := needsSetup(ctx, a.d)
@@ -109,6 +113,60 @@ func (a *app) login(ctx context.Context, in *loginInput) (*response[User], error
 	}
 	return a.signIn(ctx, row.ID)
 }
+
+type PasswordChange struct {
+	CurrentPassword string `json:"currentPassword" writeOnly:"true"`
+	NewPassword     string `json:"newPassword" writeOnly:"true"`
+}
+
+type passwordInput struct{ Body PasswordChange }
+
+func (a *app) changePassword(ctx context.Context, in *passwordInput) (*empty, error) {
+	if _, ok := auth.Actor[deviceSession](ctx); ok {
+		return nil, failure(403)
+	}
+	id := a.sessions.GetString(ctx, "user")
+	if id == "" {
+		return nil, failure(401)
+	}
+	if !a.limit.Allow("password:" + id) {
+		return nil, failure(429)
+	}
+	current, err := a.d.SelectOne[string](ctx, "SELECT password_hash FROM users WHERE id=?", id)
+	if db.IsNotFound(err) {
+		return nil, failure(401)
+	}
+	if err != nil {
+		return nil, failure(500)
+	}
+	if !validPassword(in.Body.NewPassword) {
+		return nil, failure(422, "newPassword")
+	}
+	if !auth.VerifyPassword(current, in.Body.CurrentPassword) {
+		return nil, coded(401, "invalid_credentials", "Incorrect current password.")
+	}
+	hash, err := auth.HashPassword(in.Body.NewPassword)
+	if err != nil {
+		return nil, failure(500)
+	}
+	// Only replace the hash we verified, even if two changes race.
+	result, err := a.d.Exec(ctx, "UPDATE users SET password_hash=? WHERE id=? AND password_hash=?", hash, id, current)
+	if err != nil {
+		return nil, failure(500)
+	}
+	changed, err := result.RowsAffected()
+	if err != nil {
+		return nil, failure(500)
+	}
+	if changed == 0 {
+		return nil, coded(401, "invalid_credentials", "Incorrect current password.")
+	}
+	if a.sessions.RenewToken(ctx) != nil {
+		return nil, failure(500)
+	}
+	return nil, nil
+}
+
 func (a *app) signIn(ctx context.Context, id string) (*response[User], error) {
 	if a.sessions.RenewToken(ctx) != nil {
 		return nil, failure(500)

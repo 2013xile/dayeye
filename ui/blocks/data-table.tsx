@@ -1,6 +1,14 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "../components/button";
 import { Input } from "../components/input";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "../components/table";
 
 type Column =
   | string
@@ -66,53 +74,51 @@ export function DataTable({
         </div>
       )}
       <div className="border min-w-0" aria-busy={busy}>
-        <div className="overflow-x-auto">
-          <table className={"w-full text-left " + className}>
-            <thead className="border-b">
-              <tr>
-                {headers.map(({ id, label, sort, onSort }) => (
-                  <th scope="col" key={id} data-col={id} aria-sort={sort}>
-                    {onSort ? (
-                      <Button
-                        size="xs"
-                        variant="ghost"
-                        className="px-0!"
-                        onClick={onSort}
-                      >
-                        {label}
-                        {sort === "descending"
-                          ? " ↓"
-                          : sort === "ascending"
-                            ? " ↑"
-                            : ""}
-                      </Button>
-                    ) : (
-                      label
-                    )}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((cells, index) => {
-                const { key, ...props } = rowProps?.(index) ?? {};
-                return (
-                  <tr key={key ?? index} {...props}>
-                    {cells.map((value, i) => (
-                      <td
-                        key={headers[i].id}
-                        data-label={headers[i].label}
-                        data-col={headers[i].id}
-                      >
-                        {value}
-                      </td>
-                    ))}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <Table className={"text-left " + className}>
+          <TableHeader>
+            <TableRow>
+              {headers.map(({ id, label, sort, onSort }) => (
+                <TableHead scope="col" key={id} data-col={id} aria-sort={sort}>
+                  {onSort ? (
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      className="px-0"
+                      onClick={onSort}
+                    >
+                      {label}
+                      {sort === "descending"
+                        ? " ↓"
+                        : sort === "ascending"
+                          ? " ↑"
+                          : ""}
+                    </Button>
+                  ) : (
+                    label
+                  )}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((cells, index) => {
+              const { key, ...props } = rowProps?.(index) ?? {};
+              return (
+                <TableRow key={key ?? index} {...props}>
+                  {cells.map((value, i) => (
+                    <TableCell
+                      key={headers[i].id}
+                      data-label={headers[i].label}
+                      data-col={headers[i].id}
+                    >
+                      {value}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
         {!rows.length && (
           <div className="text-center p-8" role="status">
             {empty}

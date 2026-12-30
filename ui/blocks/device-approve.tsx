@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from "../components/alert";
 import { Button } from "../components/button";
 import { Spinner } from "../components/spinner";
 
@@ -22,12 +23,15 @@ export function DeviceApprove({
   disabled?: boolean;
   onDecision: (decision: Decision) => void;
 }) {
+  if (state === "invalid")
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>{labels.invalid}</AlertDescription>
+      </Alert>
+    );
   if (state !== "pending")
     return (
-      <p
-        className="text-center text-sm leading-relaxed"
-        role={state === "invalid" ? "alert" : "status"}
-      >
+      <p className="text-center text-sm leading-relaxed" role="status">
         {labels[state]}
       </p>
     );

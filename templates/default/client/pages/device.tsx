@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { Alert, AlertDescription } from "@/ui/components/alert";
 import { api, ApiError, type User } from "../lib";
 import { Brand } from "../layouts/shell";
 import { AuthLayout } from "../ui/blocks/auth-layout";
@@ -53,13 +54,15 @@ export function DevicePage({
         }}
       />
       {decision.error && !invalid && (
-        <p role="alert">
-          {t(
-            decision.error instanceof ApiError
-              ? decision.error.messageKey
-              : "errors.failed",
-          )}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>
+            {t(
+              decision.error instanceof ApiError
+                ? decision.error.messageKey
+                : "errors.failed",
+            )}
+          </AlertDescription>
+        </Alert>
       )}
       <a className="text-center underline" href="/">
         {t("common.backHome")}

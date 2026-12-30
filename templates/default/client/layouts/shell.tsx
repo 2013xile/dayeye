@@ -2,6 +2,7 @@ import { AppShell, type NavigationItem } from "../ui/blocks/app-shell";
 import {
   CircleHelp,
   Settings,
+  Shield,
   ArrowLeft,
   Sun,
   House,
@@ -69,16 +70,16 @@ export function Shell({
   const { t } = useLocale();
   const { appName: name, appLogo: logo } = setup;
   const location = useLocation();
-  const appearance = location.pathname === "/settings/appearance";
-  const settings = appearance || location.pathname === "/settings";
+  const settingsPages = [
+    { to: "/settings", label: t("settings.general"), icon: Settings },
+    { to: "/settings/appearance", label: t("settings.appearance"), icon: Sun },
+    { to: "/settings/security", label: t("settings.security"), icon: Shield },
+  ];
+  const settings = settingsPages.find((page) => page.to === location.pathname);
   const backToApp = settings
     ? (location.state.backToApp ?? { to: "/", search: {} })
     : { to: location.pathname, search: location.search };
-  const title = appearance
-    ? t("settings.appearance")
-    : settings
-      ? t("settings.general")
-      : t("common.home");
+  const title = settings?.label ?? t("common.home");
 
   const settingsItem: NavigationItem = {
     label: t("common.settings"),
@@ -121,31 +122,18 @@ export function Shell({
       group={settings ? t("common.app") : t("common.workspace")}
       items={
         settings
-          ? [
-              {
-                label: t("settings.general"),
-                icon: Settings,
-                renderLink: (props) => (
-                  <Link
-                    to="/settings"
-                    activeOptions={{ exact: true }}
-                    state={{ backToApp }}
-                    {...props}
-                  />
-                ),
-              },
-              {
-                label: t("settings.appearance"),
-                icon: Sun,
-                renderLink: (props) => (
-                  <Link
-                    to="/settings/appearance"
-                    state={{ backToApp }}
-                    {...props}
-                  />
-                ),
-              },
-            ]
+          ? settingsPages.map(({ to, label, icon }) => ({
+              label,
+              icon,
+              renderLink: (props) => (
+                <Link
+                  to={to}
+                  activeOptions={{ exact: true }}
+                  state={{ backToApp }}
+                  {...props}
+                />
+              ),
+            }))
           : [
               {
                 label: t("common.home"),

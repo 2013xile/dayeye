@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { Badge } from "../ui/components/badge";
 import { useLocale } from "../lib";
 
 function Cell({
@@ -41,9 +42,12 @@ function Cell({
           </div>
         </div>
         {badge && (
-          <span className="border bg-background px-[7px] py-0.5 text-[10.5px] text-muted-foreground whitespace-nowrap">
+          <Badge
+            variant="outline"
+            className="h-auto bg-background px-[7px] text-[10.5px] font-normal text-muted-foreground"
+          >
             {badge}
-          </span>
+          </Badge>
         )}
       </div>
       <div className="bento-visual">{children}</div>
@@ -209,9 +213,12 @@ export function Home() {
           >
             <div className="mini-row">
               <span>
-                <span className="text-[10px] font-semibold px-[5px] py-px border bg-muted mr-1.5">
+                <Badge
+                  variant="outline"
+                  className="mr-1.5 h-auto bg-muted px-[5px] py-px align-middle text-[10px] font-semibold"
+                >
                   POST
-                </span>
+                </Badge>
                 /api/tasks
               </span>
               <span className="text-muted-foreground">→ openapi.json</span>

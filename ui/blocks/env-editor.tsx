@@ -1,8 +1,19 @@
 import { useRef, useState } from "react";
 
 import { FileInput, LockKeyhole, Pencil, Trash2, X } from "lucide-react";
+import { Badge } from "../components/badge";
 import { Button } from "../components/button";
 import { Input } from "../components/input";
+import { Label } from "../components/label";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "../components/table";
+import { Textarea } from "../components/textarea";
 import { parseEnv, validKey, validValue } from "./dotenv";
 
 type Variable = { key: string; value: string };
@@ -156,10 +167,10 @@ export function EnvEditor({
         </div>
         {bulk ? (
           <>
-            <label className="text-xs min-w-0">
+            <Label className="grid min-w-0 gap-1.5 leading-normal">
               {t("One KEY=VALUE per line. Existing names will be overwritten.")}
-              <textarea
-                className="min-w-0 w-full resize-y border px-3 py-2 text-sm font-mono leading-6 bg-muted/25"
+              <Textarea
+                className="min-w-0 field-sizing-fixed resize-y bg-muted/25 font-mono text-sm leading-6 md:text-sm"
                 name="env"
                 rows={6}
                 placeholder={"API_KEY=...\nREGION='east'"}
@@ -170,7 +181,7 @@ export function EnvEditor({
                 value={source}
                 onChange={(e) => setSource(e.target.value)}
               />
-            </label>
+            </Label>
             {errors.length > 0 && (
               <ul role="alert" className="max-h-32 overflow-y-auto">
                 {errors.map(({ line, reason }) => (
@@ -195,7 +206,7 @@ export function EnvEditor({
         ) : (
           <>
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_1fr_auto] items-end">
-              <label className="text-xs min-w-0">
+              <Label className="grid min-w-0 gap-1.5 leading-normal">
                 {t("Key")}
                 <Input
                   name="key"
@@ -208,8 +219,8 @@ export function EnvEditor({
                   value={key}
                   onChange={(e) => setKey(e.target.value)}
                 />
-              </label>
-              <label className="text-xs min-w-0">
+              </Label>
+              <Label className="grid min-w-0 gap-1.5 leading-normal">
                 {t("New value")}
                 <Input
                   name="value"
@@ -222,7 +233,7 @@ export function EnvEditor({
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
                 />
-              </label>
+              </Label>
               <Button type="submit" disabled={disabled || !valid}>
                 {t("Save variable")}
               </Button>
@@ -233,7 +244,9 @@ export function EnvEditor({
               <p role="alert">{problems.value}</p>
             ) : (
               <p className="text-xs text-muted-foreground">
-                {t("Use up to 64 uppercase letters, digits or underscores. Start with a letter or underscore. Existing names will be overwritten.")}
+                {t(
+                  "Use up to 64 uppercase letters, digits or underscores. Start with a letter or underscore. Existing names will be overwritten.",
+                )}
               </p>
             )}
           </>
@@ -248,39 +261,34 @@ export function EnvEditor({
       <section className="grid gap-3 min-w-0">
         <h2 className="font-medium flex items-center gap-2">
           {t("Saved variables")}
-          {entries && (
-            <span className="px-1.5 bg-muted text-xs">{entries.length}</span>
-          )}
+          {entries && <Badge variant="secondary">{entries.length}</Badge>}
         </h2>
         <div className="border min-w-0">
-          <table
-            className="w-full table-fixed text-xs"
-            aria-label={t("Saved variables")}
-          >
-            <thead>
-              <tr className="border-b!">
-                <th>{t("Key")}</th>
-                <th className="hidden lg:table-cell w-40">
+          <Table className="table-fixed" aria-label={t("Saved variables")}>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("Key")}</TableHead>
+                <TableHead scope="col" className="hidden lg:table-cell w-40">
                   {t("Value")}
-                </th>
-                <th className="hidden lg:table-cell w-52">
+                </TableHead>
+                <TableHead scope="col" className="hidden lg:table-cell w-52">
                   {t("Updated")}
-                </th>
-                <th className="w-24 lg:w-32 text-right">
+                </TableHead>
+                <TableHead scope="col" className="w-24 lg:w-32 text-right">
                   {t("Actions")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {entries?.length === 0 && (
-                <tr>
-                  <td
+                <TableRow>
+                  <TableCell
                     colSpan={4}
                     className="text-center py-8 text-muted-foreground"
                   >
                     {t("No variables yet")}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )}
               {entries?.map((item) => {
                 const date = new Date(item.updatedAt).toLocaleString(locale, {
@@ -294,8 +302,8 @@ export function EnvEditor({
                   </span>
                 );
                 return (
-                  <tr key={item.key}>
-                    <td className="whitespace-normal wrap-anywhere">
+                  <TableRow key={item.key}>
+                    <TableCell className="whitespace-normal wrap-anywhere">
                       <code className="font-medium text-sm">{item.key}</code>
                       <div className="mt-1 lg:hidden grid grid-cols-1 gap-1 whitespace-normal">
                         {masked}
@@ -306,12 +314,14 @@ export function EnvEditor({
                           {date}
                         </time>
                       </div>
-                    </td>
-                    <td className="hidden lg:table-cell">{masked}</td>
-                    <td className="hidden lg:table-cell text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      {masked}
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell text-muted-foreground">
                       <time dateTime={item.updatedAt}>{date}</time>
-                    </td>
-                    <td className="px-2 lg:px-4 text-right">
+                    </TableCell>
+                    <TableCell className="px-2 lg:px-4 text-right">
                       {remove === item.key ? (
                         <div className="flex flex-col gap-1">
                           <Button
@@ -344,7 +354,7 @@ export function EnvEditor({
                               );
                             }}
                           >
-                            <Pencil size={14} />
+                            <Pencil className="size-3.5" />
                           </Button>
                           <Button
                             size="icon-sm"
@@ -353,16 +363,16 @@ export function EnvEditor({
                             aria-label={t("Delete") + " " + item.key}
                             onClick={() => setRemove(item.key)}
                           >
-                            <Trash2 size={14} />
+                            <Trash2 className="size-3.5" />
                           </Button>
                         </>
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </section>
     </>

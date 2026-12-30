@@ -1,4 +1,5 @@
 import { Check, Copy, AlertCircle } from "lucide-react";
+import { cn } from "../utils";
 import { Button } from "./button";
 import { useCopy } from "./use-copy";
 
@@ -38,11 +39,10 @@ export function CopyButton({
       data-copy={status ?? "idle"}
       aria-label={title}
       title={title}
-      className={"shrink-0 self-center " + className}
+      className={cn("self-center", className)}
     >
       <Icon
-        size={14}
-        className={status === "copied" ? "text-emerald-500" : ""}
+        className={cn("size-3.5", status === "copied" && "text-emerald-500")}
       />
       <span aria-live="polite" className={iconOnly ? "sr-only" : undefined}>
         {title}

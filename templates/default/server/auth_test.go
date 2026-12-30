@@ -2,7 +2,6 @@ package server
 
 import (
 	"encoding/json"
-	"go.laravel.com/db"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -10,6 +9,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/2013xile/dayeye/core/auth"
+	"go.laravel.com/db"
 )
 
 const origin = "http://127.0.0.1:5173"
@@ -134,6 +136,77 @@ func TestAuth(t *testing.T) {
 		call(h, "POST", "session", "{}", nil, origin)
 	}
 	expect(t, h, "POST", "session", account, nil, 429)
+}
+
+func TestChangePassword(t *testing.T) {
+	url := testURL(t)
+	d, h := testServer(t, url)
+	const account = `{"displayName":"Ada","email":"ada@example.org","password":"test-only-123"}`
+	const change = `{"currentPassword":"test-only-123","newPassword":"new-pass"}`
+	expect(t, h, "POST", "password", change, nil, 401)
+	expect(t, h, "POST", "setup", account, nil, 201)
+	cookie := expect(t, h, "POST", "session", account, nil, 200).Result().Cookies()[0]
+
+	store, err := auth.NewSessionStore(t.Context(), d)
+	check(t, err)
+	device, err := store.IssueDevice(t.Context(), "first-admin")
+	check(t, err)
+	r := httptest.NewRequest("POST", "/api/password", strings.NewReader(change))
+	r.Header.Set("Authorization", "Bearer "+device.AccessToken)
+	r.AddCookie(cookie)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != 403 {
+		t.Fatalf("device change: %d", w.Code)
+	}
+
+	for _, password := range []string{"", strings.Repeat("é", 7), strings.Repeat("é", 36) + "a"} {
+		body := strings.Replace(change, "new-pass", password, 1)
+		w := expect(t, h, "POST", "password", body, cookie, 422)
+		var p problem
+		check(t, json.Unmarshal(w.Body.Bytes(), &p))
+		if p.Code != "validation_error" || p.Fields["newPassword"] != "invalid" {
+			t.Fatal(w.Body.String())
+		}
+	}
+	w = expect(t, h, "POST", "password", strings.Replace(change, "test-only-123", "wrong", 1), cookie, 401)
+	var p problem
+	check(t, json.Unmarshal(w.Body.Bytes(), &p))
+	if p.Code != "invalid_credentials" {
+		t.Fatal(w.Body.String())
+	}
+	expect(t, h, "GET", "me", "", cookie, 200)
+	w = expect(t, h, "POST", "password", change, cookie, 204)
+	cookies := w.Result().Cookies()
+	if len(cookies) != 1 || cookies[0].Name != cookie.Name || cookies[0].Value == cookie.Value || !cookies[0].HttpOnly {
+		t.Fatal("expected a renewed session cookie")
+	}
+	check(t, d.Close())
+	_, h = testServer(t, url)
+	expect(t, h, "GET", "me", "", cookie, 401)
+	expect(t, h, "GET", "me", "", cookies[0], 200)
+	expect(t, h, "POST", "session", account, nil, 401)
+	expect(t, h, "POST", "session", strings.Replace(account, "test-only-123", "new-pass", 1), nil, 200)
+}
+
+func TestChangePasswordLimitPerUser(t *testing.T) {
+	d, h := testServer(t, testURL(t))
+	const account = `{"displayName":"Ada","email":"ada@example.org","password":"test-only-123"}`
+	expect(t, h, "POST", "setup", account, nil, 201)
+	_, err := d.Exec(t.Context(), `INSERT INTO users(id,display_name,email,password_hash,role)
+ SELECT 'other','Other','other@example.org',password_hash,role FROM users WHERE id='first-admin'`)
+	check(t, err)
+	login := func(body string) *http.Cookie {
+		return expect(t, h, "POST", "session", body, nil, 200).Result().Cookies()[0]
+	}
+	first, second := login(account), login(account)
+	for range 12 {
+		expect(t, h, "POST", "password", `{"currentPassword":"wrong","newPassword":"short"}`, first, 422)
+	}
+	change := `{"currentPassword":"test-only-123","newPassword":"` + strings.Repeat("é", 36) + `"}`
+	expect(t, h, "POST", "password", change, second, 429)
+	other := login(strings.Replace(account, "ada@", "other@", 1))
+	expect(t, h, "POST", "password", change, other, 204)
 }
 
 func TestProblemDetails(t *testing.T) {

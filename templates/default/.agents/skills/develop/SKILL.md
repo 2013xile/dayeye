@@ -9,7 +9,7 @@ Read `AGENTS.md`, `server/` tests, and `tests/e2e.mjs` before making changes so 
 
 1. **Schema**: Add a numbered migration under `database/migrations/` and append it to `all.go`. Never modify an already-applied migration.
 2. **Backend API**: Register typed Huma operations in `server/`, enforce authentication and resource scope server-side from the session, and return stable API error codes with English messages.
-3. **Frontend UI**: Add routes and pages under `client/pages/` using `@tanstack/react-router`, `@tanstack/react-query`, `react-hook-form`, and `zod`. Reuse layouts and controls from `client/ui/blocks/`, `client/ui/components/` (`shadcn/ui` Base UI `base-lyra`), and Tailwind v4 tokens in `client/ui/theme.css`.
+3. **Frontend UI**: Add routes and pages under `client/pages/` using `@tanstack/react-router`, `@tanstack/react-query`, `react-hook-form`, and `zod`. Reuse layouts in `client/ui/blocks/`, controls in `client/ui/components/` and Mono theme tokens in `client/ui/theme.css`. Run `pnpm dlx shadcn@latest add <component>` from the project root. The existing `components.json` selects `base-lyra` and Lucide icons.
 4. **Tests & contract**:
    - Add Go tests covering success, unauthorized/forbidden, and invalid-input paths against an isolated temporary database.
    - Verify persistent SQL sessions across restarts when touching auth.
